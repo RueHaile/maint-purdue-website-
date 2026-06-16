@@ -1,4 +1,4 @@
-const { PrismaClient, OperationStatus } = require('@prisma/client');
+import { PrismaClient, OperationStatus } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
