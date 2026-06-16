@@ -7,7 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "nodemon --ext js,json -L src/server.js",
     "dev": "nodemon --ext js,json -L src/server.js",
-    "dbviewer": "docker exec -d node_backend_container npx prisma studio --port 5555 --hostname 0.0.0.0 --browser none",
+    "dbviewer": "docker exec -d node_backend_container npx prisma studio --port 5555 --hostname 0.0.0.0 --browser none && echo http://localhost:5555/",
     "stopdbviewer": "docker exec node_backend_container sh -c 'npx kill-port 5555 || true'",
     "seed:movies": "docker compose exec backend_app node prisma/seed.js",
     "updatePackages": "docker compose exec backend_app npm install"
