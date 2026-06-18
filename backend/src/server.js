@@ -2,43 +2,71 @@ import express from 'express';
 import { config } from "dotenv";
 import { connectDB, disconnectDB } from './config/db.js';
 import cors from "cors";
-
-// import routes
-// import movieRoutes from "./routes/movieRoutes.js";
-// import authRoutes from "./routes/authRoutes.js";
-// import watchlistRoutes from "./routes/watchlistRoutes.js";
+import { PrismaClient } from '@prisma/client';
 
 config();
 connectDB();
 
+const prisma = new PrismaClient();
 const app = express();
 
 const corsOptions = {
     origin: ["http://localhost:5173"]
-}
+};
 
 app.use(cors(corsOptions));
-//Body parsing middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-//api routes
-app.get("/api", (req, res) => {
-    res.json({
-        fruits: ["apples", "oranges", "bananas"]
+async function getLabData() {
+    const labs = await prisma.lab.findMany({
+        select: {
+            id: true,
+            name: true,
+        },
     });
+    return labs.map(lab => ({
+        id: lab.id,
+        name: lab.name
+    }));
+}
+
+async function getEquipmentData() {
+    const equipment = await prisma.equipment.findMany({
+        select: {
+            equipmentName: true,
+            operationStatus: true,
+        },
+    });
+
+    return equipment.map(item => ({
+        name: item.equipmentName,
+        status: item.operationStatus
+    }));
+}
+
+app.get('/api', async (req, res) => {
+    try {
+        const [labData, equipmentList] = await Promise.all([
+            getLabData(),
+            getEquipmentData()
+        ]);
+
+        return res.status(200).json({
+            labs: labData,
+            equipment: equipmentList
+        });
+    } catch (error) {
+        console.error('Error in /api route:', error);
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
 });
-// app.use("/movies", movieRoutes);
-// app.use("/auth", authRoutes);
-// app.use("/watchlist", watchlistRoutes);
 
 const PORT = 3000;
 const server = app.listen(PORT, () => {
     console.log(`Server running on Port ${PORT}`);
 });
 
-
-// Handle unhandled promise rejections (e.g., database connection errors)
 process.on("unhandledRejection", (err) => {
     console.error("Unhandled Rejection:", err);
     server.close(async () => {
@@ -47,14 +75,12 @@ process.on("unhandledRejection", (err) => {
     });
 });
 
-// Handle uncaught exceptions
 process.on("uncaughtException", async (err) => {
     console.error("Uncaught Exception:", err);
     await disconnectDB();
     process.exit(1);
 });
 
-// Graceful shutdown
 process.on("SIGTERM", async () => {
     console.log("SIGTERM received, shutting down gracefully");
     server.close(async () => {
