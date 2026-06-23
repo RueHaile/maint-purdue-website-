@@ -6,18 +6,12 @@ import '../App.css';
 interface EquipmentData {
     id: string;
     equipmentName: string;
-    overview?: string;
     operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
-    dateAcquired: string;
-    createdAt: string;
-    labId: string;
 }
 
 interface LabData {
     id: string;
     name: string;
-    building: string;
-    campus: string;
     createdAt: string;
     equipment: EquipmentData[];
 }

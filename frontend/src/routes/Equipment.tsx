@@ -6,13 +6,11 @@ import '../App.css';
 interface LabDetails {
     id: string;
     name: string;
-    building: string;
-    campus: string;
 }
 
 interface MaintenanceLog {
     id: string;
-    description: string;
+    logName: string;
     createdAt: string;
 }
 
@@ -20,16 +18,13 @@ interface MaintenanceConfig {
     id: string;
     maintenanceTask: string;
     maintenanceInterval: string;
-    notes: string;
     scheduledTask: string;
 }
 
 interface EquipmentDetails {
     id: string;
     equipmentName: string;
-    overview?: string;
     operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
-    dateAcquired: string;
     createdAt: string;
     labId: string;
     lab?: LabDetails;
@@ -58,15 +53,11 @@ function EquipmentPage() {
 
     const equipmentDetails = [
         { label: 'Equipment ID', value: eq.id },
-        { label: 'Overview', value: eq.overview || 'No description provided.' },
-        { label: 'Date Acquired', value: new Date(eq.dateAcquired).toLocaleDateString() },
         { label: 'System Registration', value: new Date(eq.createdAt).toLocaleString() }
     ];
 
     const labDetails = [
         { label: 'Lab Facility Name', value: eq.lab?.name || 'Loading facility metadata...' },
-        { label: 'Building', value: eq.lab?.building || 'N/A' },
-        { label: 'Campus Location', value: eq.lab?.campus || 'N/A' },
         { label: 'Associated Lab ID', value: eq.labId }
     ];
 
@@ -196,7 +187,7 @@ function EquipmentPage() {
                                             <td className="label-col">
                                                 {new Date(log.createdAt).toLocaleDateString()}
                                             </td>
-                                            <td>{log.description}</td>
+                                            <td>{log.logName}</td>
                                         </tr>
                                     ))
                                 )}

@@ -14,10 +14,9 @@ datasource db {
 }
 
 model Lab {
-  id       String @id @default(uuid())
-  name     String
-  building String
-  campus   String
+  id                    String @id @default(uuid())
+  name                  String
+  userDefinedDataFields Json?  @default("{}")
 
   createdAt DateTime @default(now())
 
@@ -26,14 +25,14 @@ model Lab {
 }
 
 model Equipment {
-  id              String          @id @default(uuid())
-  // userDefinedDataFields   Json   @default("{}")
-  equipmentName   String          @unique
-  overview        String?
-  operationStatus OperationStatus @default(OPERATIONAL)
-  dateAcquired    DateTime
-  createdAt       DateTime        @default(now())
+  id                    String          @id @default(uuid())
+  equipmentName         String          @unique
+  userDefinedDataFields Json?           @default("{}")
+  operationStatus       OperationStatus @default(OPERATIONAL)
+  dateAcquired          DateTime
+  createdAt             DateTime        @default(now())
 
+  // Relations
   maintenanceConfigs MaintenanceConfig[]
   maintenanceLogs    MaintenanceLog[]
   lab                Lab                 @relation(fields: [labId], references: [id])
@@ -49,22 +48,24 @@ enum OperationStatus {
 }
 
 model MaintenanceConfig {
-  id                  String    @id @default(uuid())
-  maintenanceTask     String
-  maintenanceInterval DateTime?
-  notes               String?
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @default(now())
-  scheduledTask       DateTime  @default("2100-01-01T00:00:00Z")
+  id                    String    @id @default(uuid())
+  maintenanceTask       String
+  userDefinedDataFields Json?     @default("{}")
+  maintenanceInterval   DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @default(now())
+  scheduledTask         DateTime  @default("2100-01-01T00:00:00Z")
+
   // Relations
-  equipment           Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
-  equipmentId         String
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  equipmentId String
 }
 
 model MaintenanceLog {
-  id          String   @id @unique @default(uuid())
-  description String
-  createdAt   DateTime @default(now())
+  id                    String   @id @unique @default(uuid())
+  logName               String
+  userDefinedDataFields Json?    @default("{}")
+  createdAt             DateTime @default(now())
 
   // Relations
   equipment   Equipment? @relation(fields: [equipmentId], references: [id])
