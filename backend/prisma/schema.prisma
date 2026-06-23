@@ -13,56 +13,60 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id String @id @default(uuid())
-  name String
-  email String @unique
-  password String
+model Lab {
+  id       String @id @default(uuid())
+  name     String
+  building String
+  campus   String
 
   createdAt DateTime @default(now())
 
   // Relations
-  movies         Movie[]         @relation("MovieCreator")
-  watchlistItems WatchlistItem[]
+  equipment Equipment[]
 }
 
-model Movie {
-  id          String   @id @default(uuid())
-  title       String
-  overview    String?
-  releaseYear Int      
-  genres      String[] @default([])
-  runtime     Int?
-  posterUrl   String?  
-  createdBy   String   
-  createdAt   DateTime @default(now()) 
+model Equipment {
+  id              String          @id @default(uuid())
+  // userDefinedDataFields   Json   @default("{}")
+  equipmentName   String          @unique
+  overview        String?
+  operationStatus OperationStatus @default(OPERATIONAL)
+  dateAcquired    DateTime
+  createdAt       DateTime        @default(now())
 
-  creator User  @relation("MovieCreator", fields: [createdBy], references: [id], onDelete: Cascade)
-  watchlistItems WatchlistItem[]
+  maintenanceConfigs MaintenanceConfig[]
+  maintenanceLogs    MaintenanceLog[]
+  lab                Lab                 @relation(fields: [labId], references: [id])
+  labId              String
 }
 
-model WatchlistItem {
-  id        String   @id @default(uuid())
-  userId    String   
-  movieId   String   
-  status    WatchlistStatus @default(PLANNED)
-  rating    Int?
-  notes     String?
-  createdAt DateTime @default(now()) 
-  updatedAt DateTime @default(now()) 
+enum OperationStatus {
+  OPERATIONAL
+  LIMITED
+  MAINTENANCE_REQUIRED
+  DOWN
+  LOCKED_OUT
+}
+
+model MaintenanceConfig {
+  id                  String    @id @default(uuid())
+  maintenanceTask     String
+  maintenanceInterval DateTime?
+  notes               String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @default(now())
+  scheduledTask       DateTime  @default("2100-01-01T00:00:00Z")
+  // Relations
+  equipment           Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  equipmentId         String
+}
+
+model MaintenanceLog {
+  id          String   @id @unique @default(uuid())
+  description String
+  createdAt   DateTime @default(now())
 
   // Relations
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, movieId])
+  equipment   Equipment? @relation(fields: [equipmentId], references: [id])
+  equipmentId String?
 }
-
-enum WatchlistStatus {
-  PLANNED
-  WATCHING
-  COMPLETED
-  DROPPED
-}
-
-// USER -> MOVIE -> WATCHLIST

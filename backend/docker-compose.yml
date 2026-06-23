@@ -21,6 +21,8 @@ services:
   # Your Node.js Backend Application Service
   backend_app:
     build: .
+    # for development only
+    command: sh -c "npx prisma db push --accept-data-loss && npm run start"
     container_name: node_backend_container
     restart: always
     ports:
