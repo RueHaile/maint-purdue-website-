@@ -27,6 +27,7 @@ model Lab {
 
 model Equipment {
   id              String          @id @default(uuid())
+  // userDefinedDataFields   Json   @default("{}")
   equipmentName   String          @unique
   overview        String?
   operationStatus OperationStatus @default(OPERATIONAL)
@@ -42,20 +43,22 @@ model Equipment {
 enum OperationStatus {
   OPERATIONAL
   LIMITED
+  MAINTENANCE_REQUIRED
   DOWN
+  LOCKED_OUT
 }
 
 model MaintenanceConfig {
-  id                  String   @id @default(uuid())
+  id                  String    @id @default(uuid())
   maintenanceTask     String
-  maintenanceInterval Int?
+  maintenanceInterval DateTime?
   notes               String?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @default(now())
-
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @default(now())
+  scheduledTask       DateTime  @default("2100-01-01T00:00:00Z")
   // Relations
-  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
-  equipmentId String
+  equipment           Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  equipmentId         String
 }
 
 model MaintenanceLog {
