@@ -6,6 +6,7 @@ import '../App.css';
 interface LabDetails {
     id: string;
     name: string;
+    userDefinedDataFields: JSON;
 }
 
 interface MaintenanceLog {
@@ -24,10 +25,11 @@ interface MaintenanceConfig {
 interface EquipmentDetails {
     id: string;
     equipmentName: string;
+    userDefinedDataFields: JSON;
     operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
     createdAt: string;
     labId: string;
-    lab?: LabDetails;
+    lab: LabDetails;
     maintenanceLogs?: MaintenanceLog[];
     maintenanceConfigs?: MaintenanceConfig[];
 }
@@ -114,6 +116,15 @@ function EquipmentPage() {
                                             <td>{row.value}</td>
                                         </tr>
                                     ))}
+
+                                    {/* Object.entries(...) allows for .map to be used on userDefinedDataFields */}
+                                    {Object.entries(eq.userDefinedDataFields).map(([key, value]) => (
+                                        <tr key={key}>
+                                            <td className="label-col">{key}</td>
+                                            <td>{value}</td>
+                                        </tr>
+                                    ))}
+
                                 </tbody>
                             </table>
                         </div>
@@ -130,6 +141,13 @@ function EquipmentPage() {
                                         <tr key={`lab-${idx}`}>
                                             <td className="label-col">{row.label}</td>
                                             <td>{row.value}</td>
+                                        </tr>
+                                    ))}
+                                    {/* Object.entries(...) allows for .map to be used on userDefinedDataFields */}
+                                    {Object.entries(eq.lab.userDefinedDataFields).map(([key, value]) => (
+                                        <tr key={key}>
+                                            <td className="label-col">{key}</td>
+                                            <td>{value}</td>
                                         </tr>
                                     ))}
                                 </tbody>
