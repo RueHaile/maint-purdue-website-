@@ -52,6 +52,7 @@ body {
   color: rgb(255, 255, 255);
   padding: 20px;
   overflow-y: auto;
+  text-align: left;
 }
 
 table {

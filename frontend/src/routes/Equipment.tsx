@@ -29,7 +29,7 @@ interface EquipmentDetails {
     operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
     createdAt: string;
     labId: string;
-    lab: LabDetails;
+    lab?: LabDetails;
     maintenanceLogs?: MaintenanceLog[];
     maintenanceConfigs?: MaintenanceConfig[];
 }
@@ -144,7 +144,7 @@ function EquipmentPage() {
                                         </tr>
                                     ))}
                                     {/* Object.entries(...) allows for .map to be used on userDefinedDataFields */}
-                                    {Object.entries(eq.lab.userDefinedDataFields).map(([key, value]) => (
+                                    {Object.entries(eq.userDefinedDataFields).map(([key, value]) => (
                                         <tr key={key}>
                                             <td className="label-col">{key}</td>
                                             <td>{value}</td>
