@@ -14,16 +14,14 @@ router.get('/:equipmentId', async (req, res) => {
                 lab: {
                     select: {
                         id: true,
-                        name: true,
-                        building: true,
-                        campus: true,
+                        name: true
                     }
                 },
                 // Maps perfectly to your maintenanceLogs MaintenanceLog[] array
                 maintenanceLogs: {
                     select: {
                         id: true,
-                        description: true,
+                        logName: true,
                         createdAt: true,
                     },
                     orderBy: {
@@ -35,7 +33,6 @@ router.get('/:equipmentId', async (req, res) => {
                         id: true,
                         maintenanceTask: true,
                         maintenanceInterval: true,
-                        notes: true,
                         scheduledTask: true
                     },
                     orderBy: {
