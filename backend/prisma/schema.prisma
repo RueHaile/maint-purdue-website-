@@ -24,7 +24,7 @@ model User {
 enum PrivilegeLevel {
   NONE // cannot access any information
   VIEWONLY // can view labs and equipment
-  MAINTENAINER // can add configs and maintenance logs
+  MAINTAINER // can add configs and maintenance logs
   LEVEL4 // can edit/add equipment
   LEVEL5 // can edit/add labs
   ADMIN // can edit users
