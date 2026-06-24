@@ -27,7 +27,7 @@ const STATUS_PRIORITY: Record<EquipmentData['operationStatus'], number> = {
     'OPERATIONAL': 4
 };
 
-function Add() {
+function Dashboard() {
     const [labs, setLabs] = useState<LabData[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
@@ -145,4 +145,4 @@ function Add() {
     );
 }
 
-export default Add;
+export default Dashboard;

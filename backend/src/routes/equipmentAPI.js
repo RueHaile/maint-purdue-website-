@@ -14,7 +14,8 @@ router.get('/:equipmentId', async (req, res) => {
                 lab: {
                     select: {
                         id: true,
-                        name: true
+                        name: true,
+                        userDefinedDataFields: true,
                     }
                 },
                 // Maps perfectly to your maintenanceLogs MaintenanceLog[] array
