@@ -3,7 +3,6 @@ import { config } from "dotenv";
 import { connectDB, disconnectDB } from './config/db.js';
 import cors from "cors";
 
-
 import dashboardAPI from './routes/dashboardAPI.js';
 import equipmentAPI from './routes/equipmentAPI.js';
 

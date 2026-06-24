@@ -62,23 +62,30 @@ function Add() {
         }
     };
 
-    // const AddLab = async (name, keys, dataFields) => {
+    const handleAddLabSubmit = () => {
 
-    //     const userDefinedDataFieldsPaired = keys.map((key, value) => [key, dataFields[value]]);
+        const labName = (document.getElementById(`lname`) as HTMLInputElement).value;
 
-    //     const payload = Object.entries(userDefinedDataFieldsPaired);
+        const dataFields: Record<string, string> = {};
+        for (let i = 0; i < dataFieldCount; i++) {
+            const key = document.getElementById(`key${i}`) as HTMLInputElement;
+            const dataField = document.getElementById(`dataField${i}`) as HTMLInputElement;
 
-    //     try {
-    //         const response = await axios.post('http://localhost:3000/...', {
-    //             name: name,
-    //             userDefinedDataFields: payload
-    //         });
-    //         console.log("Success:", response);
-    //     } catch (error) {
-    //         console.error('Error: ', error);
-    //     }
-    // };
+            if (key && dataField) {
+                const trimmedKey = key.value.trim();
+                const trimmedDataField = dataField.value.trim();
 
+                dataFields[trimmedKey] = trimmedDataField;
+            }
+        }
+
+        const payload = { labName: labName, userDefinedDataFields: dataFields };
+        console.log(payload);
+        axios.post("http://3000/api/addLab", payload)
+            .then(res => {
+                console.log("Lab Posted");
+            }).catch(err => console.log("Error: ", err))
+    };
 
     const reccomendedKeys: string[] = ["Description", "Campus", "Building"];
 
@@ -155,11 +162,12 @@ function Add() {
                                     <br></br>
                                     {Array.from({ length: dataFieldCount }).map((_, i) => (
                                         <>
-                                            <input type="text" id="key" placeholder="key" defaultValue={reccomendedKeys[i]}></input>
-                                            <input type="text" id="dataField" placeholder="value"></input>
+                                            <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]}></input>
+                                            <input type="text" id={`dataField${i}`} placeholder="value"></input>
                                             <br></br>
                                         </>
                                     ))}
+                                    <button type="button" onClick={handleAddLabSubmit}> Add Lab </button>
                                 </form>
                             </>
                         ) : selectedValue.localeCompare("equipment") === 0 ?
