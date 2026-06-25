@@ -5,6 +5,7 @@ import cors from "cors";
 
 import dashboardAPI from './routes/dashboardAPI.js';
 import equipmentAPI from './routes/equipmentAPI.js';
+import addLab from './routes/addLab.js';
 
 config();
 connectDB();
@@ -22,6 +23,7 @@ app.use(express.urlencoded({ extended: true }));
 //routes
 app.use('/api', dashboardAPI);
 app.use('/api/equipment', equipmentAPI);
+app.use('/api/addLab', addLab);
 
 const PORT = 3000;
 const server = app.listen(PORT, () => {

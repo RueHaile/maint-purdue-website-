@@ -17,6 +17,10 @@ function Add() {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const { labId } = useParams<{ labId: string }>();
+    const [selectedValue, setSelectedValue] = useState<string>('');
+    const [selectedLabValue, setSelectedLabValue] = useState<string>('');
+    const [dataFieldCount, setDataFieldCount] = useState<number>(0);
+    const [reccomendedKeys, setReccomendedKeys] = useState<string[]>([]);
 
     useEffect(() => {
         const fetchApi = async () => {
@@ -37,20 +41,25 @@ function Add() {
         document.title = 'Dashboard';
     }, []);
 
-    const [selectedValue, setSelectedValue] = useState<string>('');
-    const [selectedLabValue, setSelectedLabValue] = useState<string>('');
+
 
     // Used to select what item you are adding to the db
     const handleSelectChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
         setSelectedValue(event.target.value);
+        if (event.target.value.localeCompare("lab") === 0) {
+            setDataFieldCount(3)
+            setReccomendedKeys(["Description", "Campus", "Building"])
+        }
+        if (event.target.value.localeCompare("equipment") === 0) {
+            setDataFieldCount(1)
+            setReccomendedKeys(["Description"])
+        }
     };
 
     // Used to select what lab equipment is added to
     const handleSelectLabChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
         setSelectedLabValue(event.target.value);
     };
-
-    const [dataFieldCount, setDataFieldCount] = useState<number>(3);
 
     const addDataField = () => {
         setDataFieldCount(dataFieldCount + 1)
@@ -64,7 +73,7 @@ function Add() {
 
     const handleAddLabSubmit = () => {
 
-        const labName = (document.getElementById(`lname`) as HTMLInputElement).value;
+        const labName = (document.getElementById(`lname`) as HTMLInputElement).value.trim();
 
         const dataFields: Record<string, string> = {};
         for (let i = 0; i < dataFieldCount; i++) {
@@ -81,13 +90,36 @@ function Add() {
 
         const payload = { labName: labName, userDefinedDataFields: dataFields };
         console.log(payload);
-        axios.post("http://3000/api/addLab", payload)
+        axios.post("http://localhost:3000/api/addLab", payload)
             .then(res => {
                 console.log("Lab Posted");
-            }).catch(err => console.log("Error: ", err))
+            }).catch(err => console.log(err.response.data))
     };
 
-    const reccomendedKeys: string[] = ["Description", "Campus", "Building"];
+    const handleAddEquipmentSubmit = () => {
+
+        const equipmentName = (document.getElementById(`ename`) as HTMLInputElement).value.trim();
+
+        const dataFields: Record<string, string> = {};
+        for (let i = 0; i < dataFieldCount; i++) {
+            const key = document.getElementById(`key${i}`) as HTMLInputElement;
+            const dataField = document.getElementById(`dataField${i}`) as HTMLInputElement;
+
+            if (key && dataField) {
+                const trimmedKey = key.value.trim();
+                const trimmedDataField = dataField.value.trim();
+
+                dataFields[trimmedKey] = trimmedDataField;
+            }
+        }
+
+        const payload = { equipmentName: equipmentName, userDefinedDataFields: dataFields };
+        console.log(payload);
+        axios.post("http://localhost:3000/api/addEquipment", payload)
+            .then(res => {
+                console.log("Lab Posted");
+            }).catch(err => console.log(err.response.data))
+    };
 
     if (loading) return <div className="loading">Loading...</div>;
     if (error) return <div className="error-msg">{error}</div>;
@@ -95,7 +127,7 @@ function Add() {
     return (
         <div className="dashboard-container">
             <div className="Banner">
-                <header>Maintenance Tracker 3000</header>
+                <Link to="/">Maintenance Tracker 3000</Link>
             </div>
 
             <div className="dashboard-body">
@@ -173,15 +205,42 @@ function Add() {
                         ) : selectedValue.localeCompare("equipment") === 0 ?
                             (
                                 <>
-                                    <label htmlFor="labSelection"> Select a Lab: </label>
+                                    <form>
+                                        <label> Select a Lab: </label>
 
-                                    <select name="lab" id="lab" value={selectedLabValue} onChange={handleSelectLabChange}>
-                                        <option value="" disabled>Invalid Option</option>
-                                        {labs.map((lab) => (
-                                            <option value={lab.name}> {lab.name} </option>
+                                        <select name="lab" id="lab" value={selectedLabValue} onChange={handleSelectLabChange}>
+                                            <option value="" disabled>Invalid Option</option>
+                                            {labs.map((lab) => (
+                                                <option value={lab.name}> {lab.name} </option>
+                                            ))}
+                                        </select>
+
+                                        <br></br>
+
+                                        <label> Equipment Name </label>
+                                        <input type="text" id="ename"></input>
+                                        <br></br><br></br>
+                                        <label>Data Field(s)</label>
+                                        <br></br>
+                                        <button type="button" onClick={addDataField}>
+                                            Add Data Field
+                                        </button>
+                                        <button type="button" onClick={removeDataField}>
+                                            Remove Data Field
+                                        </button>
+                                        <br></br>
+                                        {Array.from({ length: dataFieldCount }).map((_, i) => (
+                                            <>
+                                                <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]}></input>
+                                                <input type="text" id={`dataField${i}`} placeholder="value"></input>
+                                                <br></br>
+                                            </>
                                         ))}
-                                    </select>
+                                        <button type="button" onClick={handleAddEquipmentSubmit}> Add Equipment </button>
+                                    </form>
+
                                 </>
+
                             ) : selectedValue.localeCompare("config") === 0 ? (<p>config</p>) : (<p>Inalid Selection</p>)
                         }
                     </div>
