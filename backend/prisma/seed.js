@@ -2,6 +2,7 @@ import { PrismaClient, OperationStatus } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
+    // Clear out existing data using a transaction to prevent foreign key constraint issues
     await prisma.$transaction([
         prisma.maintenanceLog.deleteMany({}),
         prisma.maintenanceConfig.deleteMany({}),
@@ -9,6 +10,7 @@ async function main() {
         prisma.lab.deleteMany({}),
     ]);
 
+    // 1. Rapid Prototyping Lab
     await prisma.lab.create({
         data: {
             name: "Rapid Prototyping Lab",
@@ -17,9 +19,11 @@ async function main() {
                 create: [
                     {
                         equipmentName: "Ultimaker S5 3D Printer",
-                        userDefinedDataFields: { overview: "Dual-extrusion FDM 3D printer for PLA, ABS, and Nylon prototyping." },
+                        userDefinedDataFields: {
+                            overview: "Dual-extrusion FDM 3D printer for PLA, ABS, and Nylon prototyping.",
+                            dateAcquired: "2024-03-15" // Moved here since it's not in the Prisma schema
+                        },
                         operationStatus: OperationStatus.OPERATIONAL,
-                        dateAcquired: new Date("2024-03-15"),
                         maintenanceConfigs: {
                             create: [
                                 {
@@ -45,9 +49,11 @@ async function main() {
                     },
                     {
                         equipmentName: "Epilog Fusion Pro 48 Laser Cutter",
-                        userDefinedDataFields: { overview: "120W CO2 laser cutter for acrylic, wood, and anodized aluminum." },
+                        userDefinedDataFields: {
+                            overview: "120W CO2 laser cutter for acrylic, wood, and anodized aluminum.",
+                            dateAcquired: "2023-08-22"
+                        },
                         operationStatus: OperationStatus.LIMITED,
-                        dateAcquired: new Date("2023-08-22"),
                         maintenanceConfigs: {
                             create: [
                                 {
@@ -71,6 +77,7 @@ async function main() {
         }
     });
 
+    // 2. Woodshop and Fabrication Lab
     await prisma.lab.create({
         data: {
             name: "Woodshop and Fabrication",
@@ -79,9 +86,11 @@ async function main() {
                 create: [
                     {
                         equipmentName: "ShopBot Alpha CNC Router",
-                        userDefinedDataFields: { overview: "Large format router for wood, soft metals, and plastics." },
+                        userDefinedDataFields: {
+                            overview: "Large format router for wood, soft metals, and plastics.",
+                            dateAcquired: "2022-11-05"
+                        },
                         operationStatus: OperationStatus.DOWN,
-                        dateAcquired: new Date("2022-11-05"),
                         maintenanceConfigs: {
                             create: [
                                 {
@@ -105,6 +114,7 @@ async function main() {
         }
     });
 
+    // 3. Analytical Chemistry Lab
     await prisma.lab.create({
         data: {
             name: "Analytical Chemistry Lab",
@@ -113,9 +123,11 @@ async function main() {
                 create: [
                     {
                         equipmentName: "Agilent GC/MS System",
-                        userDefinedDataFields: { overview: "Gas chromatograph mass spectrometer for organic compound analysis." },
+                        userDefinedDataFields: {
+                            overview: "Gas chromatograph mass spectrometer for organic compound analysis.",
+                            dateAcquired: "2021-05-19"
+                        },
                         operationStatus: OperationStatus.MAINTENANCE_REQUIRED,
-                        dateAcquired: new Date("2021-05-19"),
                         maintenanceConfigs: {
                             create: [
                                 {
@@ -136,9 +148,11 @@ async function main() {
                     },
                     {
                         equipmentName: "Fume Hood 04",
-                        userDefinedDataFields: { overview: "Constant air volume chemical exhaust hood with digital sash monitoring." },
+                        userDefinedDataFields: {
+                            overview: "Constant air volume chemical exhaust hood with digital sash monitoring.",
+                            dateAcquired: "2020-01-10"
+                        },
                         operationStatus: OperationStatus.OPERATIONAL,
-                        dateAcquired: new Date("2020-01-10"),
                         maintenanceConfigs: {
                             create: [
                                 {

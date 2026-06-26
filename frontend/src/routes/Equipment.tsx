@@ -66,7 +66,7 @@ function EquipmentPage() {
     return (
         <div className="dashboard-container">
             <div className="Banner">
-                <header>Maintenance Tracker 3000</header>
+                <Link to="/">Maintenance Tracker 3000</Link>
             </div>
 
             <div className="dashboard-body">

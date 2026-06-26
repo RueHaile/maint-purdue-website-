@@ -18,7 +18,7 @@ function Add() {
     const [error, setError] = useState<string | null>(null);
     const { labId } = useParams<{ labId: string }>();
     const [selectedValue, setSelectedValue] = useState<string>('');
-    const [selectedLabValue, setSelectedLabValue] = useState<string>('');
+    const [selectedLabId, setSelectedLabId] = useState<string>('');
     const [dataFieldCount, setDataFieldCount] = useState<number>(0);
     const [reccomendedKeys, setReccomendedKeys] = useState<string[]>([]);
 
@@ -58,7 +58,7 @@ function Add() {
 
     // Used to select what lab equipment is added to
     const handleSelectLabChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-        setSelectedLabValue(event.target.value);
+        setSelectedLabId(event.target.value);
     };
 
     const addDataField = () => {
@@ -90,7 +90,7 @@ function Add() {
 
         const payload = { labName: labName, userDefinedDataFields: dataFields };
         console.log(payload);
-        axios.post("http://localhost:3000/api/addLab", payload)
+        axios.post("http://localhost:3000/addLab", payload)
             .then(res => {
                 console.log("Lab Posted");
             }).catch(err => console.log(err.response.data))
@@ -113,9 +113,9 @@ function Add() {
             }
         }
 
-        const payload = { equipmentName: equipmentName, userDefinedDataFields: dataFields };
+        const payload = { equipmentName: equipmentName, labId: selectedLabId, userDefinedDataFields: dataFields };
         console.log(payload);
-        axios.post("http://localhost:3000/api/addEquipment", payload)
+        axios.post("http://localhost:3000/addEquipment", payload)
             .then(res => {
                 console.log("Lab Posted");
             }).catch(err => console.log(err.response.data))
@@ -208,35 +208,37 @@ function Add() {
                                     <form>
                                         <label> Select a Lab: </label>
 
-                                        <select name="lab" id="lab" value={selectedLabValue} onChange={handleSelectLabChange}>
+                                        <select name="lab" id="lab" value={selectedLabId} onChange={handleSelectLabChange}>
                                             <option value="" disabled>Invalid Option</option>
                                             {labs.map((lab) => (
-                                                <option value={lab.name}> {lab.name} </option>
+                                                <option value={lab.id}> {lab.name} </option>
                                             ))}
                                         </select>
 
                                         <br></br>
 
-                                        <label> Equipment Name </label>
-                                        <input type="text" id="ename"></input>
-                                        <br></br><br></br>
-                                        <label>Data Field(s)</label>
-                                        <br></br>
-                                        <button type="button" onClick={addDataField}>
-                                            Add Data Field
-                                        </button>
-                                        <button type="button" onClick={removeDataField}>
-                                            Remove Data Field
-                                        </button>
-                                        <br></br>
-                                        {Array.from({ length: dataFieldCount }).map((_, i) => (
-                                            <>
-                                                <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]}></input>
-                                                <input type="text" id={`dataField${i}`} placeholder="value"></input>
-                                                <br></br>
+
+                                        {/* only allows user to add equipment if lab is selected */}
+                                        {selectedLabId.localeCompare("") !== 0 &&
+
+                                            <><label> Equipment Name </label><input type="text" id="ename"></input><br></br><br></br><label>Data Field(s)</label><br></br><button type="button" onClick={addDataField}>
+                                                Add Data Field
+                                            </button><button type="button" onClick={removeDataField}>
+                                                    Remove Data Field
+                                                </button><br></br>
+                                                {Array.from({ length: dataFieldCount }).map((_, i) => (
+                                                    <>
+                                                        <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]}></input>
+                                                        <input type="text" id={`dataField${i}`} placeholder="value"></input>
+                                                        <br></br>
+                                                    </>
+                                                ))}
+
+                                                <button type="button" onClick={handleAddEquipmentSubmit}> Add Equipment </button>
+
                                             </>
-                                        ))}
-                                        <button type="button" onClick={handleAddEquipmentSubmit}> Add Equipment </button>
+                                        }
+
                                     </form>
 
                                 </>
