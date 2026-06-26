@@ -46,7 +46,6 @@ model Equipment {
   equipmentName         String          @unique
   userDefinedDataFields Json?           @default("{}")
   operationStatus       OperationStatus @default(OPERATIONAL)
-  dateAcquired          DateTime
   createdAt             DateTime        @default(now())
 
   // Relations
