@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import axios from 'axios';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { apiClient } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import DiscordNotifyButton from '../components/DiscordNotifyButton';
+import DiscordHeaderButton from '../components/DiscordHeaderButton';
 import '../App.css';
 
 interface LabDetails {
@@ -41,10 +44,17 @@ function EquipmentPage() {
     const { equipmentId } = useParams<{ equipmentId: string }>();
     const [eq, setEq] = useState<EquipmentDetails | null>(null);
     const [loading, setLoading] = useState(true);
+    const { logout } = useAuth();
+    const navigate = useNavigate();
+
+    const handleLogout = async () => {
+        await logout();
+        navigate('/login', { replace: true });
+    };
 
     useEffect(() => {
         if (!equipmentId) return;
-        axios.get<EquipmentDetails>(`http://localhost:3000/api/equipment/${equipmentId}`)
+        apiClient.get<EquipmentDetails>(`/equipment/${equipmentId}`)
             .then(res => {
                 setEq(res.data);
                 document.title = `${res.data.equipmentName || 'Equipment'} - Details`;
@@ -73,7 +83,13 @@ function EquipmentPage() {
     return (
         <div className="dashboard-container">
             <div className="Banner">
-                <header>Maintenance Tracker 3000</header>
+                <header>
+                    Maintenance Tracker 3000
+                    <button type="button" onClick={handleLogout} style={{ marginLeft: 'auto' }}>
+                        Logout
+                    </button>
+                    <DiscordHeaderButton />
+                </header>
             </div>
 
             <div className="dashboard-body">
@@ -106,6 +122,11 @@ function EquipmentPage() {
                         <span className={`status-badge ${eq.operationStatus.toLowerCase()}`}>
                             {eq.operationStatus}
                         </span>
+                        <DiscordNotifyButton
+                            machineName={eq.equipmentName}
+                            status={eq.operationStatus}
+                            labName={eq.lab?.name || 'Unknown Lab'}
+                        />
                     </div>
 
                     <div className="details-grid-container">
