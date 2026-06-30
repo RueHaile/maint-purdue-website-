@@ -18,7 +18,6 @@ router.get('/:equipmentId', async (req, res) => {
                         userDefinedDataFields: true,
                     }
                 },
-                // Maps perfectly to your maintenanceLogs MaintenanceLog[] array
                 maintenanceLogs: {
                     select: {
                         id: true,
@@ -26,18 +25,18 @@ router.get('/:equipmentId', async (req, res) => {
                         createdAt: true,
                     },
                     orderBy: {
-                        createdAt: 'desc' // Newest logs at the top
+                        createdAt: 'desc'
                     }
                 },
                 maintenanceConfigs: {
                     select: {
                         id: true,
-                        maintenanceTask: true,
-                        maintenanceInterval: true,
-                        scheduledTask: true
+                        configName: true,
+                        maintenanceIntervalHours: true,
+                        // scheduledTasks: true
                     },
                     orderBy: {
-                        maintenanceInterval: 'desc'
+                        maintenanceIntervalHours: 'desc'
                     }
                 }
             }

@@ -173,7 +173,6 @@ function Add() {
                         <option value="" disabled>Select item type</option>
                         <option value="lab">Lab</option>
                         <option value="equipment">Equipment</option>
-                        <option value="config">Config</option>
                     </select>
                     <br></br><br></br>
                     <div>
@@ -202,48 +201,47 @@ function Add() {
                                     <button type="button" onClick={handleAddLabSubmit}> Add Lab </button>
                                 </form>
                             </>
-                        ) : selectedValue.localeCompare("equipment") === 0 ?
-                            (
-                                <>
-                                    <form>
-                                        <label> Select a Lab: </label>
+                        ) : selectedValue.localeCompare("equipment") === 0 && (
+                            <>
+                                <form>
+                                    <label> Select a Lab: </label>
 
-                                        <select name="lab" id="lab" value={selectedLabId} onChange={handleSelectLabChange}>
-                                            <option value="" disabled>Invalid Option</option>
-                                            {labs.map((lab) => (
-                                                <option value={lab.id}> {lab.name} </option>
+                                    <select name="lab" id="lab" value={selectedLabId} onChange={handleSelectLabChange}>
+                                        <option value="" disabled>Invalid Option</option>
+                                        {labs.map((lab) => (
+                                            <option value={lab.id}> {lab.name} </option>
+                                        ))}
+                                    </select>
+
+                                    <br></br>
+
+
+                                    {/* only allows user to add equipment if lab is selected */}
+                                    {selectedLabId.localeCompare("") !== 0 &&
+
+                                        <><label> Equipment Name </label><input type="text" id="ename"></input><br></br><br></br><label>Data Field(s)</label><br></br><button type="button" onClick={addDataField}>
+                                            Add Data Field
+                                        </button><button type="button" onClick={removeDataField}>
+                                                Remove Data Field
+                                            </button><br></br>
+                                            {Array.from({ length: dataFieldCount }).map((_, i) => (
+                                                <>
+                                                    <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]}></input>
+                                                    <input type="text" id={`dataField${i}`} placeholder="value"></input>
+                                                    <br></br>
+                                                </>
                                             ))}
-                                        </select>
 
-                                        <br></br>
+                                            <button type="button" onClick={handleAddEquipmentSubmit}> Add Equipment </button>
 
+                                        </>
+                                    }
 
-                                        {/* only allows user to add equipment if lab is selected */}
-                                        {selectedLabId.localeCompare("") !== 0 &&
+                                </form>
 
-                                            <><label> Equipment Name </label><input type="text" id="ename"></input><br></br><br></br><label>Data Field(s)</label><br></br><button type="button" onClick={addDataField}>
-                                                Add Data Field
-                                            </button><button type="button" onClick={removeDataField}>
-                                                    Remove Data Field
-                                                </button><br></br>
-                                                {Array.from({ length: dataFieldCount }).map((_, i) => (
-                                                    <>
-                                                        <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]}></input>
-                                                        <input type="text" id={`dataField${i}`} placeholder="value"></input>
-                                                        <br></br>
-                                                    </>
-                                                ))}
+                            </>
 
-                                                <button type="button" onClick={handleAddEquipmentSubmit}> Add Equipment </button>
-
-                                            </>
-                                        }
-
-                                    </form>
-
-                                </>
-
-                            ) : selectedValue.localeCompare("config") === 0 ? (<p>config</p>) : (<p>Inalid Selection</p>)
+                        )
                         }
                     </div>
                 </div>

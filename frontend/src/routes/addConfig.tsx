@@ -1,0 +1,296 @@
+import { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import axios from 'axios';
+import '../App.css';
+
+interface LabDetails {
+    id: string;
+    name: string;
+    userDefinedDataFields: JSON;
+}
+
+interface MaintenanceLog {
+    id: string;
+    logName: string;
+    createdAt: string;
+}
+
+interface MaintenanceConfig {
+    id: string;
+    maintenanceTask: string;
+    maintenanceInterval: string;
+    scheduledTask: string;
+}
+
+interface EquipmentDetails {
+    id: string;
+    equipmentName: string;
+    userDefinedDataFields: JSON;
+    operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
+    createdAt: string;
+    labId: string;
+    lab?: LabDetails;
+    maintenanceLogs?: MaintenanceLog[];
+    maintenanceConfigs?: MaintenanceConfig[];
+}
+
+function AddConfig() {
+    const { equipmentId } = useParams<{ equipmentId: string }>();
+    const [eq, setEq] = useState<EquipmentDetails | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [dataFieldCount, setDataFieldCount] = useState<number>(1);
+    const [reccomendedKeys, setReccomendedKeys] = useState<string[]>(["Description"]);
+
+    useEffect(() => {
+        if (!equipmentId) return;
+        // sends a get request to backend for api
+        axios.get<EquipmentDetails>(`http://localhost:3000/api/addConfig/${equipmentId}`)
+            .then(res => {
+                setEq(res.data);
+                document.title = `${res.data.equipmentName || 'Equipment'} - Details`;
+            })
+            .catch(err => console.error(err))
+            .finally(() => setLoading(false));
+    }, [equipmentId]);
+
+
+    if (loading) return <div className="loading">Loading details...</div>;
+    if (!eq) return <div className="error-msg">Equipment not found.</div>;
+
+    const equipmentDetails = [
+        { label: 'Equipment ID', value: eq.id },
+        { label: 'System Registration', value: new Date(eq.createdAt).toLocaleString() }
+    ];
+
+    const labDetails = [
+        { label: 'Lab Facility Name', value: eq.lab?.name || 'Loading facility metadata...' },
+        { label: 'Associated Lab ID', value: eq.labId }
+    ];
+
+    const addDataField = () => {
+        setDataFieldCount(dataFieldCount + 1)
+    };
+
+    const removeDataField = () => {
+        if (dataFieldCount > 0) {
+            setDataFieldCount(dataFieldCount - 1)
+        }
+    };
+
+    const handleSubmit = () => {
+
+        const configName = (document.getElementById(`cname`) as HTMLInputElement).value.trim();
+        const interval = (document.getElementById(`cint`) as HTMLInputElement).value.trim();
+
+        const dataFields: Record<string, string> = {};
+        for (let i = 0; i < dataFieldCount; i++) {
+            const key = document.getElementById(`key${i}`) as HTMLInputElement;
+            const dataField = document.getElementById(`dataField${i}`) as HTMLInputElement;
+
+            if (key && dataField) {
+                const trimmedKey = key.value.trim();
+                const trimmedDataField = dataField.value.trim();
+
+                dataFields[trimmedKey] = trimmedDataField;
+            }
+        }
+
+        const payload = { configName: configName, equipmentId: equipmentId, maintenanceInterval: interval, userDefinedDataFields: dataFields };
+        console.log(payload);
+        axios.post("http://localhost:3000/addConfig/", payload)
+            .then(res => {
+                console.log("Config Posted");
+            }).catch(err => console.log(err.response.data))
+    };
+
+    return (
+        <div className="dashboard-container">
+            <div className="Banner">
+                <Link to="/">Maintenance Tracker 3000</Link>
+            </div>
+
+            <div className="dashboard-body">
+                <div className="sidebar-left">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Navigation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <Link to={`/labs/${eq.labId}`}>← Back to Lab</Link>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <Link to="/">← All Labs</Link>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div className="equipment">
+                    <div className="equipment-header">
+                        <h2>{eq.equipmentName || 'Unnamed Equipment'}</h2>
+                        <p>&nbsp;&nbsp;&nbsp;&nbsp;</p>
+                        <span className={`status-badge ${eq.operationStatus.toLowerCase()}`}>
+                            {eq.operationStatus}
+                        </span>
+                    </div>
+
+                    <div className="details-grid-container">
+                        <div className="details-card">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th colSpan={2}>Equipment Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {equipmentDetails.map((row, idx) => (
+                                        <tr key={`eq-${idx}`}>
+                                            <td className="label-col">{row.label}</td>
+                                            <td>{row.value}</td>
+                                        </tr>
+                                    ))}
+
+                                    {/* Object.entries(...) allows for .map to be used on userDefinedDataFields */}
+                                    {Object.entries(eq.userDefinedDataFields).map(([key, value]) => (
+                                        <tr key={key}>
+                                            <td className="label-col">{key}</td>
+                                            <td>{value}</td>
+                                        </tr>
+                                    ))}
+
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className="details-card">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th colSpan={2}>Lab Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {labDetails.map((row, idx) => (
+                                        <tr key={`lab-${idx}`}>
+                                            <td className="label-col">{row.label}</td>
+                                            <td>{row.value}</td>
+                                        </tr>
+                                    ))}
+                                    {/* Object.entries(...) allows for .map to be used on userDefinedDataFields */}
+                                    {Object.entries(eq.userDefinedDataFields).map(([key, value]) => (
+                                        <tr key={key}>
+                                            <td className="label-col">{key}</td>
+                                            <td>{value}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div className="config-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Maintenance Configurations</th>
+                                    <th><Link to={`/addConfig/${eq.id}`}>Add Configuration</Link></th>
+                                </tr>
+                                <tr>
+                                    <th>Maintenance Task</th>
+                                    <th> Scheduled for</th>
+                                </tr>
+
+                            </thead>
+                            <tbody>
+                                {!eq.maintenanceConfigs || eq.maintenanceConfigs.length === 0 ? (
+                                    <tr>
+                                        <th>No configurations have been made</th>
+                                    </tr>
+                                ) : (
+                                    eq.maintenanceConfigs.map((config) => (
+                                        <tr>
+                                            <td>{config.maintenanceTask}</td>
+                                            <td>{new Date(config.scheduledTask).toLocaleString().substring(0, 9)}</td>
+
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                    <div className="logs-container">
+                        <table className="full-width-table">
+                            <thead>
+                                <tr>
+                                    <th>Maintenance Logs</th>
+                                    <th><Link to={`/addMaintenanceLog/${eq.id}`}>Add Maintenance Log</Link></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {!eq.maintenanceLogs || eq.maintenanceLogs.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={2} className="no-logs">
+                                            No maintenance logs recorded for this equipment.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    eq.maintenanceLogs.map((log) => (
+                                        <tr key={log.id}>
+                                            <td className="label-col">
+                                                {new Date(log.createdAt).toLocaleDateString()}
+                                            </td>
+                                            <td>{log.logName}</td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div className="addConfig" >
+                    <>
+                        <form>
+                            <br></br>
+                            <>
+                                <label> Config Name: </label>
+                                <input type="text" id="cname"></input>
+                                <br></br><br></br>
+                                <label> Maintenance Interval: (optional) </label>
+                                <input type="number" id="cint"></input>
+                                <br></br><br></br>
+                                <label>Data Field(s):</label>
+                                <br></br>
+                                <button type="button" onClick={addDataField}>
+                                    Add Data Field
+                                </button><button type="button" onClick={removeDataField}>
+                                    Remove Data Field
+                                </button><br></br>
+                                {Array.from({ length: dataFieldCount }).map((_, i) => (
+                                    <>
+                                        <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]}></input>
+                                        <input type="text" id={`dataField${i}`} placeholder="value"></input>
+                                        <br></br>
+                                    </>
+                                ))}
+
+                                <button type="button" onClick={handleSubmit}> Add Configuration </button>
+
+                            </>
+                        </form>
+                    </>
+                </div>
+            </div>
+
+        </div>
+    );
+}
+
+export default AddConfig;
