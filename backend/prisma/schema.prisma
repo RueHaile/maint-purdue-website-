@@ -14,28 +14,20 @@ datasource db {
 }
 
 model User {
-  id       Int     @id @default(autoincrement())
-  email    String  @unique
-  name     String?
-  password String
-  role     Role    @default(STUDENT)
-  posts    Post[]
+  id        String         @id @default(uuid())
+  email     String         @unique
+  password  String
+  privilege PrivilegeLevel @default(ADMIN) //default to admin is for development reasons only
+  // may add labs relation to allow people access to only labs that they have a relation to
 }
 
-enum Role {
-  ADMIN
-  PEER_MENTOR
-  STUDENT
-}
-
-model Post {
-  id        Int     @id @default(autoincrement())
-  title     String
-  content   String?
-  published Boolean @default(false)
-
-  author   User @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  authorId Int
+enum PrivilegeLevel {
+  NONE // cannot access any information
+  VIEWONLY // can view labs and equipment
+  MAINTAINER // can add configs and maintenance logs
+  LEVEL4 // can edit/add equipment
+  LEVEL5 // can edit/add labs
+  ADMIN // can edit users
 }
 
 model Lab {

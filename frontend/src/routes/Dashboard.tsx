@@ -1,25 +1,17 @@
 import { useState, useEffect } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
-import { apiClient } from '../api/client';
-import { useAuth } from '../context/AuthContext';
-import DiscordHeaderButton from '../components/DiscordHeaderButton';
+import { Link, useParams } from 'react-router-dom';
+import axios from 'axios';
 import '../App.css';
 
 interface EquipmentData {
     id: string;
     equipmentName: string;
-    overview?: string;
     operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
-    dateAcquired: string;
-    createdAt: string;
-    labId: string;
 }
 
 interface LabData {
     id: string;
     name: string;
-    building: string;
-    campus: string;
     createdAt: string;
     equipment: EquipmentData[];
 }
@@ -35,24 +27,17 @@ const STATUS_PRIORITY: Record<EquipmentData['operationStatus'], number> = {
     'OPERATIONAL': 4
 };
 
-function Add() {
+function Dashboard() {
     const [labs, setLabs] = useState<LabData[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const { labId } = useParams<{ labId: string }>();
-    const { logout } = useAuth();
-    const navigate = useNavigate();
-
-    const handleLogout = async () => {
-        await logout();
-        navigate('/login', { replace: true });
-    };
 
     useEffect(() => {
         const fetchApi = async () => {
             try {
                 setLoading(true);
-                const response = await apiClient.get<ApiData>("/");
+                const response = await axios.get<ApiData>("http://localhost:3000/api");
                 setLabs(response.data.labs || []);
                 setError(null);
             } catch (err) {
@@ -93,11 +78,6 @@ function Add() {
                 <header>
                     <Link to="/">Maintenance Tracker 3000</Link>
                 </header>
-                <button type="button" onClick={handleLogout} style={{ marginLeft: 'auto' }}>
-                        Logout
-                    </button>
-                    <DiscordHeaderButton />
-
             </div>
 
             <div className="dashboard-body">
@@ -165,4 +145,4 @@ function Add() {
     );
 }
 
-export default Add;
+export default Dashboard;

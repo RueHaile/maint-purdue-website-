@@ -1,57 +1,22 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Dashboard from './routes/Dashboard';
-import EquipmentPage from './routes/Equipment';
-import Add from './routes/Add';
-import Login from "./routes/login"
-import { AuthProvider } from './context/AuthContext';
-import ProtectedRoute from './components/ProtectedRoute';
+import Dashboard from './routes/Dashboard.js';
+import EquipmentPage from './routes/Equipment.js';
+import Add from './routes/Add.js';
+import AddConfigAPI from './routes/addConfig.js';
 
 function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route
-            path="/labs/:labId"
-            element={
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/add"
-            element={
-              <ProtectedRoute>
-                <Add />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/equipment/:equipmentId"
-            element={
-              <ProtectedRoute>
-                <EquipmentPage />
-              </ProtectedRoute>
-            }
-          />
-          
-          
-        <Route path="addConfig/:equipmentId" element={<AddConfigAPI />} /> <!--Needs Updated-->
+    <Router>
+      <Routes>
+        <Route path="/labs/:labId" element={<Dashboard />} />
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/add" element={<Add />} />
+        <Route path="/equipment/:equipmentId" element={<EquipmentPage />} />
+        <Route path="addConfig/:equipmentId" element={<AddConfigAPI />} />
 
-          <Route path="*" element={<h2>404: Page Not Found</h2>} />
-        </Routes>
-      </Router>
-    </AuthProvider>
+        <Route path="*" element={<h2>404: Page Not Found</h2>} />
+      </Routes>
+    </Router>
   );
 }
 

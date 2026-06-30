@@ -2,7 +2,7 @@
 FROM node:20-alpine
 
 # 2. Set the working directory inside the container
-WORKDIR /app
+WORKDIR /usr/src
 
 # 3. Copy package files and prisma schema first to optimize Docker layer caching
 COPY package*.json ./
