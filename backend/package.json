@@ -8,10 +8,10 @@
     "start": "nodemon --ext js,json -L src/server.js",
     "dev": "nodemon --ext js,json -L src/server.js",
     "dockerRebuild": "docker compose down && docker system prune --all --volumes --force && docker compose up --build -d",
-    "dbviewer": "docker exec -d node_backend_container npx prisma studio --port 5555 --hostname 0.0.0.0 --browser none && echo http://localhost:5555/",
-    "stopdbviewer": "docker exec node_backend_container sh -c \"pkill -f 'prisma studio' || true\"",
-    "seed:db": "docker exec node_backend_container node prisma/seed.js",
-    "updatePackages": "docker exec node_backend_container npm install"
+    "dbviewer": "docker exec -d node_backend_container npx prisma studio --schema=prisma/schema.prisma --port 5555 --hostname 0.0.0.0 --browser none && echo http://localhost:5555/",
+    "stopdbviewer": "docker exec node_backend_container sh -c 'pkill -f 'prisma studio' || true'",
+    "seed:db": "docker compose exec backend_app node prisma/seed.js",
+    "updatePackages": "docker compose exec node_backend_container npm install"
   },
   "keywords": [],
   "author": "",
@@ -20,7 +20,9 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^6.19.3",
+    "axios": "^1.18.1",
     "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",

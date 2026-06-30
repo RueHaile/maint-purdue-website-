@@ -1,8 +1,11 @@
 import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
+import { authMiddleware } from '../middleware/authMiddleware.js';
 
 const router = Router();
 const prisma = new PrismaClient();
+
+router.use(authMiddleware);
 
 router.get('/:equipmentId', async (req, res) => {
     try {
@@ -15,17 +18,19 @@ router.get('/:equipmentId', async (req, res) => {
                     select: {
                         id: true,
                         name: true,
-                        userDefinedDataFields: true,
+                        building: true,
+                        campus: true,
                     }
                 },
+                // Maps perfectly to your maintenanceLogs MaintenanceLog[] array
                 maintenanceLogs: {
                     select: {
                         id: true,
-                        logName: true,
+                        description: true,
                         createdAt: true,
                     },
                     orderBy: {
-                        createdAt: 'desc'
+                        createdAt: 'desc' // Newest logs at the top
                     }
                 },
                 maintenanceConfigs: {

@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(PGPASSWORD=pass psql -h localhost -p 5434 -U user -d backend_db)",
+      "Bash(docker compose *)"
+    ]
+  }
+}
