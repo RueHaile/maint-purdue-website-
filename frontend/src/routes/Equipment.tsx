@@ -29,7 +29,7 @@ interface EquipmentDetails {
     operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
     createdAt: string;
     labId: string;
-    lab?: LabDetails;
+    lab: LabDetails;
     maintenanceLogs?: MaintenanceLog[];
     maintenanceConfigs?: MaintenanceConfig[];
 }
@@ -144,7 +144,7 @@ function EquipmentPage() {
                                         </tr>
                                     ))}
                                     {/* Object.entries(...) allows for .map to be used on userDefinedDataFields */}
-                                    {Object.entries(eq.userDefinedDataFields).map(([key, value]) => (
+                                    {Object.entries(eq.lab.userDefinedDataFields).map(([key, value]) => (
                                         <tr key={key}>
                                             <td className="label-col">{key}</td>
                                             <td>{value}</td>
@@ -170,7 +170,7 @@ function EquipmentPage() {
                             <tbody>
                                 {!eq.maintenanceConfigs || eq.maintenanceConfigs.length === 0 ? (
                                     <tr>
-                                        <th>No configurations have been made</th>
+                                        <td colSpan={2}>No configurations have been made</td>
                                     </tr>
                                 ) : (
                                     eq.maintenanceConfigs.map((config) => (
@@ -198,7 +198,7 @@ function EquipmentPage() {
                             <tbody>
                                 {!eq.maintenanceLogs || eq.maintenanceLogs.length === 0 ? (
                                     <tr>
-                                        <td colSpan={2} className="no-logs">
+                                        <td colSpan={2}>
                                             No maintenance logs recorded for this equipment.
                                         </td>
                                     </tr>
