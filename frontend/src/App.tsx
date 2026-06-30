@@ -3,6 +3,7 @@ import Dashboard from './routes/Dashboard';
 import EquipmentPage from './routes/Equipment';
 import Add from './routes/Add';
 import Login from "./routes/login"
+import AddConfigAPI from './routes/addConfig';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -46,7 +47,7 @@ function App() {
           />
           
           
-        <Route path="addConfig/:equipmentId" element={<AddConfigAPI />} /> <!--Needs Updated-->
+        <Route path="addConfig/:equipmentId" element={<AddConfigAPI />} />
 
           <Route path="*" element={<h2>404: Page Not Found</h2>} />
         </Routes>

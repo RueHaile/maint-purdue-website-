@@ -89,7 +89,6 @@ function EquipmentPage() {
                     <button type="button" onClick={handleLogout} style={{ marginLeft: 'auto' }}>
                         Logout
                     </button>
-                    <DiscordReportButton variant="maintainer" />
                     <DiscordReportButton variant="peer_mentor" />
                     <DiscordHeaderButton />
                 </header>
