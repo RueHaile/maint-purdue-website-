@@ -1,4 +1,5 @@
 import { useState, useEffect, type ButtonHTMLAttributes, type MouseEventHandler } from 'react';
+import toast, { Toaster } from 'react-hot-toast';
 import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
@@ -94,6 +95,8 @@ function Add() {
             .then(res => {
                 console.log("Lab Posted");
             }).catch(err => console.log(err.response.data))
+
+        toast.success('Successfully Created Lab');
     };
 
     const handleAddEquipmentSubmit = () => {
@@ -119,6 +122,7 @@ function Add() {
             .then(res => {
                 console.log("Lab Posted");
             }).catch(err => console.log(err.response.data))
+        toast.success('Successfully Created Equipment');
     };
 
     if (loading) return <div className="loading">Loading...</div>;
@@ -243,6 +247,9 @@ function Add() {
 
                         )
                         }
+                    </div>
+                    <div>
+                        <Toaster position='bottom-center' />
                     </div>
                 </div>
             </div>
