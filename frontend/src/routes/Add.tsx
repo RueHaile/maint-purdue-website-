@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import DiscordHeaderButton from '../components/DiscordHeaderButton';
+import DiscordReportButton from '../components/DiscordReportButton';
 import '../App.css';
 
 interface EquipmentData {
@@ -107,6 +108,8 @@ function Dashboard() {
                     <button type="button" onClick={handleLogout} style={{ marginLeft: 'auto' }}>
                         Logout
                     </button>
+                    <DiscordReportButton variant="maintainer" />
+                    <DiscordReportButton variant="peer_mentor" />
                     <DiscordHeaderButton />
                 </header>
             </div>

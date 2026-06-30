@@ -9,4 +9,22 @@ const notifyLabSchema = z.object({
     scheduledFor: z.string().optional(),
 });
 
-export { notifyLabSchema };
+const peerMentorReportSchema = z.object({
+    lab: z.string().min(1, "lab is required"),
+    date: z.string().min(1, "date is required"),
+    name: z.string().min(1, "name is required"),
+    machine: z.string().min(1, "machine is required"),
+    maintenanceDone: z.string().min(1, "maintenanceDone is required"),
+});
+
+const maintainerReportSchema = z.object({
+    lab: z.string().min(1, "lab is required"),
+    date: z.string().min(1, "date is required"),
+    name: z.string().min(1, "name is required"),
+    machine: z.string().min(1, "machine is required"),
+    machineStatus: z.enum(["Working", "Out of order", "Down"], {
+        error: "machineStatus must be Working, Out of order, or Down",
+    }),
+});
+
+export { notifyLabSchema, peerMentorReportSchema, maintainerReportSchema };

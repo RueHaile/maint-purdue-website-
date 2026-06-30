@@ -74,24 +74,48 @@ enum OperationStatus {
 }
 
 model MaintenanceConfig {
-  id                  String    @id @default(uuid())
-  maintenanceTask     String
-  maintenanceInterval Int?
-  notes               String?
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @default(now())
-  scheduledTask       DateTime  @default("2100-01-01T00:00:00Z")
+  id                       String   @id @default(uuid())
+  configName               String   @default("Missing Name")
+  userDefinedDataFields    Json?    @default("{}")
+  maintenanceIntervalHours Int //? not all maintenance will be time based
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @default(now())
+
   // Relations
-  equipment           Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
-  equipmentId         String
+  scheduledTasks scheduledTask[]
+  equipment      Equipment       @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  equipmentId    String
+}
+
+model scheduledTask {
+  id                    String           @id @default(uuid())
+  maintenanceTask       String
+  userDefinedDataFields Json?            @default("{}")
+  createdAt             DateTime         @default(now())
+  archivedAt            DateTime?
+  completionStatus      CompletionStatus
+
+  // Relations
+  config   MaintenanceConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
+  configId String
+  //maintenanceLogID String?
+}
+
+enum CompletionStatus {
+  COMPLETED
+  PENDING
+  CANCELLED
 }
 
 model MaintenanceLog {
-  id          String   @id @unique @default(uuid())
-  description String
-  createdAt   DateTime @default(now())
+  id                    String   @id @unique @default(uuid())
+  logName               String
+  userDefinedDataFields Json?    @default("{}")
+  createdAt             DateTime @default(now())
 
   // Relations
   equipment   Equipment? @relation(fields: [equipmentId], references: [id])
-  equipmentId String?
+  equipmentId String
+  configId    String?
+  //scheduledTaskId String?
 }

@@ -151,6 +151,56 @@ a:hover {
   background-color: #4752c4;
 }
 
+.discord-maintainer-button,
+.discord-peer-mentor-button {
+  margin-left: 12px;
+  background-color: #5865f2;
+  color: #ffffff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9em;
+}
+
+.discord-maintainer-button:hover,
+.discord-peer-mentor-button:hover {
+  background-color: #4752c4;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-header h3 {
+  margin: 0;
+}
+
+.modal-close-button {
+  background: none;
+  border: none;
+  color: #ffffff;
+  font-size: 1.4em;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.modal-close-button:hover {
+  color: #c62828;
+}
+
+.discord-notify-feedback.success {
+  color: #66bb6a;
+}
+
+.discord-notify-feedback.error {
+  color: #ef5350;
+}
+
 .modal-overlay {
   position: fixed;
   inset: 0;

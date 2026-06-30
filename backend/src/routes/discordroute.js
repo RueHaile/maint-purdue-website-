@@ -1,8 +1,12 @@
 import { Router } from "express";
-import { sendDiscordMessage } from "../utils/Discord.js";
+import { sendDiscordMessage, sendDiscordMessageTo } from "../utils/Discord.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { validateRequest } from "../middleware/validateRequest.js";
-import { notifyLabSchema } from "../validators/discordValidators.js";
+import {
+  notifyLabSchema,
+  peerMentorReportSchema,
+  maintainerReportSchema,
+} from "../validators/discordValidators.js";
 
 const router = Router();
 
@@ -24,6 +28,46 @@ ${scheduledFor ? `Scheduled for: ${scheduledFor}\n` : ""}Reported by: ${reported
 Note: ${note || "No note provided"}`;
 
     await sendDiscordMessage(message);
+
+    res.json({ message: "Discord notification sent" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Failed to send Discord notification" });
+  }
+});
+
+router.post("/peer-mentor-report", validateRequest(peerMentorReportSchema), async (req, res) => {
+  try {
+    const { lab, date, name, machine, maintenanceDone } = req.body;
+
+    const message = `**Peer Mentor Maintenance Report**
+Lab: ${lab}
+Date: ${date}
+Submitted by: ${name}
+Machine: ${machine}
+Maintenance done: ${maintenanceDone}`;
+
+    await sendDiscordMessageTo(process.env.DISCORD_PEER_MENTOR_WEBHOOK_URL, message);
+
+    res.json({ message: "Discord notification sent" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Failed to send Discord notification" });
+  }
+});
+
+router.post("/maintainer-report", validateRequest(maintainerReportSchema), async (req, res) => {
+  try {
+    const { lab, date, name, machine, machineStatus } = req.body;
+
+    const message = `**Maintainer Report**
+Lab: ${lab}
+Date: ${date}
+Submitted by: ${name}
+Machine: ${machine}
+Machine status: ${machineStatus}`;
+
+    await sendDiscordMessageTo(process.env.DISCORD_MAINTAINER_WEBHOOK_URL, message);
 
     res.json({ message: "Discord notification sent" });
   } catch (error) {
