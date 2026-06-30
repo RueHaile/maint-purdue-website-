@@ -5,6 +5,8 @@ import cors from "cors";
 
 import dashboardAPI from './routes/dashboardAPI.js';
 import equipmentAPI from './routes/equipmentAPI.js';
+import addConfigAPI from './routes/addConfigAPI.js';
+import addConfig from './routes/addConfig.js'
 import addLab from './routes/addLab.js';
 import addEquipment from './routes/addEquipment.js';
 
@@ -24,6 +26,8 @@ app.use(express.urlencoded({ extended: true }));
 //routes
 app.use('/api', dashboardAPI);
 app.use('/api/equipment', equipmentAPI);
+app.use('/api/addConfig', addConfigAPI); //used to get the api for the frontend
+app.use('/addConfig', addConfig); //used to add/post config
 app.use('/addLab', addLab);
 app.use('/addEquipment', addEquipment);
 

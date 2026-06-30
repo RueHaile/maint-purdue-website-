@@ -27,14 +27,30 @@ async function main() {
                         maintenanceConfigs: {
                             create: [
                                 {
-                                    maintenanceTask: "Clean print bed and calibrate build plate",
-                                    userDefinedDataFields: { notes: "Use isopropyl alcohol for cleaning.", maintenanceInterval: 7 },
-                                    scheduledTask: new Date("2026-06-25"),
+                                    configName: "Print Bed Calibration",
+                                    maintenanceIntervalHours: 168n, // 7 days * 24 hours
+                                    userDefinedDataFields: { notes: "Use isopropyl alcohol for cleaning." },
+                                    scheduledTasks: {
+                                        create: [
+                                            {
+                                                maintenanceTask: "Clean print bed and calibrate build plate",
+                                                completionStatus: "PENDING"
+                                            }
+                                        ]
+                                    }
                                 },
                                 {
-                                    maintenanceTask: "Lubricate linear rails",
-                                    userDefinedDataFields: { maintenanceInterval: 30 },
-                                    scheduledTask: new Date("2026-07-15"),
+                                    configName: "Linear Rail Lubrication",
+                                    maintenanceIntervalHours: 720n, // 30 days * 24 hours
+                                    userDefinedDataFields: {},
+                                    scheduledTasks: {
+                                        create: [
+                                            {
+                                                maintenanceTask: "Lubricate linear rails",
+                                                completionStatus: "PENDING"
+                                            }
+                                        ]
+                                    }
                                 }
                             ]
                         },
@@ -57,9 +73,17 @@ async function main() {
                         maintenanceConfigs: {
                             create: [
                                 {
-                                    maintenanceTask: "Clean laser optics and exhaust filter",
-                                    userDefinedDataFields: { notes: "Check mirror alignment after cleaning.", maintenanceInterval: 3 },
-                                    scheduledTask: new Date("2026-06-23"),
+                                    configName: "Optics Maintenance",
+                                    maintenanceIntervalHours: 72n, // 3 days * 24 hours
+                                    userDefinedDataFields: { notes: "Check mirror alignment after cleaning." },
+                                    scheduledTasks: {
+                                        create: [
+                                            {
+                                                maintenanceTask: "Clean laser optics and exhaust filter",
+                                                completionStatus: "PENDING"
+                                            }
+                                        ]
+                                    }
                                 }
                             ]
                         },
@@ -94,9 +118,17 @@ async function main() {
                         maintenanceConfigs: {
                             create: [
                                 {
-                                    maintenanceTask: "Collet and spindle inspection",
-                                    userDefinedDataFields: { notes: "Replace collet if signs of wear are present.", maintenanceInterval: 14 },
-                                    scheduledTask: new Date("2026-07-01"),
+                                    configName: "Spindle Inspection",
+                                    maintenanceIntervalHours: 336n, // 14 days * 24 hours
+                                    userDefinedDataFields: { notes: "Replace collet if signs of wear are present." },
+                                    scheduledTasks: {
+                                        create: [
+                                            {
+                                                maintenanceTask: "Collet and spindle inspection",
+                                                completionStatus: "PENDING"
+                                            }
+                                        ]
+                                    }
                                 }
                             ]
                         },
@@ -131,9 +163,17 @@ async function main() {
                         maintenanceConfigs: {
                             create: [
                                 {
-                                    maintenanceTask: "Ion source cleaning and filament swap",
-                                    userDefinedDataFields: { notes: "Requires high-vacuum pump-down cycle afterward.", maintenanceInterval: 90 },
-                                    scheduledTask: new Date("2026-08-15"),
+                                    configName: "Ion Source Maintenance",
+                                    maintenanceIntervalHours: 2160n, // 90 days * 24 hours
+                                    userDefinedDataFields: { notes: "Requires high-vacuum pump-down cycle afterward." },
+                                    scheduledTasks: {
+                                        create: [
+                                            {
+                                                maintenanceTask: "Ion source cleaning and filament swap",
+                                                completionStatus: "PENDING"
+                                            }
+                                        ]
+                                    }
                                 }
                             ]
                         },
@@ -156,9 +196,17 @@ async function main() {
                         maintenanceConfigs: {
                             create: [
                                 {
-                                    maintenanceTask: "Face velocity calibration test",
-                                    userDefinedDataFields: { notes: "Must maintain minimum 100 FPM at standard sash opening.", maintenanceInterval: 365 },
-                                    scheduledTask: new Date("2027-01-10"),
+                                    configName: "Velocity Calibration",
+                                    maintenanceIntervalHours: 8760n, // 365 days * 24 hours
+                                    userDefinedDataFields: { notes: "Must maintain minimum 100 FPM at standard sash opening." },
+                                    scheduledTasks: {
+                                        create: [
+                                            {
+                                                maintenanceTask: "Face velocity calibration test",
+                                                completionStatus: "PENDING"
+                                            }
+                                        ]
+                                    }
                                 }
                             ]
                         },

@@ -46,6 +46,18 @@ body {
   overflow-y: auto;
 }
 
+.addConfig {
+  flex-grow: 1;
+  background-color: rgb(10, 6, 30);
+  border-left: 1px solid rgb(255, 255, 255);
+  color: rgb(255, 255, 255);
+  overflow-y: auto;
+  padding: 10px;
+  flex-shrink: 0;
+  text-align: left;
+  width: 60vh;
+}
+
 .add {
   flex-grow: 1;
   background-color: rgb(10, 6, 30);
