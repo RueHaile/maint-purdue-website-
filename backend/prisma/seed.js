@@ -28,6 +28,7 @@ const userData = [
 ];
 
 async function main() {
+    // Clear out existing data using a transaction to prevent foreign key constraint issues
     await prisma.$transaction([
         prisma.maintenanceLog.deleteMany({}),
         prisma.maintenanceConfig.deleteMany({}),
@@ -44,147 +45,214 @@ async function main() {
     await prisma.lab.create({
         data: {
             name: "Rapid Prototyping Lab",
-            building: "Engineering Hall",
-            campus: "Main Campus",
+            userDefinedDataFields: { building: "Engineering Hall", campus: "Main Campus" },
             equipment: {
                 create: [
                     {
                         equipmentName: "Ultimaker S5 3D Printer",
-                        overview: "Dual-extrusion FDM 3D printer for PLA, ABS, and Nylon prototyping.",
+                        userDefinedDataFields: {
+                            overview: "Dual-extrusion FDM 3D printer for PLA, ABS, and Nylon prototyping.",
+                            dateAcquired: "2024-03-15" // Moved here since it's not in the Prisma schema
+                        },
                         operationStatus: OperationStatus.OPERATIONAL,
-                        dateAcquired: new Date("2024-03-15"),
                         maintenanceConfigs: {
                             create: [
                                 {
-                                    maintenanceTask: "Clean print bed and calibrate build plate",
-                                    maintenanceInterval: 7,
-                                    notes: "Use isopropyl alcohol for cleaning.",
-                                    scheduledTask: new Date("2026-06-25"), // Explicit scheduled date
+                                    configName: "Print Bed Calibration",
+                                    maintenanceIntervalHours: 168n, // 7 days * 24 hours
+                                    userDefinedDataFields: { notes: "Use isopropyl alcohol for cleaning." },
+                                    scheduledTasks: {
+                                        create: [
+                                            {
+                                                maintenanceTask: "Clean print bed and calibrate build plate",
+                                                completionStatus: "PENDING"
+                                            }
+                                        ]
+                                    }
                                 },
                                 {
-                                    maintenanceTask: "Lubricate linear rails",
-                                    maintenanceInterval: 30,
-                                    scheduledTask: new Date("2026-07-15"), // Explicit scheduled date
+                                    configName: "Linear Rail Lubrication",
+                                    maintenanceIntervalHours: 720n, // 30 days * 24 hours
+                                    userDefinedDataFields: {},
+                                    scheduledTasks: {
+                                        create: [
+                                            {
+                                                maintenanceTask: "Lubricate linear rails",
+                                                completionStatus: "PENDING"
+                                            }
+                                        ]
+                                    }
                                 }
                             ]
                         },
                         maintenanceLogs: {
                             create: [
-                                { description: "Replaced 0.4mm AA print core on Ultimaker." }
+                                {
+                                    logName: "Replaced 0.4mm AA print core on Ultimaker.",
+                                    userDefinedDataFields: {}
+                                }
                             ]
                         }
                     },
                     {
                         equipmentName: "Epilog Fusion Pro 48 Laser Cutter",
-                        overview: "120W CO2 laser cutter for acrylic, wood, and anodized aluminum.",
+                        userDefinedDataFields: {
+                            overview: "120W CO2 laser cutter for acrylic, wood, and anodized aluminum.",
+                            dateAcquired: "2023-08-22"
+                        },
                         operationStatus: OperationStatus.LIMITED,
-                        dateAcquired: new Date("2023-08-22"),
                         maintenanceConfigs: {
                             create: [
                                 {
-                                    maintenanceTask: "Clean laser optics and exhaust filter",
-                                    maintenanceInterval: 3,
-                                    notes: "Check mirror alignment after cleaning.",
-                                    scheduledTask: new Date("2026-06-23"), // Explicit scheduled date
+                                    configName: "Optics Maintenance",
+                                    maintenanceIntervalHours: 72n, // 3 days * 24 hours
+                                    userDefinedDataFields: { notes: "Check mirror alignment after cleaning." },
+                                    scheduledTasks: {
+                                        create: [
+                                            {
+                                                maintenanceTask: "Clean laser optics and exhaust filter",
+                                                completionStatus: "PENDING"
+                                            }
+                                        ]
+                                    }
                                 }
                             ]
                         },
                         maintenanceLogs: {
                             create: [
-                                { description: "Mirrors cleaned. Focused lens alignment is slightly off, causing minor power drop." }
+                                {
+                                    logName: "Mirrors cleaned.",
+                                    userDefinedDataFields: { notes: "Focused lens alignment is slightly off, causing minor power drop." }
+                                }
                             ]
                         }
                     }
                 ]
             }
-        },
+        }
     });
 
+    // 2. Woodshop and Fabrication Lab
     await prisma.lab.create({
         data: {
             name: "Woodshop and Fabrication",
-            building: "Innovation Center",
-            campus: "Main Campus",
+            userDefinedDataFields: { building: "Innovation Center", campus: "Main Campus" },
             equipment: {
                 create: [
                     {
                         equipmentName: "ShopBot Alpha CNC Router",
-                        overview: "Large format router for wood, soft metals, and plastics.",
+                        userDefinedDataFields: {
+                            overview: "Large format router for wood, soft metals, and plastics.",
+                            dateAcquired: "2022-11-05"
+                        },
                         operationStatus: OperationStatus.DOWN,
-                        dateAcquired: new Date("2022-11-05"),
                         maintenanceConfigs: {
                             create: [
                                 {
-                                    maintenanceTask: "Collet and spindle inspection",
-                                    maintenanceInterval: 14,
-                                    notes: "Replace collet if signs of wear are present.",
-                                    scheduledTask: new Date("2026-07-01"), // Explicit scheduled date
+                                    configName: "Spindle Inspection",
+                                    maintenanceIntervalHours: 336n, // 14 days * 24 hours
+                                    userDefinedDataFields: { notes: "Replace collet if signs of wear are present." },
+                                    scheduledTasks: {
+                                        create: [
+                                            {
+                                                maintenanceTask: "Collet and spindle inspection",
+                                                completionStatus: "PENDING"
+                                            }
+                                        ]
+                                    }
                                 }
                             ]
                         },
                         maintenanceLogs: {
                             create: [
-                                { description: "Emergency stop triggered during operation. Spindle motor axis binding detected. Awaiting technician repair." }
+                                {
+                                    logName: "Emergency stop triggered during operation.",
+                                    userDefinedDataFields: { details: "Spindle motor axis binding detected. Awaiting technician repair." }
+                                }
                             ]
                         }
                     }
                 ]
             }
-        },
+        }
     });
 
+    // 3. Analytical Chemistry Lab
     await prisma.lab.create({
         data: {
             name: "Analytical Chemistry Lab",
-            building: "Science Center",
-            campus: "North Campus",
+            userDefinedDataFields: { building: "Science Center", campus: "North Campus" },
             equipment: {
                 create: [
                     {
                         equipmentName: "Agilent GC/MS System",
-                        overview: "Gas chromatograph mass spectrometer for organic compound analysis.",
+                        userDefinedDataFields: {
+                            overview: "Gas chromatograph mass spectrometer for organic compound analysis.",
+                            dateAcquired: "2021-05-19"
+                        },
                         operationStatus: OperationStatus.MAINTENANCE_REQUIRED,
-                        dateAcquired: new Date("2021-05-19"),
                         maintenanceConfigs: {
                             create: [
                                 {
-                                    maintenanceTask: "Ion source cleaning and filament swap",
-                                    maintenanceInterval: 90,
-                                    notes: "Requires high-vacuum pump-down cycle afterward.",
-                                    scheduledTask: new Date("2026-08-15"), // Explicit scheduled date
+                                    configName: "Ion Source Maintenance",
+                                    maintenanceIntervalHours: 2160n, // 90 days * 24 hours
+                                    userDefinedDataFields: { notes: "Requires high-vacuum pump-down cycle afterward." },
+                                    scheduledTasks: {
+                                        create: [
+                                            {
+                                                maintenanceTask: "Ion source cleaning and filament swap",
+                                                completionStatus: "PENDING"
+                                            }
+                                        ]
+                                    }
                                 }
                             ]
                         },
                         maintenanceLogs: {
                             create: [
-                                { description: "Background noise calibration failure detected. Filament 1 burnt out; switching to Backup Filament 2 recommended." }
+                                {
+                                    logName: "Background noise calibration failure detected.",
+                                    userDefinedDataFields: { recommendation: "Filament 1 burnt out; switching to Backup Filament 2 recommended." }
+                                }
                             ]
                         }
                     },
                     {
                         equipmentName: "Fume Hood 04",
-                        overview: "Constant air volume chemical exhaust hood with digital sash monitoring.",
+                        userDefinedDataFields: {
+                            overview: "Constant air volume chemical exhaust hood with digital sash monitoring.",
+                            dateAcquired: "2020-01-10"
+                        },
                         operationStatus: OperationStatus.OPERATIONAL,
-                        dateAcquired: new Date("2020-01-10"),
                         maintenanceConfigs: {
                             create: [
                                 {
-                                    maintenanceTask: "Face velocity calibration test",
-                                    maintenanceInterval: 365,
-                                    notes: "Must maintain minimum 100 FPM at standard sash opening.",
-                                    scheduledTask: new Date("2027-01-10"), // Explicit scheduled date
+                                    configName: "Velocity Calibration",
+                                    maintenanceIntervalHours: 8760n, // 365 days * 24 hours
+                                    userDefinedDataFields: { notes: "Must maintain minimum 100 FPM at standard sash opening." },
+                                    scheduledTasks: {
+                                        create: [
+                                            {
+                                                maintenanceTask: "Face velocity calibration test",
+                                                completionStatus: "PENDING"
+                                            }
+                                        ]
+                                    }
                                 }
                             ]
                         },
                         maintenanceLogs: {
                             create: [
-                                { description: "Annual sash safety certification passed. Sticker applied." }
+                                {
+                                    logName: "Annual sash safety certification passed.",
+                                    userDefinedDataFields: { notes: "Sticker applied." }
+                                }
                             ]
                         }
                     }
                 ]
             }
-        },
+        }
     });
 }
 

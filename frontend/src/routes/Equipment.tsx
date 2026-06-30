@@ -166,28 +166,30 @@ function EquipmentPage() {
                             </table>
                         </div>
                     </div>
-                    <div className="config-container">
+                   <div className="config-container">
                         <table>
                             <thead>
                                 <tr>
-                                    <th colSpan={2}>Maintenance Configurations</th>
+                                    <th>Maintenance Configurations</th>
+                                    <th><Link to={`/addConfig/${eq.id}`}>Add Configuration</Link></th>
                                 </tr>
                                 <tr>
                                     <th>Maintenance Task</th>
-                                    <th> Scheduled for</th>
+                                    <th> Maintenance Interval </th>
                                 </tr>
 
                             </thead>
                             <tbody>
                                 {!eq.maintenanceConfigs || eq.maintenanceConfigs.length === 0 ? (
                                     <tr>
-                                        <th colSpan={2}>No configurations have been made</th>
+                                        <th>No configurations have been made</th>
                                     </tr>
                                 ) : (
                                     eq.maintenanceConfigs.map((config) => (
                                         <tr>
-                                            <td>{config.maintenanceTask}</td>
-                                            <td>{new Date(config.scheduledTask).toLocaleString().substring(0, 9)}</td>
+                                            <td>{config.configName}</td>
+                                            <td>{config.maintenanceIntervalHours} Hours</td>
+                                            {/* <td>{new Date(config.scheduledTask).toLocaleString().substring(0, 9)}</td> */}
 
                                         </tr>
                                     ))
@@ -196,6 +198,7 @@ function EquipmentPage() {
 
                         </table>
                     </div>
+
 
                     <div className="logs-container">
                         <table className="full-width-table">

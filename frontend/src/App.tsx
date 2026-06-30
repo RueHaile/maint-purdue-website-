@@ -44,6 +44,9 @@ function App() {
               </ProtectedRoute>
             }
           />
+          
+          
+        <Route path="addConfig/:equipmentId" element={<AddConfigAPI />} /> <!--Needs Updated-->
 
           <Route path="*" element={<h2>404: Page Not Found</h2>} />
         </Routes>

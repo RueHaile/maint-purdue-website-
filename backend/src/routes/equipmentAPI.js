@@ -36,13 +36,12 @@ router.get('/:equipmentId', async (req, res) => {
                 maintenanceConfigs: {
                     select: {
                         id: true,
-                        maintenanceTask: true,
-                        maintenanceInterval: true,
-                        notes: true,
-                        scheduledTask: true
+                        configName: true,
+                        maintenanceIntervalHours: true,
+                        // scheduledTasks: true
                     },
                     orderBy: {
-                        maintenanceInterval: 'desc'
+                        maintenanceIntervalHours: 'desc'
                     }
                 }
             }
