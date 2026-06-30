@@ -2,13 +2,13 @@ import express from 'express';
 import { config } from "dotenv";
 import { connectDB, disconnectDB } from './config/db.js';
 import cors from "cors";
-import cookieParser from "cookie-parser";
 
 import dashboardAPI from './routes/dashboardAPI.js';
 import equipmentAPI from './routes/equipmentAPI.js';
-import authRoutes from './routes/authRoutes.js';
-import discordRoutes from './routes/discordroute.js';
-import { notFound, errorHandler } from './middleware/errorMiddleware.js';
+import addConfigAPI from './routes/addConfigAPI.js';
+import addConfig from './routes/addConfig.js'
+import addLab from './routes/addLab.js';
+import addEquipment from './routes/addEquipment.js';
 
 config();
 connectDB();
@@ -16,23 +16,20 @@ connectDB();
 const app = express();
 
 const corsOptions = {
-    origin: ["http://localhost:5173"],
-    credentials: true
+    origin: ["http://localhost:5173"]
 };
 
 app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
 
 //routes
-app.use('/api/auth', authRoutes);
-app.use('/api/discord', discordRoutes);
 app.use('/api', dashboardAPI);
 app.use('/api/equipment', equipmentAPI);
-
-app.use(notFound);
-app.use(errorHandler);
+app.use('/api/addConfig', addConfigAPI); //used to get the api for the frontend
+app.use('/addConfig', addConfig); //used to add/post config
+app.use('/addLab', addLab);
+app.use('/addEquipment', addEquipment);
 
 const PORT = 3000;
 const server = app.listen(PORT, () => {

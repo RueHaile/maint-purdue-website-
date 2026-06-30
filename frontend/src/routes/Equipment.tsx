@@ -1,38 +1,32 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { apiClient } from '../api/client';
-import { useAuth } from '../context/AuthContext';
-import DiscordNotifyButton from '../components/DiscordNotifyButton';
-import DiscordHeaderButton from '../components/DiscordHeaderButton';
+import { useParams, Link } from 'react-router-dom';
+import axios from 'axios';
 import '../App.css';
 
 interface LabDetails {
     id: string;
     name: string;
-    building: string;
-    campus: string;
+    userDefinedDataFields: JSON;
 }
 
 interface MaintenanceLog {
     id: string;
-    description: string;
+    logName: string;
     createdAt: string;
 }
 
 interface MaintenanceConfig {
     id: string;
-    maintenanceTask: string;
-    maintenanceInterval: string;
-    notes: string;
-    scheduledTask: string;
+    configName: string;
+    maintenanceIntervalHours: string;
+    // scheduledTask: string;
 }
 
 interface EquipmentDetails {
     id: string;
     equipmentName: string;
-    overview?: string;
+    userDefinedDataFields: JSON;
     operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
-    dateAcquired: string;
     createdAt: string;
     labId: string;
     lab?: LabDetails;
@@ -44,17 +38,10 @@ function EquipmentPage() {
     const { equipmentId } = useParams<{ equipmentId: string }>();
     const [eq, setEq] = useState<EquipmentDetails | null>(null);
     const [loading, setLoading] = useState(true);
-    const { logout } = useAuth();
-    const navigate = useNavigate();
-
-    const handleLogout = async () => {
-        await logout();
-        navigate('/login', { replace: true });
-    };
 
     useEffect(() => {
         if (!equipmentId) return;
-        apiClient.get<EquipmentDetails>(`/equipment/${equipmentId}`)
+        axios.get<EquipmentDetails>(`http://localhost:3000/api/equipment/${equipmentId}`)
             .then(res => {
                 setEq(res.data);
                 document.title = `${res.data.equipmentName || 'Equipment'} - Details`;
@@ -68,28 +55,18 @@ function EquipmentPage() {
 
     const equipmentDetails = [
         { label: 'Equipment ID', value: eq.id },
-        { label: 'Overview', value: eq.overview || 'No description provided.' },
-        { label: 'Date Acquired', value: new Date(eq.dateAcquired).toLocaleDateString() },
         { label: 'System Registration', value: new Date(eq.createdAt).toLocaleString() }
     ];
 
     const labDetails = [
         { label: 'Lab Facility Name', value: eq.lab?.name || 'Loading facility metadata...' },
-        { label: 'Building', value: eq.lab?.building || 'N/A' },
-        { label: 'Campus Location', value: eq.lab?.campus || 'N/A' },
         { label: 'Associated Lab ID', value: eq.labId }
     ];
 
     return (
         <div className="dashboard-container">
             <div className="Banner">
-                <header>
-                    Maintenance Tracker 3000
-                    <button type="button" onClick={handleLogout} style={{ marginLeft: 'auto' }}>
-                        Logout
-                    </button>
-                    <DiscordHeaderButton />
-                </header>
+                <Link to="/">Maintenance Tracker 3000</Link>
             </div>
 
             <div className="dashboard-body">
@@ -122,11 +99,6 @@ function EquipmentPage() {
                         <span className={`status-badge ${eq.operationStatus.toLowerCase()}`}>
                             {eq.operationStatus}
                         </span>
-                        <DiscordNotifyButton
-                            machineName={eq.equipmentName}
-                            status={eq.operationStatus}
-                            labName={eq.lab?.name || 'Unknown Lab'}
-                        />
                     </div>
 
                     <div className="details-grid-container">
@@ -144,6 +116,15 @@ function EquipmentPage() {
                                             <td>{row.value}</td>
                                         </tr>
                                     ))}
+
+                                    {/* Object.entries(...) allows for .map to be used on userDefinedDataFields */}
+                                    {Object.entries(eq.userDefinedDataFields).map(([key, value]) => (
+                                        <tr key={key}>
+                                            <td className="label-col">{key}</td>
+                                            <td>{value}</td>
+                                        </tr>
+                                    ))}
+
                                 </tbody>
                             </table>
                         </div>
@@ -162,11 +143,18 @@ function EquipmentPage() {
                                             <td>{row.value}</td>
                                         </tr>
                                     ))}
+                                    {/* Object.entries(...) allows for .map to be used on userDefinedDataFields */}
+                                    {Object.entries(eq.userDefinedDataFields).map(([key, value]) => (
+                                        <tr key={key}>
+                                            <td className="label-col">{key}</td>
+                                            <td>{value}</td>
+                                        </tr>
+                                    ))}
                                 </tbody>
                             </table>
                         </div>
                     </div>
-                   <div className="config-container">
+                    <div className="config-container">
                         <table>
                             <thead>
                                 <tr>
@@ -199,12 +187,12 @@ function EquipmentPage() {
                         </table>
                     </div>
 
-
                     <div className="logs-container">
                         <table className="full-width-table">
                             <thead>
                                 <tr>
-                                    <th colSpan={2}>Maintenance Logs</th>
+                                    <th>Maintenance Logs</th>
+                                    <th><Link to={`/addMaintenanceLog/${eq.id}`}>Add Maintenance Log</Link></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -220,7 +208,7 @@ function EquipmentPage() {
                                             <td className="label-col">
                                                 {new Date(log.createdAt).toLocaleDateString()}
                                             </td>
-                                            <td>{log.description}</td>
+                                            <td>{log.logName}</td>
                                         </tr>
                                     ))
                                 )}

@@ -39,7 +39,6 @@ const register = async (req, res) => {
                 id: user.id,
                 name: name,
                 email: email,
-                role: user.role,
             },
             token,
         },
@@ -73,9 +72,7 @@ const login = async (req, res) => {
         data: {
             user: {
                 id: user.id,
-                name: user.name,
                 email: email,
-                role: user.role,
             },
             token,
         },
@@ -93,18 +90,4 @@ const logout = async (req, res) => {
     });
 };
 
-const getMe = async (req, res) => {
-    res.status(200).json({
-        status: "success",
-        data: {
-            user: {
-                id: req.user.id,
-                name: req.user.name,
-                email: req.user.email,
-                role: req.user.role,
-            },
-        },
-    });
-};
-
-export { register, login, logout, getMe };
+export { register, login, logout };

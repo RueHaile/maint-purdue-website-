@@ -1,11 +1,8 @@
 import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
-import { authMiddleware } from '../middleware/authMiddleware.js';
 
 const router = Router();
 const prisma = new PrismaClient();
-
-router.use(authMiddleware);
 
 async function getLabData() {
     const labs = await prisma.lab.findMany({

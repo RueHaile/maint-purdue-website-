@@ -1,31 +1,5 @@
-import { PrismaClient, OperationStatus, Role } from "@prisma/client";
-import bcrypt from "bcryptjs";
-
+import { PrismaClient, OperationStatus } from '@prisma/client';
 const prisma = new PrismaClient();
-
-const DEMO_PASSWORD = "password123";
-const demoPasswordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
-
-const userData = [
-  {
-    name: "Alex Admin",
-    email: "admin@purdue.edu",
-    password: demoPasswordHash,
-    role: Role.ADMIN,
-  },
-  {
-    name: "Morgan Mentor",
-    email: "mentor@purdue.edu",
-    password: demoPasswordHash,
-    role: Role.PEER_MENTOR,
-  },
-  {
-    name: "Sam Student",
-    email: "student@purdue.edu",
-    password: demoPasswordHash,
-    role: Role.STUDENT,
-  },
-];
 
 async function main() {
     // Clear out existing data using a transaction to prevent foreign key constraint issues
@@ -34,14 +8,9 @@ async function main() {
         prisma.maintenanceConfig.deleteMany({}),
         prisma.equipment.deleteMany({}),
         prisma.lab.deleteMany({}),
-        prisma.post.deleteMany({}),
-        prisma.user.deleteMany({}),
     ]);
 
-    for (const user of userData) {
-        await prisma.user.create({ data: user });
-    }
-
+    // 1. Rapid Prototyping Lab
     await prisma.lab.create({
         data: {
             name: "Rapid Prototyping Lab",
