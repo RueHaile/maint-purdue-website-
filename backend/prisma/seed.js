@@ -28,7 +28,7 @@ async function main() {
                             create: [
                                 {
                                     configName: "Print Bed Calibration",
-                                    maintenanceIntervalHours: 168n, // 7 days * 24 hours
+                                    maintenanceIntervalHours: 168, // 7 days * 24 hours
                                     userDefinedDataFields: { notes: "Use isopropyl alcohol for cleaning." },
                                     scheduledTasks: {
                                         create: [
@@ -41,7 +41,7 @@ async function main() {
                                 },
                                 {
                                     configName: "Linear Rail Lubrication",
-                                    maintenanceIntervalHours: 720n, // 30 days * 24 hours
+                                    maintenanceIntervalHours: 720, // 30 days * 24 hours
                                     userDefinedDataFields: {},
                                     scheduledTasks: {
                                         create: [
@@ -74,7 +74,7 @@ async function main() {
                             create: [
                                 {
                                     configName: "Optics Maintenance",
-                                    maintenanceIntervalHours: 72n, // 3 days * 24 hours
+                                    maintenanceIntervalHours: 72, // 3 days * 24 hours
                                     userDefinedDataFields: { notes: "Check mirror alignment after cleaning." },
                                     scheduledTasks: {
                                         create: [
@@ -119,7 +119,7 @@ async function main() {
                             create: [
                                 {
                                     configName: "Spindle Inspection",
-                                    maintenanceIntervalHours: 336n, // 14 days * 24 hours
+                                    maintenanceIntervalHours: 336, // 14 days * 24 hours
                                     userDefinedDataFields: { notes: "Replace collet if signs of wear are present." },
                                     scheduledTasks: {
                                         create: [
@@ -164,7 +164,7 @@ async function main() {
                             create: [
                                 {
                                     configName: "Ion Source Maintenance",
-                                    maintenanceIntervalHours: 2160n, // 90 days * 24 hours
+                                    maintenanceIntervalHours: 2160, // 90 days * 24 hours
                                     userDefinedDataFields: { notes: "Requires high-vacuum pump-down cycle afterward." },
                                     scheduledTasks: {
                                         create: [
@@ -197,7 +197,7 @@ async function main() {
                             create: [
                                 {
                                     configName: "Velocity Calibration",
-                                    maintenanceIntervalHours: 8760n, // 365 days * 24 hours
+                                    maintenanceIntervalHours: 8760, // 365 days * 24 hours
                                     userDefinedDataFields: { notes: "Must maintain minimum 100 FPM at standard sash opening." },
                                     scheduledTasks: {
                                         create: [
