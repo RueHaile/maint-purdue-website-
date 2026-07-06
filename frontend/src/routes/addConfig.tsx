@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import toast, { Toaster } from 'react-hot-toast';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
@@ -101,6 +102,8 @@ function AddConfig() {
             .then(res => {
                 console.log("Config Posted");
             }).catch(err => console.log(err.response.data))
+
+        toast.success('Successfully Created Config');
     };
 
     return (
@@ -288,7 +291,7 @@ function AddConfig() {
                     </>
                 </div>
             </div>
-
+            <Toaster position='bottom-center' />
         </div>
     );
 }
