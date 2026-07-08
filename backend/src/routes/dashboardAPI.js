@@ -1,11 +1,22 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../config/db.js';
 import { authMiddleware } from '../middleware/authMiddleware.js';
+import { requireRole } from '../middleware/requireRole.js';
+import {
+    getDashboardSummary,
+    getDashboardCalendar,
+    getDashboardIssues,
+    exportDashboardExcel,
+} from '../controllers/dashboardController.js';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 router.use(authMiddleware);
+
+router.get('/dashboard/summary', getDashboardSummary);
+router.get('/dashboard/calendar', getDashboardCalendar);
+router.get('/dashboard/issues', getDashboardIssues);
+router.get('/dashboard/export.xlsx', requireRole('ADMIN'), exportDashboardExcel);
 
 async function getLabData() {
     const labs = await prisma.lab.findMany({

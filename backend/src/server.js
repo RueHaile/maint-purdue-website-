@@ -8,10 +8,18 @@ import dashboardAPI from './routes/dashboardAPI.js';
 import equipmentAPI from './routes/equipmentAPI.js';
 import authRoutes from './routes/authRoutes.js';
 import discordRoutes from './routes/discordroute.js';
+import maintenanceLogRoutes from './routes/maintenanceLogRoutes.js';
+import issueReportRoutes from './routes/issueReportRoutes.js';
+import statusRoutes from './routes/statusRoutes.js';
+import qrRoutes from './routes/qrRoutes.js';
+import maintenanceConfigRoutes from './routes/addConfigAPI.js';
+import adminRoutes from './routes/adminRoutes.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
+import { startCronJobs } from './cron/index.js';
 
 config();
 connectDB();
+startCronJobs();
 
 const app = express();
 
@@ -29,7 +37,13 @@ app.use(cookieParser());
 app.use('/api/auth', authRoutes);
 app.use('/api/discord', discordRoutes);
 app.use('/api', dashboardAPI);
+app.use('/api/equipment', maintenanceLogRoutes);
+app.use('/api/equipment', issueReportRoutes);
+app.use('/api/equipment', statusRoutes);
+app.use('/api/equipment', qrRoutes);
 app.use('/api/equipment', equipmentAPI);
+app.use('/api/maintenance-configs', maintenanceConfigRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

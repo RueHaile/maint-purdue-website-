@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { apiClient } from '../api/client';
-import { useAuth } from '../context/AuthContext';
-import DiscordHeaderButton from '../components/DiscordHeaderButton';
-import DiscordReportButton from '../components/DiscordReportButton';
+import AppBanner from '../components/AppBanner';
 import '../App.css';
 
 interface EquipmentData {
@@ -41,13 +39,6 @@ function Dashboard() {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const { labId } = useParams<{ labId: string }>();
-    const { logout } = useAuth();
-    const navigate = useNavigate();
-
-    const handleLogout = async () => {
-        await logout();
-        navigate('/login', { replace: true });
-    };
 
     useEffect(() => {
         const fetchApi = async () => {
@@ -102,16 +93,7 @@ function Dashboard() {
 
     return (
         <div className="dashboard-container">
-            <div className="Banner">
-                <header>
-                    Maintenance Tracker 3000
-                    <button type="button" onClick={handleLogout} style={{ marginLeft: 'auto' }}>
-                        Logout
-                    </button>
-                    <DiscordReportButton variant="peer_mentor" />
-                    <DiscordHeaderButton />
-                </header>
-            </div>
+            <AppBanner />
 
             <div className="dashboard-body">
                 <div className="sidebar-left">

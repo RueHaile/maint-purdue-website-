@@ -20,6 +20,11 @@ model User {
   password String
   role     Role    @default(STUDENT)
   posts    Post[]
+
+  maintenanceLogs      MaintenanceLog[]
+  statusHistories      StatusHistory[]
+  issueReportsReported IssueReport[]    @relation("IssueReportReportedBy")
+  issueReportsResolved IssueReport[]    @relation("IssueReportResolvedBy")
 }
 
 enum Role {
@@ -59,8 +64,13 @@ model Equipment {
   dateAcquired    DateTime
   createdAt       DateTime        @default(now())
 
+  lastMaintenanceDate DateTime?
+  nextMaintenanceDue  DateTime?
+
   maintenanceConfigs MaintenanceConfig[]
   maintenanceLogs    MaintenanceLog[]
+  issueReports       IssueReport[]
+  statusHistories    StatusHistory[]
   lab                Lab                 @relation(fields: [labId], references: [id])
   labId              String
 }
@@ -74,17 +84,29 @@ enum OperationStatus {
 }
 
 model MaintenanceConfig {
-  id                       String   @id @default(uuid())
-  configName               String   @default("Missing Name")
-  userDefinedDataFields    Json?    @default("{}")
-  maintenanceIntervalHours Int //? not all maintenance will be time based
-  createdAt                DateTime @default(now())
-  updatedAt                DateTime @default(now())
+  id                    String       @id @default(uuid())
+  configName            String       @default("Missing Name")
+  userDefinedDataFields Json?        @default("{}")
+  intervalValue         Int
+  intervalUnit          IntervalUnit @default(HOUR)
+  startDate             DateTime     @default(now())
+  lastMaintenanceDate   DateTime?
+  nextMaintenanceDue    DateTime?
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @default(now()) @updatedAt
 
   // Relations
-  scheduledTasks scheduledTask[]
-  equipment      Equipment       @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
-  equipmentId    String
+  scheduledTasks  scheduledTask[]
+  maintenanceLogs MaintenanceLog[]
+  equipment       Equipment        @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  equipmentId     String
+}
+
+enum IntervalUnit {
+  HOUR
+  DAY
+  WEEK
+  MONTH
 }
 
 model scheduledTask {
@@ -107,15 +129,68 @@ enum CompletionStatus {
   CANCELLED
 }
 
+model StatusHistory {
+  id         String          @id @default(uuid())
+  oldStatus  OperationStatus
+  newStatus  OperationStatus
+  reason     String?
+  notes      String?
+  reportedBy String
+  statusDate DateTime
+  createdAt  DateTime        @default(now())
+
+  equipment        Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  equipmentId      String
+  reportedByUserId Int?
+  reportedByUser   User?     @relation(fields: [reportedByUserId], references: [id])
+}
+
+enum IssueFrequency {
+  RARE
+  OCCASIONAL
+  FREQUENT
+  CONSTANT
+}
+
+enum IssueReportStatus {
+  OPEN
+  RESOLVED
+}
+
+model IssueReport {
+  id               String            @id @default(uuid())
+  issueDescription String
+  reportedBy       String
+  reportedDate     DateTime
+  frequency        IssueFrequency
+  stillUsable      Boolean
+  notes            String?
+  status           IssueReportStatus @default(OPEN)
+  resolvedAt       DateTime?
+  createdAt        DateTime          @default(now())
+
+  equipment        Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  equipmentId      String
+  reportedByUserId Int?
+  reportedByUser   User?     @relation("IssueReportReportedBy", fields: [reportedByUserId], references: [id])
+  resolvedByUserId Int?
+  resolvedByUser   User?     @relation("IssueReportResolvedBy", fields: [resolvedByUserId], references: [id])
+}
+
 model MaintenanceLog {
-  id                    String   @id @unique @default(uuid())
-  logName               String
-  userDefinedDataFields Json?    @default("{}")
-  createdAt             DateTime @default(now())
+  id              String   @id @default(uuid())
+  workPerformed   String
+  performedBy     String
+  maintenanceDate DateTime
+  notes           String?
+  partsUsed       String[] @default([])
+  createdAt       DateTime @default(now())
 
   // Relations
-  equipment   Equipment? @relation(fields: [equipmentId], references: [id])
-  equipmentId String
-  configId    String?
-  //scheduledTaskId String?
+  equipment         Equipment          @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  equipmentId       String
+  config            MaintenanceConfig? @relation(fields: [configId], references: [id], onDelete: SetNull)
+  configId          String?
+  performedByUserId Int?
+  performedByUser   User?              @relation(fields: [performedByUserId], references: [id])
 }

@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../config/db.js';
 import { authMiddleware } from '../middleware/authMiddleware.js';
+import { getStatusColor } from '../utils/statusColor.js';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 router.use(authMiddleware);
 
@@ -22,27 +22,43 @@ router.get('/:equipmentId', async (req, res) => {
                         campus: true,
                     }
                 },
-                // Maps perfectly to your maintenanceLogs MaintenanceLog[] array
                 maintenanceLogs: {
                     select: {
                         id: true,
-                        description: true,
+                        workPerformed: true,
+                        performedBy: true,
+                        maintenanceDate: true,
+                        notes: true,
+                        partsUsed: true,
                         createdAt: true,
+                        config: { select: { id: true, configName: true } },
                     },
                     orderBy: {
-                        createdAt: 'desc' // Newest logs at the top
+                        maintenanceDate: 'desc'
                     }
                 },
                 maintenanceConfigs: {
                     select: {
                         id: true,
                         configName: true,
-                        maintenanceIntervalHours: true,
+                        intervalValue: true,
+                        intervalUnit: true,
+                        startDate: true,
+                        lastMaintenanceDate: true,
+                        nextMaintenanceDue: true,
                         // scheduledTasks: true
                     },
                     orderBy: {
-                        maintenanceIntervalHours: 'desc'
+                        createdAt: 'asc'
                     }
+                },
+                issueReports: {
+                    where: { status: 'OPEN' },
+                    orderBy: { reportedDate: 'desc' }
+                },
+                statusHistories: {
+                    orderBy: { createdAt: 'desc' },
+                    take: 10
                 }
             }
         });
@@ -51,7 +67,7 @@ router.get('/:equipmentId', async (req, res) => {
             return res.status(404).json({ error: 'Equipment not found' });
         }
 
-        return res.status(200).json(equipment);
+        return res.status(200).json({ ...equipment, color: getStatusColor(equipment.operationStatus) });
     } catch (error) {
         console.error('Error fetching equipment details:', error);
         return res.status(500).json({ error: 'Internal Server Error' });
