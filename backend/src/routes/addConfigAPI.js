@@ -1,89 +1,23 @@
-import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { Router } from "express";
+import { authMiddleware } from "../middleware/authMiddleware.js";
+import { requireRole } from "../middleware/requireRole.js";
+import { validateRequest } from "../middleware/validateRequest.js";
+import { createMaintenanceConfigSchema, updateMaintenanceConfigSchema } from "../validators/maintenanceConfigValidators.js";
+import {
+    createMaintenanceConfig,
+    updateMaintenanceConfig,
+    deleteMaintenanceConfig,
+} from "../controllers/maintenanceConfigController.js";
 
 const router = Router();
-const prisma = new PrismaClient();
 
-router.get('/:equipmentId', async (req, res) => {
-    try {
-        const { equipmentId } = req.params;
+router.use(authMiddleware);
+router.use(requireRole("ADMIN"));
 
-        const equipment = await prisma.equipment.findUnique({
-            where: { id: equipmentId },
-            include: {
-                lab: {
-                    select: {
-                        id: true,
-                        name: true,
-                        userDefinedDataFields: true,
-                    }
-                },
-                maintenanceLogs: {
-                    select: {
-                        id: true,
-                        logName: true,
-                        createdAt: true,
-                    },
-                    orderBy: {
-                        createdAt: 'desc'
-                    }
-                },
-                maintenanceConfigs: {
-                    select: {
-                        id: true,
-                        configName: true,
-                        maintenanceIntervalHours: true,
-                        // scheduledTasks: true
-                    },
-                    orderBy: {
-                        maintenanceIntervalHours: 'desc'
-                    }
-                }
-            }
-        });
+router.post("/", validateRequest(createMaintenanceConfigSchema), createMaintenanceConfig);
 
-        if (!equipment) {
-            return res.status(404).json({ error: 'Equipment not found' });
-        }
+router.patch("/:configId", validateRequest(updateMaintenanceConfigSchema), updateMaintenanceConfig);
 
-        return res.status(200).json(equipment);
-    } catch (error) {
-        console.error('Error fetching equipment details:', error);
-        return res.status(500).json({ error: 'Internal Server Error' });
-    }
-});
-
-router.post('/', async (req, res) => {
-    try {
-
-
-        const { configName, equipmentId, maintenanceInterval, userDefinedDataFields } = req.body;
-
-        const equipmentUpdate = await prisma.Equipment.update({
-            where: {
-                id: equipmentId
-            },
-            data: {
-                maintenanceConfigs: {
-
-                    create: {
-                        configName: configName,
-                        maintenanceInterval: maintenanceInterval,
-                        userDefinedDataFields: userDefinedDataFields,
-                    }
-
-                }
-            }
-        });
-
-        return res.status(200).json({
-            a: "success"
-        });
-
-    } catch (error) {
-        console.error('Error in /addEquipment route:', error);
-        return res.status(500).json({ error: 'Internal Server Error' });
-    }
-});
+router.delete("/:configId", deleteMaintenanceConfig);
 
 export default router;

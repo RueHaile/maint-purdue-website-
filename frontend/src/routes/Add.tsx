@@ -1,7 +1,9 @@
-import { useState, useEffect, type ButtonHTMLAttributes, type MouseEventHandler } from 'react';
+import { useState, useEffect } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import { Link, useParams } from 'react-router-dom';
-import axios from 'axios';
+import { apiClient } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import AppBanner from '../components/AppBanner';
 import '../App.css';
 
 interface Lab {
@@ -18,6 +20,7 @@ function Add() {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const { labId } = useParams<{ labId: string }>();
+    const { user } = useAuth();
     const [selectedValue, setSelectedValue] = useState<string>('');
     const [selectedLabId, setSelectedLabId] = useState<string>('');
     const [dataFieldCount, setDataFieldCount] = useState<number>(0);
@@ -27,7 +30,7 @@ function Add() {
         const fetchApi = async () => {
             try {
                 setLoading(true);
-                const response = await axios.get<ApiData>("http://localhost:3000/api");
+                const response = await apiClient.get<ApiData>("/");
                 setLabs(response.data.labs || []);
                 setError(null);
             } catch (err) {
@@ -41,8 +44,6 @@ function Add() {
         fetchApi();
         document.title = 'Dashboard';
     }, []);
-
-
 
     // Used to select what item you are adding to the db
     const handleSelectChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
@@ -90,13 +91,13 @@ function Add() {
         }
 
         const payload = { labName: labName, userDefinedDataFields: dataFields };
-        console.log(payload);
-        axios.post("http://localhost:3000/addLab", payload)
-            .then(res => {
-                console.log("Lab Posted");
-            }).catch(err => console.log(err.response.data))
-
-        toast.success('Successfully Created Lab');
+        apiClient.post("/labs", payload)
+            .then(() => {
+                toast.success('Successfully Created Lab');
+            }).catch(err => {
+                console.error(err.response?.data);
+                toast.error('Failed to create lab');
+            });
     };
 
     const handleAddEquipmentSubmit = () => {
@@ -117,22 +118,34 @@ function Add() {
         }
 
         const payload = { equipmentName: equipmentName, labId: selectedLabId, userDefinedDataFields: dataFields };
-        console.log(payload);
-        axios.post("http://localhost:3000/addEquipment", payload)
-            .then(res => {
-                console.log("Lab Posted");
-            }).catch(err => console.log(err.response.data))
-        toast.success('Successfully Created Equipment');
+        apiClient.post("/equipment", payload)
+            .then(() => {
+                toast.success('Successfully Created Equipment');
+            }).catch(err => {
+                console.error(err.response?.data);
+                toast.error('Failed to create equipment');
+            });
     };
 
     if (loading) return <div className="loading">Loading...</div>;
     if (error) return <div className="error-msg">{error}</div>;
 
+    if (user?.role !== 'ADMIN') {
+        return (
+            <div className="dashboard-container">
+                <AppBanner />
+                <div className="dashboard-body">
+                    <div className="add">
+                        <p>You do not have permission to add labs or equipment. This page is restricted to admins.</p>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="dashboard-container">
-            <div className="Banner">
-                <Link to="/">Maintenance Tracker 3000</Link>
-            </div>
+            <AppBanner />
 
             <div className="dashboard-body">
                 <div className="sidebar-left">

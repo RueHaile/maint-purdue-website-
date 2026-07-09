@@ -1,35 +1,32 @@
 import { Router } from 'express';
-import express from 'express';
-import { PrismaClient } from '@prisma/client';
-import cors from 'cors';
+import { prisma } from '../config/db.js';
+import { authMiddleware } from '../middleware/authMiddleware.js';
+import { requireRole } from '../middleware/requireRole.js';
 
 const router = Router();
-const prisma = new PrismaClient();
 
-router.use(express.json());
+router.use(authMiddleware);
+router.use(requireRole("ADMIN"));
 
 router.post('/', async (req, res) => {
     try {
-
         const { equipmentName, labId, userDefinedDataFields } = req.body;
 
-        const labUpdate = await prisma.Lab.update({
+        const lab = await prisma.lab.update({
             where: {
                 id: labId
             },
             data: {
                 equipment: {
-
                     create: {
                         equipmentName: equipmentName,
                         userDefinedDataFields: userDefinedDataFields,
                     }
-
                 }
             }
         });
 
-        return res.status(200).json({
+        return res.status(201).json({
             a: "success"
         });
 
