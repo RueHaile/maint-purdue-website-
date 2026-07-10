@@ -1,0 +1,5 @@
+services:
+  backend_app:
+    volumes:
+      - /mnt/c/Users/hailer/MaintenanceTracking/backend:/app
+      - /app/node_modules

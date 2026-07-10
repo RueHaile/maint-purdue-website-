@@ -1,27 +1,27 @@
 import { Router } from 'express';
-import express from 'express';
-import { PrismaClient } from '@prisma/client';
-import cors from 'cors';
+import { prisma } from '../config/db.js';
+import { authMiddleware } from '../middleware/authMiddleware.js';
+import { requireRole } from '../middleware/requireRole.js';
 
 const router = Router();
-const prisma = new PrismaClient();
 
-router.use(express.json());
+router.use(authMiddleware);
+router.use(requireRole("ADMIN"));
 
 router.post('/', async (req, res) => {
     try {
-
         const { labName, userDefinedDataFields } = req.body;
 
-        await prisma.lab.create({
+        const lab = await prisma.lab.create({
             data: {
                 name: labName,
                 userDefinedDataFields: userDefinedDataFields
             }
         });
 
+        return res.status(201).json(lab);
     } catch (error) {
-        console.error('Error in /api/addLab route:', error);
+        console.error('Error in /api/labs route:', error);
         return res.status(500).json({ error: 'Internal Server Error' });
     }
 });
