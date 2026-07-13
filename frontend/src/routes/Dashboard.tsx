@@ -211,6 +211,17 @@ function Dashboard() {
                             ))}
                         </tbody>
                     </table>
+                    {isAdmin && (
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <Link to="/users">Users List</Link>
+                                    </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    )}
                 </div>
 
                 <div className="equipment">

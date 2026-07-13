@@ -14,6 +14,7 @@ import statusRoutes from './routes/statusRoutes.js';
 import qrRoutes from './routes/qrRoutes.js';
 import maintenanceConfigRoutes from './routes/addConfigAPI.js';
 import adminRoutes from './routes/adminRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 import addLab from './routes/addLab.js';
 import addEquipment from './routes/addEquipment.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
@@ -48,6 +49,7 @@ app.use('/api/equipment', qrRoutes);
 app.use('/api/equipment', equipmentAPI);
 app.use('/api/maintenance-configs', maintenanceConfigRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/users', userRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
