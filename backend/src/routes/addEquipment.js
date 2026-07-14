@@ -23,6 +23,15 @@ router.post('/', async (req, res) => {
                     create: {
                         equipmentName: equipmentName,
                         userDefinedDataFields: userDefinedDataFields,
+                        maintenanceConfigs: {
+                            create: {
+                                configName: "other",
+                                maintenanceIntervalHours: -1,
+                                userDefinedDataFields: {
+                                    description: "Task that do not fit other defined configurations."
+                                },
+                            }
+                        }
                     }
 
                 }

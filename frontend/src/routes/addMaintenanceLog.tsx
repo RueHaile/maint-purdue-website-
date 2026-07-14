@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
-import { useParams, Link, redirect } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
+import EquipmentPage from './Equipment';
 
 interface LabDetails {
     id: string;
@@ -18,17 +19,19 @@ interface MaintenanceLog {
 
 interface MaintenanceConfig {
     id: string;
-    maintenanceTask: string;
+    configName: string;
     scheduledTasks: scheduledTask[];
 }
 
 interface scheduledTask {
     id: string;
     maintenanceTask: string;
+    completionStatus: 'COMPLETED' | 'PENDING' | 'CANCELLED';
 }
 
 interface EquipmentDetails {
     id: string;
+    operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
     equipmentName: string;
     maintenanceLogs?: MaintenanceLog[];
     maintenanceConfigs?: MaintenanceConfig[];
@@ -37,12 +40,13 @@ interface EquipmentDetails {
 
 function AddMaintenanceLog() {
     const { equipmentId } = useParams<{ equipmentId: string }>();
-    const [configId, setConfigId] = useState<string>("");
     const [eq, setEq] = useState<EquipmentDetails | null>();
     const [lab, setLab] = useState<LabDetails | null>();
+    const [selectedConfig, setSelectedConfig] = useState<MaintenanceConfig | null>();
     const [loading, setLoading] = useState(true);
     const [dataFieldCount, setDataFieldCount] = useState<number>(1);
-    const [reccomendedKeys, setReccomendedKeys] = useState<string[]>(["Description"]);
+    const [reccomendedKeys] = useState<string[]>(["Description"]);
+    const [isSTSelected, setIsSTSelected] = useState<Boolean>(false);
 
     useEffect(() => {
         if (!equipmentId) return;
@@ -61,15 +65,6 @@ function AddMaintenanceLog() {
     if (loading) return <div className="loading">Loading details...</div>;
     if (!eq) return <div className="error-msg">Equipment not found.</div>;
 
-    const equipmentDetails = [
-        { label: 'Equipment ID', value: eq.id },
-    ];
-
-    const labDetails = [
-        { label: 'Lab Facility Name', value: eq.lab?.name || 'Loading facility metadata...' },
-        { label: 'Associated Lab ID', value: eq.lab.id }
-    ];
-
     const addDataField = () => {
         setDataFieldCount(dataFieldCount + 1)
     };
@@ -80,32 +75,71 @@ function AddMaintenanceLog() {
         }
     };
 
+    const handleConfigSelectChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+        setSelectedConfig(eq.maintenanceConfigs?.find(MaintenanceConfig => MaintenanceConfig.id === event.target.value));
+    };
+
     const handleSubmit = () => {
+        try {
+            const logName = (document.getElementById(`lname`) as HTMLInputElement).value.trim();
 
-        const logName = (document.getElementById(`lname`) as HTMLInputElement).value.trim();
+            const eStatus = (document.getElementById(`eStatus`) as HTMLInputElement).value.trim();
 
-        const dataFields: Record<string, string> = {};
-        for (let i = 0; i < dataFieldCount; i++) {
-            const key = document.getElementById(`key${i}`) as HTMLInputElement;
-            const dataField = document.getElementById(`dataField${i}`) as HTMLInputElement;
+            const dataFields: Record<string, string> = {};
+            for (let i = 0; i < dataFieldCount; i++) {
+                const key = document.getElementById(`key${i}`) as HTMLInputElement;
+                const dataField = document.getElementById(`dataField${i}`) as HTMLInputElement;
 
-            if (key && dataField) {
-                const trimmedKey = key.value.trim();
-                const trimmedDataField = dataField.value.trim();
+                if (key && dataField) {
+                    const trimmedKey = key.value.trim();
+                    const trimmedDataField = dataField.value.trim();
 
-                dataFields[trimmedKey] = trimmedDataField;
+                    dataFields[trimmedKey] = trimmedDataField;
+                }
             }
-        }
 
-        const payload = { logName: logName, equipmentId: equipmentId, userDefinedDataFields: dataFields };
-        console.log(payload);
-        if (logName.localeCompare("") === 0) throw new Error("Name Required");  
-        axios.post("http://localhost:3000/addLog/", payload)
-            .then(res => {
-                console.log("Config Posted");
+            if (isSTSelected) {
+                const scheduledTaskId = (document.getElementById(`scheduledTask`) as HTMLInputElement).value.trim();
+                const STStatus = (document.getElementById(`tStatus`) as HTMLInputElement).value.trim();
+
+                const payload = {
+                    logName: logName,
+                    equipmentId: equipmentId,
+                    configId: selectedConfig?.id,
+                    scheduledTaskId: scheduledTaskId,
+                    scheduledTaskStatus: STStatus,
+                    eStatus: eStatus,
+                    userDefinedDataFields: dataFields
+                };
+
+                console.log(payload);
+                if (logName.localeCompare("") === 0) throw new Error("Name Required");
+                axios.post("http://localhost:3000/addLog/", payload)
+                    .then(() => {
+                        console.log("Config Posted");
+                    }).catch(err => console.log(err.response.data))
                 toast.success('Successfully Created Log');
-            }).catch(err => console.log(err.response.data))
+            }
+            else {
+                const payload = {
+                    logName: logName,
+                    equipmentId: equipmentId,
+                    configId: selectedConfig?.id,
+                    eStatus: eStatus,
+                    userDefinedDataFields: dataFields
+                }
 
+                console.log(payload);
+                if (logName.localeCompare("") === 0) throw new Error("Name Required");
+                axios.post("http://localhost:3000/addLog/", payload)
+                    .then(() => {
+                        console.log("Config Posted");
+                    }).catch(err => console.log(err.response.data))
+                toast.success('Successfully Created Log');
+            }
+        } catch {
+            toast.error
+        }
     };
 
     return (
@@ -117,11 +151,11 @@ function AddMaintenanceLog() {
             <div>
                 <div className="addLog">
                     <>
-                    <h2> {eq.equipmentName} </h2>
-                            <label> Change Equipment </label>
-                            {lab.equipment.map((equipment) => (
-                                <p><button><Link to={`/addMaintenanceLog/${equipment.id}`}>{equipment.equipmentName}</Link></button></p>
-                            ))}
+                        <h2><Link to={`/equipment/${equipmentId}`}>⬅{eq.equipmentName}</Link></h2>
+                        <label> Change Equipment </label>
+                        {lab?.equipment.map((equipment) => (
+                            <p><button><Link to={`/addMaintenanceLog/${equipment.id}`}>{equipment.equipmentName}</Link></button></p>
+                        ))}
 
                         <form>
                             <br></br>
@@ -129,6 +163,57 @@ function AddMaintenanceLog() {
                                 <label> Maintenance Log Name: </label>
                                 <input type="text" id="lname"></input>
                                 <br></br><br></br>
+                                <label>Select Maintenance Type</label>
+                                <br></br>
+                                <select id='configSelection' defaultValue={""} onChange={handleConfigSelectChange}>
+                                    <option value="">Select a config</option>
+                                    {eq.maintenanceConfigs?.map((config) =>
+                                        <option value={config.id}>{config.configName}</option>
+                                    )}
+                                </select>
+                                {
+                                    selectedConfig && (
+                                        // <pre>
+                                        //     {JSON.stringify(selectedConfig, null, 2)}
+                                        // </pre>
+
+                                        <><br></br><br></br>
+                                            <div margin-left="50px">
+                                                <label>Select Scheduled Task: (optional)</label>
+                                                <br></br>
+                                                <select id='scheduledTask' defaultValue="" onChange={() => { setIsSTSelected(true) }}>
+                                                    <option value="">No Selection</option>
+                                                    {selectedConfig?.scheduledTasks?.map((task) => <option value={task.id}>{task.maintenanceTask}</option>
+                                                    )}
+                                                </select>
+                                                {isSTSelected && <><br></br>
+                                                    <div>
+                                                        <label>Select Task Status Change: </label>
+                                                        <br></br>
+                                                        <select id='tStatus' defaultValue="" >
+                                                            <option value="" disabled>Select Status</option>
+                                                            <option value="COMPLETED">Complete</option>
+                                                            <option value="CANCELLED">Cancel</option>
+                                                            <option value="PENDING">Mark Pending</option>
+                                                        </select>
+                                                    </div></>
+                                                }
+
+                                            </div></>
+                                    )}
+                                <br></br><br></br>
+                                <div>
+                                    <label>Select Equipment Status Change: </label>
+                                    <br></br>
+                                    <select id='eStatus' defaultValue={eq.operationStatus} >
+                                        <option value="" disabled>Select Status</option>
+                                        <option value="OPERATIONAL">Operational</option>
+                                        <option value="MAINTENANCE_REQUIRED">Maintenance Required</option>
+                                        <option value="DOWN">Down</option>
+                                        <option value="LOCKED_OUT">Locked Out</option>
+                                    </select>
+                                </div>
+
                                 <br></br><br></br>
                                 <label>Data Field(s):</label>
                                 <br></br>
@@ -145,7 +230,7 @@ function AddMaintenanceLog() {
                                     </>
                                 ))}
 
-                                <button type="button" onClick={handleSubmit}> Add Configuration </button>
+                                <button type="button" onClick={handleSubmit}> Add Maintenance Log </button>
 
                             </>
                         </form>

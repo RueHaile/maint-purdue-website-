@@ -18,8 +18,8 @@ interface MaintenanceLog {
 
 interface MaintenanceConfig {
     id: string;
-    maintenanceTask: string;
-    maintenanceInterval: string;
+    configName: string;
+    maintenanceIntervalHours: string;
     scheduledTask: string;
 }
 
@@ -218,8 +218,9 @@ function AddConfig() {
                                 ) : (
                                     eq.maintenanceConfigs.map((config) => (
                                         <tr>
-                                            <td>{config.maintenanceTask}</td>
-                                            <td>{new Date(config.scheduledTask).toLocaleString().substring(0, 9)}</td>
+                                            <td>{config.configName}</td>
+                                            <td>{config.maintenanceIntervalHours} Hours</td>
+                                            {/* <td>{new Date(config.scheduledTask).toLocaleString().substring(0, 9)}</td> */}
 
                                         </tr>
                                     ))
@@ -260,6 +261,7 @@ function AddConfig() {
                 </div>
                 <div className="addConfig" >
                     <>
+                        <p><Link to={`/equipment/${eq.id}`}>Minimize ➡</Link></p>
                         <form>
                             <br></br>
                             <>

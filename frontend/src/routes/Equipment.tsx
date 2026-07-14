@@ -19,7 +19,7 @@ interface MaintenanceConfig {
     id: string;
     configName: string;
     maintenanceIntervalHours: string;
-    // scheduledTask: string;
+    scheduledTask: string;
 }
 
 interface EquipmentDetails {
@@ -154,6 +154,7 @@ function EquipmentPage() {
                             </table>
                         </div>
                     </div>
+
                     <div className="config-container">
                         <table>
                             <thead>

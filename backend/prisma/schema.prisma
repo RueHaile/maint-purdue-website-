@@ -56,11 +56,11 @@ model Equipment {
 }
 
 enum OperationStatus {
-  OPERATIONAL
-  LIMITED
-  MAINTENANCE_REQUIRED
-  DOWN
-  LOCKED_OUT
+  OPERATIONAL          @map("OPERATIONAL")
+  LIMITED              @map("LIMITED")
+  MAINTENANCE_REQUIRED @map("MAINTENANCE_REQUIRED")
+  DOWN                 @map("DOWN")
+  LOCKED_OUT           @map("LOCKED_OUT")
 }
 
 model MaintenanceConfig {
@@ -72,12 +72,12 @@ model MaintenanceConfig {
   updatedAt                DateTime @default(now())
 
   // Relations
-  scheduledTasks scheduledTask[]
+  scheduledTasks ScheduledTask[]
   equipment      Equipment       @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
   equipmentId    String
 }
 
-model scheduledTask {
+model ScheduledTask {
   id                    String           @id @default(uuid())
   maintenanceTask       String
   userDefinedDataFields Json?            @default("{}")
@@ -86,15 +86,15 @@ model scheduledTask {
   completionStatus      CompletionStatus
 
   // Relations
-  config   MaintenanceConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
-  configId String
-  //maintenanceLogID String?
+  config           MaintenanceConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
+  configId         String
+  maintenanceLogId String?
 }
 
 enum CompletionStatus {
-  COMPLETED
-  PENDING
-  CANCELLED
+  COMPLETED @map("COMPLETED")
+  PENDING   @map("PENDING")
+  CANCELLED @map("CANCELLED")
 }
 
 model MaintenanceLog {
@@ -104,8 +104,8 @@ model MaintenanceLog {
   createdAt             DateTime @default(now())
 
   // Relations
-  equipment   Equipment? @relation(fields: [equipmentId], references: [id])
-  equipmentId String
-  configId    String?
-  //scheduledTaskId String?
+  equipment       Equipment? @relation(fields: [equipmentId], references: [id])
+  equipmentId     String
+  configId        String?
+  scheduledTaskId String?
 }

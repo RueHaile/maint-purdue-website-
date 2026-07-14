@@ -36,7 +36,7 @@ router.get('/:equipmentId', async (req, res) => {
                         // scheduledTasks: true
                     },
                     orderBy: {
-                        maintenanceIntervalHours: 'desc'
+                        configName: 'asc'
                     }
                 }
             }
