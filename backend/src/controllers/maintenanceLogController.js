@@ -5,7 +5,7 @@ import { buildMaintenanceLoggedMessage } from "../utils/discordTemplates.js";
 
 export const createMaintenanceLog = async (req, res) => {
     const { equipmentId } = req.params;
-    const { configId, workPerformed, performedBy, maintenanceDate, notes, partsUsed } = req.body;
+    const { configId, title, performedBy, maintenanceDate, notes, partsUsed } = req.body;
 
     try {
         const equipment = await prisma.equipment.findUnique({
@@ -18,7 +18,7 @@ export const createMaintenanceLog = async (req, res) => {
 
         let config = null;
         if (configId) {
-            config = await prisma.maintenanceConfig.findFirst({ where: { id: configId, equipmentId } });
+            config = await prisma.Configuration.findFirst({ where: { id: configId, equipmentId } });
             if (!config) {
                 return res.status(400).json({ error: "Maintenance config does not belong to this equipment" });
             }
@@ -29,7 +29,7 @@ export const createMaintenanceLog = async (req, res) => {
                 data: {
                     equipmentId,
                     configId: configId ?? null,
-                    workPerformed,
+                    title,
                     performedBy,
                     maintenanceDate: new Date(maintenanceDate),
                     notes: notes || null,

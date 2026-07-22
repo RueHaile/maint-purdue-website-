@@ -317,7 +317,7 @@ function Dashboard() {
                             visibleOpenIssues.map((issue) => (
                                 <div className="issue-row" key={issue.id}>
                                     <span>
-                                        <Link to={`/equipment/${issue.equipment.id}`}>{issue.equipment.equipmentName}</Link>
+                                        <Link to={`/equipment/${issue.equipment.id}`}>{issue.equipment.name}</Link>
                                         {': '}{issue.issueDescription} (reported by {issue.reportedBy} on {new Date(issue.reportedDate).toLocaleDateString()})
                                     </span>
                                     {canManage && (

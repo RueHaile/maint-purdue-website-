@@ -7,7 +7,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum PrivilegeLevel {
+enum Role {
   ADMIN
   PEER_MENTOR
   STUDENT
@@ -33,11 +33,11 @@ enum ArchiveStatus {
 }
 
 model User {
-  id             String         @id @default(uuid())
-  email          String         @unique
+  id             String        @id @default(uuid())
+  email          String        @unique
   password       String
-  role           PrivilegeLevel @default(STUDENT)
-  createdAt      DateTime       @default(now())
+  role           Role          @default(STUDENT)
+  createdAt      DateTime      @default(now())
   archivedStatus ArchiveStatus
 
   maintenanceLogs MaintenanceLog[]
@@ -67,7 +67,7 @@ model Equipment {
   labId String
   lab   Lab    @relation(fields: [labId], references: [id], onDelete: Restrict)
 
-  configs         MaintenanceConfig[]
+  configs         Configuration[]
   logs            MaintenanceLog[]
   incidentReports IncidentReport[]
 
@@ -75,7 +75,7 @@ model Equipment {
   @@index([upcomingScheduledTaskId])
 }
 
-model MaintenanceConfig {
+model Configuration {
   id                    String        @id @default(uuid())
   name                  String
   createdAt             DateTime      @default(now())
@@ -100,7 +100,7 @@ model ScheduledTask {
   archivedStatus  ArchiveStatus
 
   configId String
-  config   MaintenanceConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
+  config   Configuration @relation(fields: [configId], references: [id], onDelete: Cascade)
 
   logs MaintenanceLog[]
 

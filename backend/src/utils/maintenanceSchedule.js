@@ -17,7 +17,7 @@ export async function recalculateEquipmentMaintenanceDates(db, equipmentId) {
     });
     if (!equipment) return { lastMaintenanceDate: null, nextMaintenanceDue: null };
 
-    const configs = await db.maintenanceConfig.findMany({
+    const configs = await db.Configuration.findMany({
         where: { equipmentId },
         select: { id: true, intervalValue: true, intervalUnit: true, startDate: true },
     });
@@ -42,7 +42,7 @@ export async function recalculateEquipmentMaintenanceDates(db, equipmentId) {
                     base.getTime() + intervalToHours(config.intervalValue, config.intervalUnit) * 3_600_000
                 );
 
-                await db.maintenanceConfig.update({
+                await db.Configuration.update({
                     where: { id: config.id },
                     data: { lastMaintenanceDate: configLastMaintenanceDate, nextMaintenanceDue: configNextDue },
                 });

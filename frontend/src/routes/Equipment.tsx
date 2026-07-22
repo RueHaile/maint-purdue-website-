@@ -7,7 +7,7 @@ import DiscordNotifyButton from '../components/DiscordNotifyButton';
 import LogMaintenanceModal from '../components/LogMaintenanceModal';
 import ReportIssueModal from '../components/ReportIssueModal';
 import UpdateStatusModal from '../components/UpdateStatusModal';
-import MaintenanceConfigModal from '../components/MaintenanceConfigModal';
+import ConfigurationModal from '../components/ConfigurationModal';
 import type { OperationStatus } from '../utils/statusColor';
 import { INTERVAL_UNIT_LABEL, type IntervalUnit } from '../utils/intervalUnit';
 import '../App.css';
@@ -20,25 +20,25 @@ interface LabDetails {
 
 interface MaintenanceLog {
     id: string;
-    workPerformed: string;
+    title: string;
     performedBy: string;
     maintenanceDate: string;
     notes: string | null;
     partsUsed: string[];
     createdAt: string;
-    config: { id: string; configName: string } | null;
+    config: { id: string; name: string } | null;
 }
 
-interface MaintenanceConfig {
+interface Configuration {
     id: string;
-    configName: string;
+    name: string;
     intervalValue: number;
     intervalUnit: IntervalUnit;
     startDate: string;
     nextMaintenanceDue: string | null;
 }
 
-interface IssueReport {
+interface incidentReport {
     id: string;
     issueDescription: string;
     reportedBy: string;
@@ -71,8 +71,8 @@ interface EquipmentDetails {
     labId: string;
     lab: LabDetails;
     maintenanceLogs?: MaintenanceLog[];
-    maintenanceConfigs?: MaintenanceConfig[];
-    issueReports?: IssueReport[];
+    Configurations?: Configuration[];
+    incidentReports?: incidentReport[];
     statusHistories?: StatusHistoryEntry[];
 }
 
@@ -84,7 +84,7 @@ function EquipmentPage() {
     const [loading, setLoading] = useState(true);
     const [activeModal, setActiveModal] = useState<ActiveModal>(null);
     const [configModalOpen, setConfigModalOpen] = useState(false);
-    const [editingConfig, setEditingConfig] = useState<MaintenanceConfig | null>(null);
+    const [editingConfig, setEditingConfig] = useState<Configuration | null>(null);
     const { user } = useAuth();
 
     const canManage = user?.role === 'ADMIN' || user?.role === 'PEER_MENTOR';
@@ -123,8 +123,8 @@ function EquipmentPage() {
         }
     };
 
-    const handleDeleteConfig = async (config: MaintenanceConfig) => {
-        if (!window.confirm(`Delete maintenance task "${config.configName}"?`)) return;
+    const handleDeleteConfig = async (config: Configuration) => {
+        if (!window.confirm(`Delete maintenance task "${config.name}"?`)) return;
         try {
             await apiClient.delete(`/maintenance-configs/${config.id}`);
             fetchEquipment();
@@ -276,7 +276,7 @@ function EquipmentPage() {
                             </table>
                         </div>
                     </div>
-                   <div className="config-container">
+                    <div className="config-container">
                         <div className="config-header">
                             <h3>Maintenance Configurations</h3>
                             {isAdmin && (
@@ -300,18 +300,18 @@ function EquipmentPage() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {!eq.maintenanceConfigs || eq.maintenanceConfigs.length === 0 ? (
+                                {!eq.Configurations || eq.Configurations.length === 0 ? (
                                     <tr>
                                         <td colSpan={isAdmin ? 4 : 3}>No configurations have been made</td>
                                     </tr>
                                 ) : (
-                                    eq.maintenanceConfigs.map((config) => {
+                                    eq.Configurations.map((config) => {
                                         const configOverdue = config.nextMaintenanceDue
                                             ? new Date(config.nextMaintenanceDue) < new Date()
                                             : false;
                                         return (
                                             <tr key={config.id}>
-                                                <td>{config.configName}</td>
+                                                <td>{config.name}</td>
                                                 <td>{config.intervalValue} {INTERVAL_UNIT_LABEL[config.intervalUnit]}</td>
                                                 <td>
                                                     {config.nextMaintenanceDue
@@ -343,10 +343,10 @@ function EquipmentPage() {
                         </table>
                     </div>
 
-                    {eq.issueReports && eq.issueReports.length > 0 && (
+                    {eq.incidentReports && eq.incidentReports.length > 0 && (
                         <div className="open-issues-panel">
                             <h3>Open Issue Reports</h3>
-                            {eq.issueReports.map((issue) => (
+                            {eq.incidentReports.map((issue) => (
                                 <div className="issue-row" key={issue.id}>
                                     <span>
                                         {issue.issueDescription} — {issue.frequency}, {issue.stillUsable ? 'still usable' : 'not usable'}
@@ -379,8 +379,8 @@ function EquipmentPage() {
                                                 {new Date(log.maintenanceDate).toLocaleDateString()}
                                             </td>
                                             <td>
-                                                {log.config ? `[${log.config.configName}] ` : ''}
-                                                {log.workPerformed} — {log.performedBy}
+                                                {log.config ? `[${log.config.name}] ` : ''}
+                                                {log.title} — {log.performedBy}
                                                 {log.partsUsed.length > 0 && ` (Parts: ${log.partsUsed.join(', ')})`}
                                             </td>
                                         </tr>
@@ -417,10 +417,10 @@ function EquipmentPage() {
                 </div>
             </div>
 
-            {activeModal === 'log' && eq.maintenanceConfigs && (
+            {activeModal === 'log' && eq.Configurations && (
                 <LogMaintenanceModal
                     equipmentId={eq.id}
-                    configs={eq.maintenanceConfigs}
+                    configs={eq.Configurations}
                     onClose={() => setActiveModal(null)}
                     onSuccess={fetchEquipment}
                 />
@@ -440,14 +440,14 @@ function EquipmentPage() {
                 />
             )}
             {configModalOpen && (
-                <MaintenanceConfigModal
+                <ConfigurationModal
                     equipmentId={eq.id}
                     onClose={() => setConfigModalOpen(false)}
                     onSuccess={fetchEquipment}
                 />
             )}
             {editingConfig && (
-                <MaintenanceConfigModal
+                <ConfigurationModal
                     equipmentId={eq.id}
                     config={editingConfig}
                     onClose={() => setEditingConfig(null)}

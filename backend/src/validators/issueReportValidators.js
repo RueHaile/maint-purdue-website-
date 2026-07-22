@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const createIssueReportSchema = z.object({
+const createincidentReportSchema = z.object({
     issueDescription: z.string().min(1, "Issue description is required"),
     reportedBy: z.string().min(1, "Reported by is required"),
     reportedDate: z.string().min(1, "Date is required"),
@@ -12,4 +12,4 @@ const createIssueReportSchema = z.object({
     flagStatus: z.boolean().optional(),
 });
 
-export { createIssueReportSchema };
+export { createincidentReportSchema };

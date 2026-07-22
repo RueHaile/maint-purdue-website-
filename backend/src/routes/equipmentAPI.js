@@ -24,22 +24,22 @@ router.get('/:equipmentId', async (req, res) => {
                 maintenanceLogs: {
                     select: {
                         id: true,
-                        workPerformed: true,
+                        title: true,
                         performedBy: true,
                         maintenanceDate: true,
                         notes: true,
                         partsUsed: true,
                         createdAt: true,
-                        config: { select: { id: true, configName: true } },
+                        config: { select: { id: true, name: true } },
                     },
                     orderBy: {
                         maintenanceDate: 'desc'
                     }
                 },
-                maintenanceConfigs: {
+                Configurations: {
                     select: {
                         id: true,
-                        configName: true,
+                        name: true,
                         intervalValue: true,
                         intervalUnit: true,
                         startDate: true,
@@ -51,7 +51,7 @@ router.get('/:equipmentId', async (req, res) => {
                         createdAt: 'asc'
                     }
                 },
-                issueReports: {
+                incidentReports: {
                     where: { status: 'OPEN' },
                     orderBy: { reportedDate: 'desc' }
                 },

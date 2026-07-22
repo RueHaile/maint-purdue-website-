@@ -1,9 +1,9 @@
 import { prisma } from "../config/db.js";
 import { applyStatusChange } from "../utils/statusChange.js";
 import { sendDiscordMessageTo } from "../utils/Discord.js";
-import { buildIssueReportedMessage, buildIssueResolvedMessage, buildStatusChangedMessage } from "../utils/discordTemplates.js";
+import { buildincidentReportedMessage, buildIssueResolvedMessage, buildStatusChangedMessage } from "../utils/discordTemplates.js";
 
-export const createIssueReport = async (req, res) => {
+export const createincidentReport = async (req, res) => {
     const { equipmentId } = req.params;
     const { issueDescription, reportedBy, reportedDate, frequency, stillUsable, notes, flagStatus } = req.body;
 
@@ -19,7 +19,7 @@ export const createIssueReport = async (req, res) => {
         const shouldFlag = flagStatus !== false && equipment.operationStatus === "OPERATIONAL";
 
         const result = await prisma.$transaction(async (tx) => {
-            const report = await tx.issueReport.create({
+            const report = await tx.incidentReport.create({
                 data: {
                     equipmentId,
                     issueDescription,
@@ -52,7 +52,7 @@ export const createIssueReport = async (req, res) => {
 
         sendDiscordMessageTo(
             process.env.DISCORD_MAINTAINER_WEBHOOK_URL,
-            buildIssueReportedMessage({
+            buildincidentReportedMessage({
                 equipment,
                 report: result.report,
                 statusChanged: result.statusChanged,
@@ -81,20 +81,20 @@ export const createIssueReport = async (req, res) => {
     }
 };
 
-export const resolveIssueReport = async (req, res) => {
-    const { equipmentId, issueReportId } = req.params;
+export const resolveincidentReport = async (req, res) => {
+    const { equipmentId, incidentReportId } = req.params;
 
     try {
-        const report = await prisma.issueReport.findFirst({
-            where: { id: issueReportId, equipmentId },
+        const report = await prisma.incidentReport.findFirst({
+            where: { id: incidentReportId, equipmentId },
             include: { equipment: { include: { lab: { select: { name: true } } } } },
         });
         if (!report) {
             return res.status(404).json({ error: "Issue report not found" });
         }
 
-        const updated = await prisma.issueReport.update({
-            where: { id: issueReportId },
+        const updated = await prisma.incidentReport.update({
+            where: { id: incidentReportId },
             data: { status: "RESOLVED", resolvedAt: new Date(), resolvedByUserId: req.user.id },
         });
 

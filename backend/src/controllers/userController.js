@@ -13,8 +13,8 @@ const getUsers = async (req, res) => {
                 _count: {
                     select: {
                         maintenanceLogs: true,
-                        issueReportsReported: true,
-                        issueReportsResolved: true,
+                        incidentReportsReported: true,
+                        incidentReportsResolved: true,
                         statusHistories: true,
                     },
                 },
@@ -51,7 +51,7 @@ const getUserById = async (req, res) => {
                 maintenanceLogs: {
                     select: {
                         id: true,
-                        workPerformed: true,
+                        title: true,
                         maintenanceDate: true,
                         notes: true,
                         partsUsed: true,
@@ -59,7 +59,7 @@ const getUserById = async (req, res) => {
                     },
                     orderBy: { maintenanceDate: "desc" },
                 },
-                issueReportsReported: {
+                incidentReportsReported: {
                     select: {
                         id: true,
                         issueDescription: true,
@@ -69,7 +69,7 @@ const getUserById = async (req, res) => {
                     },
                     orderBy: { reportedDate: "desc" },
                 },
-                issueReportsResolved: {
+                incidentReportsResolved: {
                     select: {
                         id: true,
                         issueDescription: true,

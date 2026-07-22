@@ -26,7 +26,7 @@ CREATE TABLE "Equipment" (
 );
 
 -- CreateTable
-CREATE TABLE "MaintenanceConfig" (
+CREATE TABLE "Configuration" (
     "id" TEXT NOT NULL,
     "maintenanceTask" TEXT NOT NULL,
     "maintenanceInterval" TIMESTAMP(3),
@@ -36,7 +36,7 @@ CREATE TABLE "MaintenanceConfig" (
     "scheduledTask" TIMESTAMP(3) NOT NULL DEFAULT '2100-01-01 00:00:00 +00:00',
     "equipmentId" TEXT NOT NULL,
 
-    CONSTRAINT "MaintenanceConfig_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "Configuration_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -59,7 +59,7 @@ CREATE UNIQUE INDEX "MaintenanceLog_id_key" ON "MaintenanceLog"("id");
 ALTER TABLE "Equipment" ADD CONSTRAINT "Equipment_labId_fkey" FOREIGN KEY ("labId") REFERENCES "Lab"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "MaintenanceConfig" ADD CONSTRAINT "MaintenanceConfig_equipmentId_fkey" FOREIGN KEY ("equipmentId") REFERENCES "Equipment"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Configuration" ADD CONSTRAINT "Configuration_equipmentId_fkey" FOREIGN KEY ("equipmentId") REFERENCES "Equipment"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "MaintenanceLog" ADD CONSTRAINT "MaintenanceLog_equipmentId_fkey" FOREIGN KEY ("equipmentId") REFERENCES "Equipment"("id") ON DELETE SET NULL ON UPDATE CASCADE;

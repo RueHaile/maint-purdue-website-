@@ -2,14 +2,14 @@ import { useState, type FormEvent } from "react";
 import { apiClient } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 
-interface MaintenanceConfigOption {
+interface ConfigurationOption {
     id: string;
-    configName: string;
+    name: string;
 }
 
 interface LogMaintenanceModalProps {
     equipmentId: string;
-    configs: MaintenanceConfigOption[];
+    configs: ConfigurationOption[];
     onClose: () => void;
     onSuccess: () => void;
 }
@@ -20,7 +20,7 @@ function LogMaintenanceModal({ equipmentId, configs, onClose, onSuccess }: LogMa
     const { user } = useAuth();
 
     const [configId, setConfigId] = useState<string>("");
-    const [workPerformed, setWorkPerformed] = useState("");
+    const [title, settitle] = useState("");
     const [performedBy, setPerformedBy] = useState(user?.name || user?.email || "");
     const [maintenanceDate, setMaintenanceDate] = useState(todayISO());
     const [notes, setNotes] = useState("");
@@ -35,7 +35,7 @@ function LogMaintenanceModal({ equipmentId, configs, onClose, onSuccess }: LogMa
         try {
             await apiClient.post(`/equipment/${equipmentId}/maintenance-logs`, {
                 configId: configId || null,
-                workPerformed,
+                title,
                 performedBy,
                 maintenanceDate,
                 notes: notes || undefined,
@@ -71,7 +71,7 @@ function LogMaintenanceModal({ equipmentId, configs, onClose, onSuccess }: LogMa
                             <option value="">General maintenance (not tied to a schedule)</option>
                             {configs.map((config) => (
                                 <option key={config.id} value={config.id}>
-                                    {config.configName}
+                                    {config.name}
                                 </option>
                             ))}
                         </select>
@@ -82,8 +82,8 @@ function LogMaintenanceModal({ equipmentId, configs, onClose, onSuccess }: LogMa
                         <textarea
                             id="log-work"
                             rows={3}
-                            value={workPerformed}
-                            onChange={(e) => setWorkPerformed(e.target.value)}
+                            value={title}
+                            onChange={(e) => settitle(e.target.value)}
                             required
                         />
                     </div>

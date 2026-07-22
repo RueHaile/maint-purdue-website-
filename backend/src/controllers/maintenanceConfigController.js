@@ -1,8 +1,8 @@
 import { prisma } from "../config/db.js";
 import { recalculateEquipmentMaintenanceDates } from "../utils/maintenanceSchedule.js";
 
-export const createMaintenanceConfig = async (req, res) => {
-    const { equipmentId, configName, intervalValue, intervalUnit, startDate, userDefinedDataFields } = req.body;
+export const createConfiguration = async (req, res) => {
+    const { equipmentId, name, intervalValue, intervalUnit, startDate, userDefinedDataFields } = req.body;
 
     try {
         const equipment = await prisma.equipment.findUnique({ where: { id: equipmentId } });
@@ -11,10 +11,10 @@ export const createMaintenanceConfig = async (req, res) => {
         }
 
         const config = await prisma.$transaction(async (tx) => {
-            const created = await tx.maintenanceConfig.create({
+            const created = await tx.Configuration.create({
                 data: {
                     equipmentId,
-                    configName,
+                    name,
                     intervalValue,
                     intervalUnit,
                     ...(startDate !== undefined && { startDate: new Date(startDate) }),
@@ -32,21 +32,21 @@ export const createMaintenanceConfig = async (req, res) => {
     }
 };
 
-export const updateMaintenanceConfig = async (req, res) => {
+export const updateConfiguration = async (req, res) => {
     const { configId } = req.params;
-    const { configName, intervalValue, intervalUnit, startDate, userDefinedDataFields } = req.body;
+    const { name, intervalValue, intervalUnit, startDate, userDefinedDataFields } = req.body;
 
     try {
-        const config = await prisma.maintenanceConfig.findUnique({ where: { id: configId } });
+        const config = await prisma.Configuration.findUnique({ where: { id: configId } });
         if (!config) {
             return res.status(404).json({ error: "Maintenance config not found" });
         }
 
         const updated = await prisma.$transaction(async (tx) => {
-            const result = await tx.maintenanceConfig.update({
+            const result = await tx.Configuration.update({
                 where: { id: configId },
                 data: {
-                    ...(configName !== undefined && { configName }),
+                    ...(name !== undefined && { name }),
                     ...(intervalValue !== undefined && { intervalValue }),
                     ...(intervalUnit !== undefined && { intervalUnit }),
                     ...(startDate !== undefined && { startDate: new Date(startDate) }),
@@ -64,17 +64,17 @@ export const updateMaintenanceConfig = async (req, res) => {
     }
 };
 
-export const deleteMaintenanceConfig = async (req, res) => {
+export const deleteConfiguration = async (req, res) => {
     const { configId } = req.params;
 
     try {
-        const config = await prisma.maintenanceConfig.findUnique({ where: { id: configId } });
+        const config = await prisma.Configuration.findUnique({ where: { id: configId } });
         if (!config) {
             return res.status(404).json({ error: "Maintenance config not found" });
         }
 
         await prisma.$transaction(async (tx) => {
-            await tx.maintenanceConfig.delete({ where: { id: configId } });
+            await tx.Configuration.delete({ where: { id: configId } });
             await recalculateEquipmentMaintenanceDates(tx, config.equipmentId);
         });
 

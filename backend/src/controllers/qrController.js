@@ -30,7 +30,7 @@ export const getEquipmentQr = async (req, res) => {
         }
 
         const buffer = await QRCode.toBuffer(url, { type: "png", width: 300 });
-        const filename = `${slugify(equipment.equipmentName)}-${equipment.id.slice(0, 8)}.png`;
+        const filename = `${slugify(equipment.name)}-${equipment.id.slice(0, 8)}.png`;
 
         res.setHeader("Content-Type", "image/png");
         res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
@@ -67,7 +67,7 @@ export const getAllEquipmentQrZip = async (req, res) => {
         for (const equipment of equipmentList) {
             const url = buildEquipmentUrl(equipment.id);
             const buffer = await QRCode.toBuffer(url, { type: "png", width: 300 });
-            const filename = `${slugify(equipment.equipmentName)}-${equipment.id.slice(0, 8)}.png`;
+            const filename = `${slugify(equipment.name)}-${equipment.id.slice(0, 8)}.png`;
             archive.append(buffer, { name: filename });
         }
 

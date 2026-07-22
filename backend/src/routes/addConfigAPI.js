@@ -2,22 +2,22 @@ import { Router } from "express";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { requireRole } from "../middleware/requireRole.js";
 import { validateRequest } from "../middleware/validateRequest.js";
-import { createMaintenanceConfigSchema, updateMaintenanceConfigSchema } from "../validators/maintenanceConfigValidators.js";
+import { createConfigurationSchema, updateConfigurationSchema } from "../validators/ConfigurationValidators.js";
 import {
-    createMaintenanceConfig,
-    updateMaintenanceConfig,
-    deleteMaintenanceConfig,
-} from "../controllers/maintenanceConfigController.js";
+    createConfiguration,
+    updateConfiguration,
+    deleteConfiguration,
+} from "../controllers/ConfigurationController.js";
 
 const router = Router();
 
 router.use(authMiddleware);
 router.use(requireRole("ADMIN"));
 
-router.post("/", validateRequest(createMaintenanceConfigSchema), createMaintenanceConfig);
+router.post("/", validateRequest(createConfigurationSchema), createConfiguration);
 
-router.patch("/:configId", validateRequest(updateMaintenanceConfigSchema), updateMaintenanceConfig);
+router.patch("/:configId", validateRequest(updateConfigurationSchema), updateConfiguration);
 
-router.delete("/:configId", deleteMaintenanceConfig);
+router.delete("/:configId", deleteConfiguration);
 
 export default router;

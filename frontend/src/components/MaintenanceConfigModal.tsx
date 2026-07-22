@@ -2,27 +2,27 @@ import { useState, type FormEvent } from 'react';
 import { apiClient } from '../api/client';
 import { INTERVAL_UNIT_OPTIONS, type IntervalUnit } from '../utils/intervalUnit';
 
-interface MaintenanceConfigData {
+interface ConfigurationData {
     id: string;
-    configName: string;
+    name: string;
     intervalValue: number;
     intervalUnit: IntervalUnit;
     startDate: string;
 }
 
-interface MaintenanceConfigModalProps {
+interface ConfigurationModalProps {
     equipmentId: string;
-    config?: MaintenanceConfigData | null;
+    config?: ConfigurationData | null;
     onClose: () => void;
     onSuccess: () => void;
 }
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
-function MaintenanceConfigModal({ equipmentId, config, onClose, onSuccess }: MaintenanceConfigModalProps) {
+function ConfigurationModal({ equipmentId, config, onClose, onSuccess }: ConfigurationModalProps) {
     const isEdit = Boolean(config);
 
-    const [configName, setConfigName] = useState(config?.configName ?? '');
+    const [name, setname] = useState(config?.name ?? '');
     const [intervalValue, setIntervalValue] = useState(config ? String(config.intervalValue) : '');
     const [intervalUnit, setIntervalUnit] = useState<IntervalUnit>(config?.intervalUnit ?? 'DAY');
     const [startDate, setStartDate] = useState(config ? config.startDate.slice(0, 10) : todayISO());
@@ -35,7 +35,7 @@ function MaintenanceConfigModal({ equipmentId, config, onClose, onSuccess }: Mai
         setError(null);
         try {
             const payload = {
-                configName,
+                name,
                 intervalValue: Number(intervalValue),
                 intervalUnit,
                 startDate,
@@ -71,8 +71,8 @@ function MaintenanceConfigModal({ equipmentId, config, onClose, onSuccess }: Mai
                         <input
                             id="config-name"
                             type="text"
-                            value={configName}
-                            onChange={(e) => setConfigName(e.target.value)}
+                            value={name}
+                            onChange={(e) => setname(e.target.value)}
                             required
                         />
                     </div>
@@ -129,4 +129,4 @@ function MaintenanceConfigModal({ equipmentId, config, onClose, onSuccess }: Mai
     );
 }
 
-export default MaintenanceConfigModal;
+export default ConfigurationModal;

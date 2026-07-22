@@ -7,31 +7,31 @@ const readableStatus = (status) => status.replace(/_/g, " ");
 export function buildMaintenanceLoggedMessage({ equipment, log, config, nextMaintenanceDue }) {
     const partsLine = log.partsUsed?.length ? `\nParts used: ${log.partsUsed.join(", ")}` : "";
     const notesLine = log.notes ? `\nNotes: ${log.notes}` : "";
-    return `\u{1F527} **Maintenance Logged** — ${equipment.equipmentName} (${equipment.lab?.name ?? "Unknown Lab"})
-Task: ${config?.configName ?? "General maintenance"}
+    return `\u{1F527} **Maintenance Logged** — ${equipment.name} (${equipment.lab?.name ?? "Unknown Lab"})
+Task: ${config?.name ?? "General maintenance"}
 Performed by: ${log.performedBy} on ${fmtDate(log.maintenanceDate)}
-Work: ${log.workPerformed}${partsLine}${notesLine}
+Work: ${log.title}${partsLine}${notesLine}
 Next due: ${nextMaintenanceDue ? fmtDate(nextMaintenanceDue) : "No schedule configured"}`;
 }
 
-export function buildIssueReportedMessage({ equipment, report, statusChanged }) {
+export function buildincidentReportedMessage({ equipment, report, statusChanged }) {
     const notesLine = report.notes ? `\nNotes: ${report.notes}` : "";
     const flipLine = statusChanged ? "\n⚠️ Status auto-updated to YELLOW (Needs Attention)" : "";
-    return `\u{1F7E1} **Issue Reported** — ${equipment.equipmentName} (${equipment.lab?.name ?? "Unknown Lab"})
+    return `\u{1F7E1} **Issue Reported** — ${equipment.name} (${equipment.lab?.name ?? "Unknown Lab"})
 Reported by: ${report.reportedBy} on ${fmtDate(report.reportedDate)}
 Frequency: ${report.frequency} | Still usable: ${report.stillUsable ? "Yes" : "No"}
 Description: ${report.issueDescription}${notesLine}${flipLine}`;
 }
 
 export function buildIssueResolvedMessage({ equipment, report }) {
-    return `\u{2705} **Issue Resolved** — ${equipment.equipmentName} (${equipment.lab?.name ?? "Unknown Lab"})
+    return `\u{2705} **Issue Resolved** — ${equipment.name} (${equipment.lab?.name ?? "Unknown Lab"})
 Issue: ${report.issueDescription}
 Resolved on ${fmtDate(report.resolvedAt)}`;
 }
 
 export function buildStatusChangedMessage({ equipment, oldStatus, newStatus, reason, reportedBy, statusDate, notes }) {
     const notesLine = notes ? `\nNotes: ${notes}` : "";
-    return `\u{1F4CB} **Status Changed** — ${equipment.equipmentName}: ${readableStatus(oldStatus)} ${getStatusEmoji(oldStatus)} → ${readableStatus(newStatus)} ${getStatusEmoji(newStatus)}
+    return `\u{1F4CB} **Status Changed** — ${equipment.name}: ${readableStatus(oldStatus)} ${getStatusEmoji(oldStatus)} → ${readableStatus(newStatus)} ${getStatusEmoji(newStatus)}
 Reason: ${reason ?? "No reason provided"}
 Reported by: ${reportedBy} on ${fmtDate(statusDate)}${notesLine}`;
 }

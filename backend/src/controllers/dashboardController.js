@@ -7,7 +7,7 @@ export const getDashboardSummary = async (req, res) => {
         const equipmentList = await prisma.equipment.findMany({
             include: {
                 lab: { select: { id: true, name: true } },
-                issueReports: { where: { status: "OPEN" } },
+                incidentReports: { where: { status: "OPEN" } },
             },
         });
 
@@ -24,7 +24,7 @@ export const getDashboardSummary = async (req, res) => {
                 lastMaintenanceDate: eq.lastMaintenanceDate,
                 nextMaintenanceDue: eq.nextMaintenanceDue,
                 overdue,
-                openIssueCount: eq.issueReports.length,
+                openIssueCount: eq.incidentReports.length,
             };
         });
 
@@ -61,7 +61,7 @@ export const getDashboardCalendar = async (req, res) => {
                 where: { maintenanceDate: { gte: start, lte: end } },
                 include: { equipment: { select: { id: true, equipmentName: true, labId: true } } },
             }),
-            prisma.issueReport.findMany({
+            prisma.incidentReport.findMany({
                 where: { reportedDate: { gte: start, lte: end } },
                 include: { equipment: { select: { id: true, equipmentName: true, labId: true } } },
             }),
@@ -80,21 +80,21 @@ export const getDashboardCalendar = async (req, res) => {
                 type: "MAINTENANCE_COMPLETED",
                 date: log.maintenanceDate,
                 equipmentId: log.equipment.id,
-                equipmentName: log.equipment.equipmentName,
-                detail: log.workPerformed,
+                equipmentName: log.equipment.name,
+                detail: log.title,
             })),
             ...issues.map((issue) => ({
                 type: "ISSUE_REPORTED",
                 date: issue.reportedDate,
                 equipmentId: issue.equipment.id,
-                equipmentName: issue.equipment.equipmentName,
+                equipmentName: issue.equipment.name,
                 detail: issue.issueDescription,
             })),
             ...statusChanges.map((sh) => ({
                 type: "STATUS_CHANGED",
                 date: sh.statusDate,
                 equipmentId: sh.equipment.id,
-                equipmentName: sh.equipment.equipmentName,
+                equipmentName: sh.equipment.name,
                 detail: `${sh.oldStatus} -> ${sh.newStatus}`,
             })),
             ...dueEquipment.map((eq) => ({
@@ -116,7 +116,7 @@ export const getDashboardCalendar = async (req, res) => {
 export const getDashboardIssues = async (req, res) => {
     try {
         const status = req.query.status === "RESOLVED" ? "RESOLVED" : "OPEN";
-        const issues = await prisma.issueReport.findMany({
+        const issues = await prisma.incidentReport.findMany({
             where: { status },
             include: { equipment: { select: { id: true, equipmentName: true, labId: true, lab: { select: { name: true } } } } },
             orderBy: { reportedDate: "desc" },
@@ -133,7 +133,7 @@ export const exportDashboardExcel = async (req, res) => {
         const [equipmentList, logs, issues, statusHistories] = await Promise.all([
             prisma.equipment.findMany({ include: { lab: true } }),
             prisma.maintenanceLog.findMany({ include: { equipment: true, config: true } }),
-            prisma.issueReport.findMany({ include: { equipment: true } }),
+            prisma.incidentReport.findMany({ include: { equipment: true } }),
             prisma.statusHistory.findMany({ include: { equipment: true } }),
         ]);
 
@@ -171,9 +171,9 @@ export const exportDashboardExcel = async (req, res) => {
         ];
         logs.forEach((log) =>
             logSheet.addRow({
-                equipment: log.equipment.equipmentName,
-                task: log.config?.configName ?? "General",
-                work: log.workPerformed,
+                equipment: log.equipment.name,
+                task: log.config?.name ?? "General",
+                work: log.title,
                 by: log.performedBy,
                 date: log.maintenanceDate,
                 parts: log.partsUsed.join(", "),
@@ -194,7 +194,7 @@ export const exportDashboardExcel = async (req, res) => {
         ];
         issues.forEach((issue) =>
             issueSheet.addRow({
-                equipment: issue.equipment.equipmentName,
+                equipment: issue.equipment.name,
                 desc: issue.issueDescription,
                 by: issue.reportedBy,
                 date: issue.reportedDate,
@@ -216,7 +216,7 @@ export const exportDashboardExcel = async (req, res) => {
         ];
         statusHistories.forEach((sh) =>
             historySheet.addRow({
-                equipment: sh.equipment.equipmentName,
+                equipment: sh.equipment.name,
                 old: sh.oldStatus,
                 new: sh.newStatus,
                 reason: sh.reason,

@@ -12,8 +12,8 @@ interface UserListItem {
     role: 'ADMIN' | 'PEER_MENTOR' | 'STUDENT';
     _count: {
         maintenanceLogs: number;
-        issueReportsReported: number;
-        issueReportsResolved: number;
+        incidentReportsReported: number;
+        incidentReportsResolved: number;
         statusHistories: number;
     };
 }
@@ -87,8 +87,8 @@ function UsersList() {
                                         <td>{u.email}</td>
                                         <td>{u.role}</td>
                                         <td>{u._count.maintenanceLogs}</td>
-                                        <td>{u._count.issueReportsReported}</td>
-                                        <td>{u._count.issueReportsResolved}</td>
+                                        <td>{u._count.incidentReportsReported}</td>
+                                        <td>{u._count.incidentReportsResolved}</td>
                                     </tr>
                                 ))
                             )}
