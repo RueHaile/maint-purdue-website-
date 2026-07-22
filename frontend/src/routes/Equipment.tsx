@@ -1,5 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { apiClient } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import AppBanner from '../components/AppBanner';
+import DiscordNotifyButton from '../components/DiscordNotifyButton';
+import LogMaintenanceModel from '../components/LogMaintenanceModel';
+import ReportIssueModel from '../components/ReportIssueModel';
+import UpdateStatusModel from '../components/UpdateStatusModel';
+import MaintenanceConfigModel from '../components/MaintenanceConfigModel';
+import type { OperationStatus } from '../utils/statusColor';
+import { INTERVAL_UNIT_LABEL, type IntervalUnit } from '../utils/intervalUnit';
 import axios from 'axios';
 import '../App.css';
 
@@ -34,10 +44,15 @@ interface EquipmentDetails {
     maintenanceConfigs?: MaintenanceConfig[];
 }
 
+type ActiveModel = 'log' | 'issue' | 'status' | null;
+
 function EquipmentPage() {
     const { equipmentId } = useParams<{ equipmentId: string }>();
     const [eq, setEq] = useState<EquipmentDetails | null>(null);
     const [loading, setLoading] = useState(true);
+    const [activeModel, setActiveModel] = useState<ActiveModel>(null);
+    const [configModelOpen, setConfigModelOpen] = useState(false);
+    const [editingConfig, setEditingConfig] = useState<MaintenanceConfig | null>(null);
 
     useEffect(() => {
         if (!equipmentId) return;
