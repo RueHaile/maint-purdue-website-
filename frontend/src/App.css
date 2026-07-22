@@ -226,18 +226,18 @@ a:hover {
   font-size: 0.85em;
 }
 
-.modal-header {
+.model-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.modal-header h3 {
+.model-header h3 {
   margin: 0;
 }
 
-.modal-close-button {
+.model-close-button {
   background: none;
   border: none;
   color: #ffffff;
@@ -247,7 +247,7 @@ a:hover {
   padding: 0 4px;
 }
 
-.modal-close-button:hover {
+.model-close-button:hover {
   color: #c62828;
 }
 
@@ -259,7 +259,7 @@ a:hover {
   color: #ef5350;
 }
 
-.modal-overlay {
+.model-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.6);
@@ -269,7 +269,7 @@ a:hover {
   z-index: 1000;
 }
 
-.modal-content {
+.model-content {
   background: rgb(25, 18, 46);
   color: #ffffff;
   padding: 24px;
@@ -281,15 +281,15 @@ a:hover {
   gap: 12px;
 }
 
-.modal-field {
+.model-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.modal-field select,
-.modal-field input,
-.modal-field textarea {
+.model-field select,
+.model-field input,
+.model-field textarea {
   padding: 8px;
   border-radius: 4px;
   border: 1px solid rgba(255, 255, 255, 0.3);
@@ -297,7 +297,7 @@ a:hover {
   color: #ffffff;
 }
 
-.modal-actions {
+.model-actions {
   display: flex;
   gap: 8px;
 }

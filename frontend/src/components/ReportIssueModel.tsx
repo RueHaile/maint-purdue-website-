@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { apiClient } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 
-interface ReportIssueModalProps {
+interface ReportIssueModelProps {
     equipmentId: string;
     onClose: () => void;
     onSuccess: () => void;
@@ -17,7 +17,7 @@ const FREQUENCY_OPTIONS = [
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
-function ReportIssueModal({ equipmentId, onClose, onSuccess }: ReportIssueModalProps) {
+function ReportIssueModel({ equipmentId, onClose, onSuccess }: ReportIssueModelProps) {
     const { user } = useAuth();
 
     const [issueDescription, setIssueDescription] = useState("");
@@ -55,17 +55,17 @@ function ReportIssueModal({ equipmentId, onClose, onSuccess }: ReportIssueModalP
     };
 
     return (
-        <div className="modal-overlay" onClick={onClose}>
-            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                <div className="modal-header">
+        <div className="model-overlay" onClick={onClose}>
+            <div className="model-content" onClick={(e) => e.stopPropagation()}>
+                <div className="model-header">
                     <h3>Report Intermittent Issue</h3>
-                    <button type="button" className="modal-close-button" onClick={onClose} aria-label="Close">
+                    <button type="button" className="model-close-button" onClick={onClose} aria-label="Close">
                         &times;
                     </button>
                 </div>
 
                 <form onSubmit={handleSubmit}>
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="issue-desc">Issue Description</label>
                         <textarea
                             id="issue-desc"
@@ -76,7 +76,7 @@ function ReportIssueModal({ equipmentId, onClose, onSuccess }: ReportIssueModalP
                         />
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="issue-by">Reported By</label>
                         <input
                             id="issue-by"
@@ -87,7 +87,7 @@ function ReportIssueModal({ equipmentId, onClose, onSuccess }: ReportIssueModalP
                         />
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="issue-date">Date</label>
                         <input
                             id="issue-date"
@@ -98,7 +98,7 @@ function ReportIssueModal({ equipmentId, onClose, onSuccess }: ReportIssueModalP
                         />
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="issue-frequency">Frequency</label>
                         <select
                             id="issue-frequency"
@@ -113,7 +113,7 @@ function ReportIssueModal({ equipmentId, onClose, onSuccess }: ReportIssueModalP
                         </select>
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="issue-usable">Can the machine still be used?</label>
                         <select
                             id="issue-usable"
@@ -125,12 +125,12 @@ function ReportIssueModal({ equipmentId, onClose, onSuccess }: ReportIssueModalP
                         </select>
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="issue-notes">Notes</label>
                         <textarea id="issue-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="issue-flag">
                             <input
                                 id="issue-flag"
@@ -145,7 +145,7 @@ function ReportIssueModal({ equipmentId, onClose, onSuccess }: ReportIssueModalP
 
                     {error && <p className="discord-notify-feedback error">{error}</p>}
 
-                    <div className="modal-actions">
+                    <div className="model-actions">
                         <button type="submit" disabled={submitting}>
                             {submitting ? "Submitting..." : "Report Issue"}
                         </button>
@@ -159,4 +159,4 @@ function ReportIssueModal({ equipmentId, onClose, onSuccess }: ReportIssueModalP
     );
 }
 
-export default ReportIssueModal;
+export default ReportIssueModel;

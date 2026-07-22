@@ -5,7 +5,7 @@ import { getStatusColor } from '../utils/statusColor.js';
 
 const router = Router();
 
-router.use(authMiddleware);
+// router.use(authMiddleware);
 
 router.get('/:equipmentId', async (req, res) => {
     try {
@@ -21,44 +21,38 @@ router.get('/:equipmentId', async (req, res) => {
                         userDefinedDataFields: true,
                     }
                 },
-                maintenanceLogs: {
+                logs: {
                     select: {
                         id: true,
                         title: true,
-                        performedBy: true,
-                        maintenanceDate: true,
-                        notes: true,
-                        partsUsed: true,
                         createdAt: true,
-                        config: { select: { id: true, name: true } },
+                        configuration: { select: { id: true, name: true } },
+                        archiveStatus: true
                     },
                     orderBy: {
-                        maintenanceDate: 'desc'
+                        createdAt: 'desc'
                     }
                 },
-                Configurations: {
+                configs: {
                     select: {
                         id: true,
                         name: true,
-                        intervalValue: true,
-                        intervalUnit: true,
-                        startDate: true,
-                        lastMaintenanceDate: true,
-                        nextMaintenanceDue: true,
-                        // scheduledTasks: true
+                        createdAt: true,
+                        tasks: true
                     },
                     orderBy: {
                         createdAt: 'asc'
                     }
                 },
                 incidentReports: {
-                    where: { status: 'OPEN' },
-                    orderBy: { reportedDate: 'desc' }
+                    select: {
+                        id: true,
+                        title: true,
+                        archiveStatus: true,
+                        createdAt: true,
+                    },
+                    orderBy: { createdAt: 'desc' }
                 },
-                statusHistories: {
-                    orderBy: { createdAt: 'desc' },
-                    take: 10
-                }
             }
         });
 

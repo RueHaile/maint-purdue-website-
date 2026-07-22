@@ -3,7 +3,7 @@ import { apiClient } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { COLOR_LABEL, type StatusColor } from "../utils/statusColor";
 
-interface UpdateStatusModalProps {
+interface UpdateStatusModelProps {
     equipmentId: string;
     onClose: () => void;
     onSuccess: () => void;
@@ -13,7 +13,7 @@ const COLORS: StatusColor[] = ["GREEN", "YELLOW", "RED"];
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
-function UpdateStatusModal({ equipmentId, onClose, onSuccess }: UpdateStatusModalProps) {
+function UpdateStatusModel({ equipmentId, onClose, onSuccess }: UpdateStatusModelProps) {
     const { user } = useAuth();
 
     const [color, setColor] = useState<StatusColor | null>(null);
@@ -51,17 +51,17 @@ function UpdateStatusModal({ equipmentId, onClose, onSuccess }: UpdateStatusModa
     };
 
     return (
-        <div className="modal-overlay" onClick={onClose}>
-            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                <div className="modal-header">
+        <div className="model-overlay" onClick={onClose}>
+            <div className="model-content" onClick={(e) => e.stopPropagation()}>
+                <div className="model-header">
                     <h3>Update Status</h3>
-                    <button type="button" className="modal-close-button" onClick={onClose} aria-label="Close">
+                    <button type="button" className="model-close-button" onClick={onClose} aria-label="Close">
                         &times;
                     </button>
                 </div>
 
                 <form onSubmit={handleSubmit}>
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label>Status</label>
                         <div className="status-color-choices">
                             {COLORS.map((c) => (
@@ -77,7 +77,7 @@ function UpdateStatusModal({ equipmentId, onClose, onSuccess }: UpdateStatusModa
                         </div>
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="status-reason">Reason</label>
                         <input
                             id="status-reason"
@@ -88,7 +88,7 @@ function UpdateStatusModal({ equipmentId, onClose, onSuccess }: UpdateStatusModa
                         />
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="status-by">Reported By</label>
                         <input
                             id="status-by"
@@ -99,7 +99,7 @@ function UpdateStatusModal({ equipmentId, onClose, onSuccess }: UpdateStatusModa
                         />
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="status-date">Date</label>
                         <input
                             id="status-date"
@@ -110,7 +110,7 @@ function UpdateStatusModal({ equipmentId, onClose, onSuccess }: UpdateStatusModa
                         />
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="status-notes">Notes</label>
                         <textarea
                             id="status-notes"
@@ -122,7 +122,7 @@ function UpdateStatusModal({ equipmentId, onClose, onSuccess }: UpdateStatusModa
 
                     {error && <p className="discord-notify-feedback error">{error}</p>}
 
-                    <div className="modal-actions">
+                    <div className="model-actions">
                         <button type="submit" disabled={submitting}>
                             {submitting ? "Saving..." : "Update Status"}
                         </button>
@@ -136,4 +136,4 @@ function UpdateStatusModal({ equipmentId, onClose, onSuccess }: UpdateStatusModa
     );
 }
 
-export default UpdateStatusModal;
+export default UpdateStatusModel;

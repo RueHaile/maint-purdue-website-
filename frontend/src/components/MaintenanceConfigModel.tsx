@@ -10,7 +10,7 @@ interface ConfigurationData {
     startDate: string;
 }
 
-interface ConfigurationModalProps {
+interface ConfigurationModelProps {
     equipmentId: string;
     config?: ConfigurationData | null;
     onClose: () => void;
@@ -19,7 +19,7 @@ interface ConfigurationModalProps {
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
-function ConfigurationModal({ equipmentId, config, onClose, onSuccess }: ConfigurationModalProps) {
+function ConfigurationModel({ equipmentId, config, onClose, onSuccess }: ConfigurationModelProps) {
     const isEdit = Boolean(config);
 
     const [name, setname] = useState(config?.name ?? '');
@@ -56,17 +56,17 @@ function ConfigurationModal({ equipmentId, config, onClose, onSuccess }: Configu
     };
 
     return (
-        <div className="modal-overlay" onClick={onClose}>
-            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                <div className="modal-header">
+        <div className="model-overlay" onClick={onClose}>
+            <div className="model-content" onClick={(e) => e.stopPropagation()}>
+                <div className="model-header">
                     <h3>{isEdit ? 'Edit Maintenance Task' : 'Add Maintenance Task'}</h3>
-                    <button type="button" className="modal-close-button" onClick={onClose} aria-label="Close">
+                    <button type="button" className="model-close-button" onClick={onClose} aria-label="Close">
                         &times;
                     </button>
                 </div>
 
                 <form onSubmit={handleSubmit}>
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="config-name">Task Name</label>
                         <input
                             id="config-name"
@@ -77,7 +77,7 @@ function ConfigurationModal({ equipmentId, config, onClose, onSuccess }: Configu
                         />
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="config-interval-value">Maintenance Interval</label>
                         <div className="interval-input-row">
                             <input
@@ -102,7 +102,7 @@ function ConfigurationModal({ equipmentId, config, onClose, onSuccess }: Configu
                         </div>
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="config-start-date">Start Counting From</label>
                         <input
                             id="config-start-date"
@@ -115,7 +115,7 @@ function ConfigurationModal({ equipmentId, config, onClose, onSuccess }: Configu
 
                     {error && <p className="discord-notify-feedback error">{error}</p>}
 
-                    <div className="modal-actions">
+                    <div className="model-actions">
                         <button type="submit" disabled={submitting}>
                             {submitting ? 'Saving...' : isEdit ? 'Save Changes' : 'Add Task'}
                         </button>
@@ -129,4 +129,4 @@ function ConfigurationModal({ equipmentId, config, onClose, onSuccess }: Configu
     );
 }
 
-export default ConfigurationModal;
+export default ConfigurationModel;

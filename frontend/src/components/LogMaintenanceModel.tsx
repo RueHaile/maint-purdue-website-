@@ -7,7 +7,7 @@ interface ConfigurationOption {
     name: string;
 }
 
-interface LogMaintenanceModalProps {
+interface LogMaintenanceModelProps {
     equipmentId: string;
     configs: ConfigurationOption[];
     onClose: () => void;
@@ -16,7 +16,7 @@ interface LogMaintenanceModalProps {
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
-function LogMaintenanceModal({ equipmentId, configs, onClose, onSuccess }: LogMaintenanceModalProps) {
+function LogMaintenanceModel({ equipmentId, configs, onClose, onSuccess }: LogMaintenanceModelProps) {
     const { user } = useAuth();
 
     const [configId, setConfigId] = useState<string>("");
@@ -55,17 +55,17 @@ function LogMaintenanceModal({ equipmentId, configs, onClose, onSuccess }: LogMa
     };
 
     return (
-        <div className="modal-overlay" onClick={onClose}>
-            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                <div className="modal-header">
+        <div className="model-overlay" onClick={onClose}>
+            <div className="model-content" onClick={(e) => e.stopPropagation()}>
+                <div className="model-header">
                     <h3>Log Maintenance</h3>
-                    <button type="button" className="modal-close-button" onClick={onClose} aria-label="Close">
+                    <button type="button" className="model-close-button" onClick={onClose} aria-label="Close">
                         &times;
                     </button>
                 </div>
 
                 <form onSubmit={handleSubmit}>
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="log-config">Maintenance Task</label>
                         <select id="log-config" value={configId} onChange={(e) => setConfigId(e.target.value)}>
                             <option value="">General maintenance (not tied to a schedule)</option>
@@ -77,7 +77,7 @@ function LogMaintenanceModal({ equipmentId, configs, onClose, onSuccess }: LogMa
                         </select>
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="log-work">Maintenance Performed</label>
                         <textarea
                             id="log-work"
@@ -88,7 +88,7 @@ function LogMaintenanceModal({ equipmentId, configs, onClose, onSuccess }: LogMa
                         />
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="log-by">Performed By</label>
                         <input
                             id="log-by"
@@ -99,7 +99,7 @@ function LogMaintenanceModal({ equipmentId, configs, onClose, onSuccess }: LogMa
                         />
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="log-date">Date</label>
                         <input
                             id="log-date"
@@ -110,12 +110,12 @@ function LogMaintenanceModal({ equipmentId, configs, onClose, onSuccess }: LogMa
                         />
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="log-notes">Notes</label>
                         <textarea id="log-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
                     </div>
 
-                    <div className="modal-field">
+                    <div className="model-field">
                         <label htmlFor="log-parts">Parts Used (optional, comma-separated)</label>
                         <input
                             id="log-parts"
@@ -128,7 +128,7 @@ function LogMaintenanceModal({ equipmentId, configs, onClose, onSuccess }: LogMa
 
                     {error && <p className="discord-notify-feedback error">{error}</p>}
 
-                    <div className="modal-actions">
+                    <div className="model-actions">
                         <button type="submit" disabled={submitting}>
                             {submitting ? "Saving..." : "Log Maintenance"}
                         </button>
@@ -142,4 +142,4 @@ function LogMaintenanceModal({ equipmentId, configs, onClose, onSuccess }: LogMa
     );
 }
 
-export default LogMaintenanceModal;
+export default LogMaintenanceModel;

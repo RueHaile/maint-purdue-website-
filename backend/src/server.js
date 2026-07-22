@@ -5,7 +5,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 
 import dashboardAPI from './routes/dashboardAPI.js';
-// import equipmentAPI from './routes/equipmentAPI.js';
+import equipmentAPI from './routes/equipmentAPI.js';
 // import authRoutes from './routes/authRoutes.js';
 // import discordRoutes from './routes/discordroute.js';
 // import maintenanceLogRoutes from './routes/maintenanceLogRoutes.js';
@@ -46,7 +46,7 @@ app.use('/api', dashboardAPI);
 // app.use('/api/equipment', incidentReportRoutes);
 // app.use('/api/equipment', statusRoutes);
 // app.use('/api/equipment', qrRoutes);
-// app.use('/api/equipment', equipmentAPI);
+app.use('/api/equipment', equipmentAPI);
 // app.use('/api/maintenance-configs', ConfigurationRoutes);
 // app.use('/api/admin', adminRoutes);
 // app.use('/api/users', userRoutes);

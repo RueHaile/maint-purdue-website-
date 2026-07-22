@@ -33,12 +33,12 @@ enum ArchiveStatus {
 }
 
 model User {
-  id             String        @id @default(uuid())
-  email          String        @unique
-  password       String
-  role           Role          @default(STUDENT)
-  createdAt      DateTime      @default(now())
-  archivedStatus ArchiveStatus
+  id            String        @id @default(uuid())
+  email         String        @unique
+  password      String
+  role          Role          @default(STUDENT)
+  createdAt     DateTime      @default(now())
+  archiveStatus ArchiveStatus
 
   maintenanceLogs MaintenanceLog[]
   incidentReports IncidentReport[]
@@ -50,7 +50,7 @@ model Lab {
   userDefinedDataFields Json?         @default("{}")
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
-  archivedStatus        ArchiveStatus
+  archiveStatus         ArchiveStatus
 
   equipment Equipment[]
 }
@@ -61,7 +61,7 @@ model Equipment {
   userDefinedDataFields   Json?           @default("{}")
   operationStatus         OperationStatus @default(OPERATIONAL)
   createdAt               DateTime        @default(now())
-  archivedStatus          ArchiveStatus
+  archiveStatus           ArchiveStatus
   upcomingScheduledTaskId String?
 
   labId String
@@ -80,12 +80,13 @@ model Configuration {
   name                  String
   createdAt             DateTime      @default(now())
   userDefinedDataFields Json?         @default("{}")
-  archivedStatus        ArchiveStatus
+  archiveStatus         ArchiveStatus
 
   equipmentId String
   equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
 
-  tasks ScheduledTask[]
+  tasks           ScheduledTask[]
+  maintenanceLogs MaintenanceLog[]
 
   @@index([equipmentId])
 }
@@ -97,7 +98,7 @@ model ScheduledTask {
   dueDate         DateTime
   createdAt       DateTime         @default(now())
   statusUpdatedAt DateTime?        @default(now())
-  archivedStatus  ArchiveStatus
+  archiveStatus   ArchiveStatus
 
   configId String
   config   Configuration @relation(fields: [configId], references: [id], onDelete: Cascade)
@@ -112,7 +113,7 @@ model MaintenanceLog {
   title                 String
   userDefinedDataFields Json?         @default("{}")
   createdAt             DateTime      @default(now())
-  archivedStatus        ArchiveStatus
+  archiveStatus         ArchiveStatus
 
   equipmentId String
   equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
@@ -123,16 +124,20 @@ model MaintenanceLog {
   scheduledTaskId String?
   scheduledTask   ScheduledTask? @relation(fields: [scheduledTaskId], references: [id], onDelete: SetNull)
 
+  configId      String?
+  configuration Configuration? @relation(fields: [configId], references: [id], onDelete: SetNull)
+
   @@index([equipmentId])
   @@index([userId])
   @@index([scheduledTaskId])
+  @@index([configId])
 }
 
 model IncidentReport {
   id                    String        @id @default(uuid())
   title                 String
   userDefinedDataFields Json?         @default("{}")
-  archivedStatus        ArchiveStatus
+  archiveStatus         ArchiveStatus
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

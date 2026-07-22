@@ -31,7 +31,7 @@ async function getLabData() {
                     name: true,
                     operationStatus: true,
                     createdAt: true,
-                    archivedStatus: true,
+                    archiveStatus: true,
                     labId: true
                 }
             }
@@ -53,7 +53,7 @@ async function getEquipmentData() {
             name: true,
             operationStatus: true,
             createdAt: true,
-            archivedStatus: true,
+            archiveStatus: true,
             labId: true
         },
     });
@@ -63,7 +63,7 @@ async function getEquipmentData() {
         name: item.name,
         operationStatus: item.operationStatus,
         createdAt: item.createdAt,
-        archivedStatus: item.archivedStatus,
+        archiveStatus: item.archiveStatus,
         labId: item.labId
     }));
 }

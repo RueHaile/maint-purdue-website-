@@ -18,7 +18,7 @@ async function main() {
             email: 'admin@lab.com',
             password: 'hashed_password_here',
             role: 'ADMIN',
-            archivedStatus: 'Active',
+            archiveStatus: 'ACTIVE',
         },
     });
 
@@ -27,7 +27,7 @@ async function main() {
             email: 'student@lab.com',
             password: 'hashed_password_here',
             role: 'STUDENT',
-            archivedStatus: 'Active',
+            archiveStatus: 'ACTIVE',
         },
     });
 
@@ -36,7 +36,7 @@ async function main() {
         data: {
             name: 'Chemistry Lab A',
             userDefinedDataFields: { building: 'Science Hall', room: '302' },
-            archivedStatus: 'Active',
+            archiveStatus: 'ACTIVE',
         },
     });
 
@@ -44,7 +44,7 @@ async function main() {
         data: {
             name: 'Physics Lab B',
             userDefinedDataFields: { building: 'Einstein Wing', room: '105' },
-            archivedStatus: 'Active',
+            archiveStatus: 'ACTIVE',
         },
     });
 
@@ -54,7 +54,7 @@ async function main() {
             name: 'Mass Spectrometer X1',
             labId: chemistryLab.id,
             operationStatus: 'OPERATIONAL',
-            archivedStatus: 'Active',
+            archiveStatus: 'ACTIVE',
             userDefinedDataFields: { manufacturer: 'SciCorp', model: '2026-X' },
         },
     });
@@ -64,7 +64,7 @@ async function main() {
             name: 'Digital Oscilloscope P2',
             labId: physicsLab.id,
             operationStatus: 'LIMITED',
-            archivedStatus: 'Active',
+            archiveStatus: 'ACTIVE',
             userDefinedDataFields: { calibrationDue: '2026-12-31' },
         },
     });
@@ -74,7 +74,7 @@ async function main() {
         data: {
             name: 'High Sensitivity Mode',
             equipmentId: massSpectrometer.id,
-            archivedStatus: 'Active',
+            archiveStatus: 'ACTIVE',
             userDefinedDataFields: { voltage: '5V', pressure: 'low' },
         },
     });
@@ -86,7 +86,7 @@ async function main() {
             status: 'PENDING',
             dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
             configId: chemConfig.id,
-            archivedStatus: 'Active',
+            archiveStatus: 'ACTIVE',
         },
     });
 
@@ -103,7 +103,7 @@ async function main() {
             equipmentId: massSpectrometer.id,
             userId: adminUser.id,
             scheduledTaskId: calibrationTask.id,
-            archivedStatus: 'Active',
+            archiveStatus: 'ACTIVE',
             userDefinedDataFields: { partsReplaced: 'none', durationMinutes: 45 },
         },
     });
@@ -114,7 +114,7 @@ async function main() {
             title: 'Voltage Fluctuations Detected',
             equipmentId: oscilloscope.id,
             userId: studentUser.id,
-            archivedStatus: 'Active',
+            archiveStatus: 'ACTIVE',
             userDefinedDataFields: { severity: 'Medium', impact: 'Screen flickers' },
         },
     });
