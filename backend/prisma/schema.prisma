@@ -27,23 +27,30 @@ enum CompletionStatus {
   CANCELLED
 }
 
+enum ArchiveStatus {
+  Active
+  Archived
+}
+
 model User {
-  id        String         @id @default(uuid())
-  email     String         @unique
-  password  String
-  role      PrivilegeLevel @default(STUDENT)
-  createdAt DateTime       @default(now())
+  id             String         @id @default(uuid())
+  email          String         @unique
+  password       String
+  role           PrivilegeLevel @default(STUDENT)
+  createdAt      DateTime       @default(now())
+  archivedStatus ArchiveStatus
 
   maintenanceLogs MaintenanceLog[]
   incidentReports IncidentReport[]
 }
 
 model Lab {
-  id                    String   @id @default(uuid())
-  name                  String   @unique
-  userDefinedDataFields Json?    @default("{}")
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
+  id                    String        @id @default(uuid())
+  name                  String        @unique
+  userDefinedDataFields Json?         @default("{}")
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  archivedStatus        ArchiveStatus
 
   equipment Equipment[]
 }
@@ -54,6 +61,7 @@ model Equipment {
   userDefinedDataFields Json?           @default("{}")
   operationStatus       OperationStatus @default(OPERATIONAL)
   createdAt             DateTime        @default(now())
+  archivedStatus        ArchiveStatus
 
   labId String
   lab   Lab    @relation(fields: [labId], references: [id], onDelete: Restrict)
@@ -66,10 +74,11 @@ model Equipment {
 }
 
 model MaintenanceConfig {
-  id                    String   @id @default(uuid())
+  id                    String        @id @default(uuid())
   name                  String
-  createdAt             DateTime @default(now())
-  userDefinedDataFields Json?    @default("{}")
+  createdAt             DateTime      @default(now())
+  userDefinedDataFields Json?         @default("{}")
+  archivedStatus        ArchiveStatus
 
   equipmentId String
   equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
@@ -86,6 +95,7 @@ model ScheduledTask {
   dueDate         DateTime
   createdAt       DateTime         @default(now())
   statusUpdatedAt DateTime?        @default(now())
+  archivedStatus  ArchiveStatus
 
   configId String
   config   MaintenanceConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
@@ -96,10 +106,11 @@ model ScheduledTask {
 }
 
 model MaintenanceLog {
-  id                    String   @id @default(uuid())
+  id                    String        @id @default(uuid())
   title                 String
-  userDefinedDataFields Json?    @default("{}")
-  createdAt             DateTime @default(now())
+  userDefinedDataFields Json?         @default("{}")
+  createdAt             DateTime      @default(now())
+  archivedStatus        ArchiveStatus
 
   equipmentId String
   equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
@@ -116,9 +127,10 @@ model MaintenanceLog {
 }
 
 model IncidentReport {
-  id                    String @id @default(uuid())
+  id                    String        @id @default(uuid())
   title                 String
-  userDefinedDataFields Json?  @default("{}")
+  userDefinedDataFields Json?         @default("{}")
+  archivedStatus        ArchiveStatus
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
