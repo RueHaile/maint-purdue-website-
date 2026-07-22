@@ -56,12 +56,13 @@ model Lab {
 }
 
 model Equipment {
-  id                    String          @id @default(uuid())
-  name                  String          @unique
-  userDefinedDataFields Json?           @default("{}")
-  operationStatus       OperationStatus @default(OPERATIONAL)
-  createdAt             DateTime        @default(now())
-  archivedStatus        ArchiveStatus
+  id                      String          @id @default(uuid())
+  name                    String          @unique
+  userDefinedDataFields   Json?           @default("{}")
+  operationStatus         OperationStatus @default(OPERATIONAL)
+  createdAt               DateTime        @default(now())
+  archivedStatus          ArchiveStatus
+  upcomingScheduledTaskId String?
 
   labId String
   lab   Lab    @relation(fields: [labId], references: [id], onDelete: Restrict)
@@ -71,6 +72,7 @@ model Equipment {
   incidentReports IncidentReport[]
 
   @@index([labId])
+  @@index([upcomingScheduledTaskId])
 }
 
 model MaintenanceConfig {
