@@ -5,3 +5,5 @@ docker-compose.yml
 .claude
 .devcontainer
 .github
+docker-compose.override.yml
+.env copy
