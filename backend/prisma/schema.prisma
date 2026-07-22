@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,65 +7,10 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id       Int     @id @default(autoincrement())
-  email    String  @unique
-  name     String?
-  password String
-  role     Role    @default(STUDENT)
-  posts    Post[]
-
-  maintenanceLogs      MaintenanceLog[]
-  statusHistories      StatusHistory[]
-  issueReportsReported IssueReport[]    @relation("IssueReportReportedBy")
-  issueReportsResolved IssueReport[]    @relation("IssueReportResolvedBy")
-}
-
-enum Role {
+enum PrivilegeLevel {
   ADMIN
   PEER_MENTOR
   STUDENT
-}
-
-model Post {
-  id        Int     @id @default(autoincrement())
-  title     String
-  content   String?
-  published Boolean @default(false)
-
-  author   User @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  authorId Int
-}
-
-model Lab {
-  id                    String @id @default(uuid())
-  name                  String
-  userDefinedDataFields Json?  @default("{}")
-
-  createdAt DateTime @default(now())
-
-  // Relations
-  equipment Equipment[]
-}
-
-model Equipment {
-  id                    String          @id @default(uuid())
-  equipmentName         String          @unique
-  userDefinedDataFields Json?           @default("{}")
-  overview              String?
-  operationStatus       OperationStatus @default(OPERATIONAL)
-  dateAcquired          DateTime        @default(now())
-  createdAt             DateTime        @default(now())
-
-  lastMaintenanceDate DateTime?
-  nextMaintenanceDue  DateTime?
-
-  maintenanceConfigs MaintenanceConfig[]
-  maintenanceLogs    MaintenanceLog[]
-  issueReports       IssueReport[]
-  statusHistories    StatusHistory[]
-  lab                Lab                 @relation(fields: [labId], references: [id])
-  labId              String
 }
 
 enum OperationStatus {
@@ -82,114 +21,114 @@ enum OperationStatus {
   LOCKED_OUT
 }
 
-model MaintenanceConfig {
-  id                    String       @id @default(uuid())
-  configName            String       @default("Missing Name")
-  userDefinedDataFields Json?        @default("{}")
-  intervalValue         Int
-  intervalUnit          IntervalUnit @default(HOUR)
-  startDate             DateTime     @default(now())
-  lastMaintenanceDate   DateTime?
-  nextMaintenanceDue    DateTime?
-  createdAt             DateTime     @default(now())
-  updatedAt             DateTime     @default(now()) @updatedAt
-
-  // Relations
-  scheduledTasks  scheduledTask[]
-  maintenanceLogs MaintenanceLog[]
-  equipment       Equipment        @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
-  equipmentId     String
-}
-
-enum IntervalUnit {
-  HOUR
-  DAY
-  WEEK
-  MONTH
-}
-
-model scheduledTask {
-  id                    String           @id @default(uuid())
-  maintenanceTask       String
-  userDefinedDataFields Json?            @default("{}")
-  createdAt             DateTime         @default(now())
-  archivedAt            DateTime?
-  completionStatus      CompletionStatus
-
-  // Relations
-  config   MaintenanceConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
-  configId String
-  //maintenanceLogID String?
-}
-
 enum CompletionStatus {
-  COMPLETED
   PENDING
+  COMPLETED
   CANCELLED
 }
 
-model StatusHistory {
-  id         String          @id @default(uuid())
-  oldStatus  OperationStatus
-  newStatus  OperationStatus
-  reason     String?
-  notes      String?
-  reportedBy String
-  statusDate DateTime
-  createdAt  DateTime        @default(now())
+model User {
+  id        String         @id @default(uuid())
+  email     String         @unique
+  password  String
+  role      PrivilegeLevel @default(STUDENT)
+  createdAt DateTime       @default(now())
 
-  equipment        Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
-  equipmentId      String
-  reportedByUserId Int?
-  reportedByUser   User?     @relation(fields: [reportedByUserId], references: [id])
+  maintenanceLogs MaintenanceLog[]
+  incidentReports IncidentReport[]
 }
 
-enum IssueFrequency {
-  RARE
-  OCCASIONAL
-  FREQUENT
-  CONSTANT
+model Lab {
+  id                    String   @id @default(uuid())
+  name                  String   @unique
+  userDefinedDataFields Json?    @default("{}")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  equipment Equipment[]
 }
 
-enum IssueReportStatus {
-  OPEN
-  RESOLVED
+model Equipment {
+  id                    String          @id @default(uuid())
+  name                  String          @unique
+  userDefinedDataFields Json?           @default("{}")
+  operationStatus       OperationStatus @default(OPERATIONAL)
+  createdAt             DateTime        @default(now())
+
+  labId String
+  lab   Lab    @relation(fields: [labId], references: [id], onDelete: Restrict)
+
+  configs         MaintenanceConfig[]
+  logs            MaintenanceLog[]
+  incidentReports IncidentReport[]
+
+  @@index([labId])
 }
 
-model IssueReport {
-  id               String            @id @default(uuid())
-  issueDescription String
-  reportedBy       String
-  reportedDate     DateTime
-  frequency        IssueFrequency
-  stillUsable      Boolean
-  notes            String?
-  status           IssueReportStatus @default(OPEN)
-  resolvedAt       DateTime?
-  createdAt        DateTime          @default(now())
+model MaintenanceConfig {
+  id                    String   @id @default(uuid())
+  name                  String
+  createdAt             DateTime @default(now())
+  userDefinedDataFields Json?    @default("{}")
 
-  equipment        Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
-  equipmentId      String
-  reportedByUserId Int?
-  reportedByUser   User?     @relation("IssueReportReportedBy", fields: [reportedByUserId], references: [id])
-  resolvedByUserId Int?
-  resolvedByUser   User?     @relation("IssueReportResolvedBy", fields: [resolvedByUserId], references: [id])
+  equipmentId String
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  tasks ScheduledTask[]
+
+  @@index([equipmentId])
+}
+
+model ScheduledTask {
+  id              String           @id @default(uuid())
+  taskName        String
+  status          CompletionStatus @default(PENDING)
+  dueDate         DateTime
+  createdAt       DateTime         @default(now())
+  statusUpdatedAt DateTime?        @default(now())
+
+  configId String
+  config   MaintenanceConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
+
+  logs MaintenanceLog[]
+
+  @@index([configId])
 }
 
 model MaintenanceLog {
-  id              String   @id @default(uuid())
-  workPerformed   String
-  performedBy     String
-  maintenanceDate DateTime
-  notes           String?
-  partsUsed       String[] @default([])
-  createdAt       DateTime @default(now())
+  id                    String   @id @default(uuid())
+  title                 String
+  userDefinedDataFields Json?    @default("{}")
+  createdAt             DateTime @default(now())
 
-  // Relations
-  equipment         Equipment          @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
-  equipmentId       String
-  config            MaintenanceConfig? @relation(fields: [configId], references: [id], onDelete: SetNull)
-  configId          String?
-  performedByUserId Int?
-  performedByUser   User?              @relation(fields: [performedByUserId], references: [id])
+  equipmentId String
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  scheduledTaskId String?
+  scheduledTask   ScheduledTask? @relation(fields: [scheduledTaskId], references: [id], onDelete: SetNull)
+
+  @@index([equipmentId])
+  @@index([userId])
+  @@index([scheduledTaskId])
+}
+
+model IncidentReport {
+  id                    String @id @default(uuid())
+  title                 String
+  userDefinedDataFields Json?  @default("{}")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  equipmentId String
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([equipmentId])
+  @@index([userId])
 }
