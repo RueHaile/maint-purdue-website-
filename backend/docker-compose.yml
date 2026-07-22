@@ -5,7 +5,7 @@ services:
     container_name: backend_postgres_container
     restart: always
     env_file:
-      - ../.env
+      - ./.env
     environment:
       POSTGRES_USER: user
       POSTGRES_PASSWORD: pass
@@ -15,7 +15,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user -d backend_db"]
+      test: [ "CMD-SHELL", "pg_isready -U user -d backend_db" ]
       interval: 3s
       timeout: 3s
       retries: 5
@@ -28,7 +28,7 @@ services:
     command: sh -c "pwd && ls -la && ls -la prisma && npx prisma db push --schema=/app/prisma/schema.prisma --accept-data-loss && npm run start"
     container_name: node_backend_container
     restart: always
-    env_file: ../.env
+    env_file: ./.env
     ports:
       - "3000:3000"
       - "5555:5555"
@@ -37,8 +37,8 @@ services:
       - /app/node_modules
     environment:
       - PORT=${PORT}
-      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres_db:5432/${POSTGRES_DB}?schema=public 
-      - NODE_ENV=development 
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres_db:5432/${POSTGRES_DB}?schema=public
+      - NODE_ENV=development
     depends_on:
       postgres_db:
         condition: service_healthy

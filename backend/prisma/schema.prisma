@@ -28,8 +28,8 @@ enum CompletionStatus {
 }
 
 enum ArchiveStatus {
-  Active
-  Archived
+  ACTIVE
+  ARCHIVED
 }
 
 model User {

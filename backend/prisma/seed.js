@@ -1,154 +1,132 @@
-import { PrismaClient, PrivilegeLevel, OperationStatus, CompletionStatus, ArchiveStatus } from '@prisma/client';
-import * as bcrypt from 'bcryptjs';
+import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
 async function main() {
+    // 1. Clean up existing data to prevent unique constraint violations
     await prisma.incidentReport.deleteMany({});
     await prisma.maintenanceLog.deleteMany({});
     await prisma.scheduledTask.deleteMany({});
-    await prisma.maintenanceConfig.deleteMany({});
+    await prisma.configuration.deleteMany({});
     await prisma.equipment.deleteMany({});
     await prisma.lab.deleteMany({});
     await prisma.user.deleteMany({});
 
-    const hashedPassword = await bcrypt.hash('Makerspace2026!', 10);
-
-    const admin = await prisma.user.create({
+    // 2. Create Users
+    const adminUser = await prisma.user.create({
         data: {
-            email: 'admin@makerspace.edu',
-            password: hashedPassword,
-            role: PrivilegeLevel.ADMIN,
-            archivedStatus: ArchiveStatus.Active,
+            email: 'admin@lab.com',
+            password: 'hashed_password_here',
+            role: 'ADMIN',
+            archivedStatus: 'Active',
         },
     });
 
-    const mentor = await prisma.user.create({
+    const studentUser = await prisma.user.create({
         data: {
-            email: 'mentor.jane@makerspace.edu',
-            password: hashedPassword,
-            role: PrivilegeLevel.PEER_MENTOR,
-            archivedStatus: ArchiveStatus.Active,
+            email: 'student@lab.com',
+            password: 'hashed_password_here',
+            role: 'STUDENT',
+            archivedStatus: 'Active',
         },
     });
 
-    const student = await prisma.user.create({
+    // 3. Create Labs
+    const chemistryLab = await prisma.lab.create({
         data: {
-            email: 'student.bob@makerspace.edu',
-            password: hashedPassword,
-            role: PrivilegeLevel.STUDENT,
-            archivedStatus: ArchiveStatus.Active,
+            name: 'Chemistry Lab A',
+            userDefinedDataFields: { building: 'Science Hall', room: '302' },
+            archivedStatus: 'Active',
         },
     });
 
-    const PrintLab3d = await prisma.lab.create({
+    const physicsLab = await prisma.lab.create({
         data: {
-            name: 'Rapid Prototyping & 3D Printing Lab',
-            archivedStatus: ArchiveStatus.Active,
-            userDefinedDataFields: { roomNumber: 'Room 204', maxCapacity: 25 },
+            name: 'Physics Lab B',
+            userDefinedDataFields: { building: 'Einstein Wing', room: '105' },
+            archivedStatus: 'Active',
         },
     });
 
-    const woodshop = await prisma.lab.create({
+    // 4. Create Equipment linked to Labs
+    const massSpectrometer = await prisma.equipment.create({
         data: {
-            name: 'Woodworking & CNC Shop',
-            archivedStatus: ArchiveStatus.Active,
-            userDefinedDataFields: { roomNumber: 'Basement B10', dustExtractionSystem: true },
+            name: 'Mass Spectrometer X1',
+            labId: chemistryLab.id,
+            operationStatus: 'OPERATIONAL',
+            archivedStatus: 'Active',
+            userDefinedDataFields: { manufacturer: 'SciCorp', model: '2026-X' },
         },
     });
 
-    const prusaPrinter = await prisma.equipment.create({
+    const oscilloscope = await prisma.equipment.create({
         data: {
-            name: 'Prusa i3 MK3S+ #1',
-            operationStatus: OperationStatus.OPERATIONAL,
-            archivedStatus: ArchiveStatus.Active,
-            labId: PrintLab3d.id,
-            userDefinedDataFields: { nozzleDiameterMm: 0.4, filamentType: 'PLA' },
+            name: 'Digital Oscilloscope P2',
+            labId: physicsLab.id,
+            operationStatus: 'LIMITED',
+            archivedStatus: 'Active',
+            userDefinedDataFields: { calibrationDue: '2026-12-31' },
         },
     });
 
-    const cncRouter = await prisma.equipment.create({
+    // 5. Create Configurations linked to Equipment
+    const chemConfig = await prisma.configuration.create({
         data: {
-            name: 'ShopBot PRSalpha CNC',
-            operationStatus: OperationStatus.MAINTENANCE_REQUIRED,
-            archivedStatus: ArchiveStatus.Active,
-            labId: woodshop.id,
-            userDefinedDataFields: { bedSize: '4x8 feet', spindleHp: 5.0 },
+            name: 'High Sensitivity Mode',
+            equipmentId: massSpectrometer.id,
+            archivedStatus: 'Active',
+            userDefinedDataFields: { voltage: '5V', pressure: 'low' },
         },
     });
 
-    const prusaConfig = await prisma.maintenanceConfig.create({
+    // 6. Create Scheduled Tasks linked to Configurations
+    const calibrationTask = await prisma.scheduledTask.create({
         data: {
-            name: 'Monthly 3D Printer Calibration & Cleaning',
-            archivedStatus: ArchiveStatus.Active,
-            equipmentId: prusaPrinter.id,
-            userDefinedDataFields: { estimatedDurationMinutes: 30 },
+            taskName: 'Bi-weekly Calibration Check',
+            status: 'PENDING',
+            dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+            configId: chemConfig.id,
+            archivedStatus: 'Active',
         },
     });
 
-    const cncConfig = await prisma.maintenanceConfig.create({
-        data: {
-            name: 'Weekly Spindle & Collet Inspection',
-            archivedStatus: ArchiveStatus.Active,
-            equipmentId: cncRouter.id,
-            userDefinedDataFields: { safetyChecklistRequired: true },
-        },
-    });
-
-    const pendingTaskPrusa = await prisma.scheduledTask.create({
-        data: {
-            taskName: 'Calibrate Z-axis & clean print bed',
-            status: CompletionStatus.PENDING,
-            dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-            archivedStatus: ArchiveStatus.Active,
-            configId: prusaConfig.id,
-        },
-    });
-
-    const completedTaskCNC = await prisma.scheduledTask.create({
-        data: {
-            taskName: 'Grease linear rails',
-            status: CompletionStatus.COMPLETED,
-            dueDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-            statusUpdatedAt: new Date(),
-            archivedStatus: ArchiveStatus.Active,
-            configId: cncConfig.id,
-        },
-    });
-
+    // Update upcoming scheduled task link on equipment
     await prisma.equipment.update({
-        where: { id: prusaPrinter.id },
-        data: { upcomingScheduledTaskId: pendingTaskPrusa.id },
+        where: { id: massSpectrometer.id },
+        data: { upcomingScheduledTaskId: calibrationTask.id },
     });
 
+    // 7. Create Maintenance Logs
     await prisma.maintenanceLog.create({
         data: {
-            title: 'Completed linear rail greasing on ShopBot',
-            archivedStatus: ArchiveStatus.Active,
-            equipmentId: cncRouter.id,
-            userId: mentor.id,
-            scheduledTaskId: completedTaskCNC.id,
-            userDefinedDataFields: { greaseTypeUsed: 'Lithium Premium', notes: 'Rails were dry but no signs of scoring.' },
+            title: 'Routine Sensor Cleaning',
+            equipmentId: massSpectrometer.id,
+            userId: adminUser.id,
+            scheduledTaskId: calibrationTask.id,
+            archivedStatus: 'Active',
+            userDefinedDataFields: { partsReplaced: 'none', durationMinutes: 45 },
         },
     });
 
+    // 8. Create Incident Reports
     await prisma.incidentReport.create({
         data: {
-            title: 'Extruder jam caused minor filament burn smell',
-            archivedStatus: ArchiveStatus.Active,
-            equipmentId: prusaPrinter.id,
-            userId: student.id,
-            userDefinedDataFields: { severity: 'Low', hotendTempCelsius: 215 },
+            title: 'Voltage Fluctuations Detected',
+            equipmentId: oscilloscope.id,
+            userId: studentUser.id,
+            archivedStatus: 'Active',
+            userDefinedDataFields: { severity: 'Medium', impact: 'Screen flickers' },
         },
     });
+
+    console.log('Database seeded successfully.');
 }
 
 main()
-    .then(async () => {
-        await prisma.$disconnect();
-    })
-    .catch(async (e) => {
+    .catch((e) => {
         console.error(e);
-        await prisma.$disconnect();
         process.exit(1);
+    })
+    .finally(async () => {
+        await prisma.$disconnect();
     });
