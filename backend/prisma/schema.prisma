@@ -38,7 +38,7 @@ model User {
   password      String
   role          Role          @default(STUDENT)
   createdAt     DateTime      @default(now())
-  archiveStatus ArchiveStatus
+  archiveStatus ArchiveStatus @default(ACTIVE)
 
   maintenanceLogs MaintenanceLog[]
   incidentReports IncidentReport[]
@@ -50,7 +50,7 @@ model Lab {
   userDefinedDataFields Json?         @default("{}")
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
-  archiveStatus         ArchiveStatus
+  archiveStatus         ArchiveStatus @default(ACTIVE)
 
   equipment Equipment[]
 }
@@ -61,7 +61,7 @@ model Equipment {
   userDefinedDataFields   Json?           @default("{}")
   operationStatus         OperationStatus @default(OPERATIONAL)
   createdAt               DateTime        @default(now())
-  archiveStatus           ArchiveStatus
+  archiveStatus           ArchiveStatus   @default(ACTIVE)
   upcomingScheduledTaskId String?
 
   labId String
@@ -80,7 +80,7 @@ model Configuration {
   name                  String
   createdAt             DateTime      @default(now())
   userDefinedDataFields Json?         @default("{}")
-  archiveStatus         ArchiveStatus
+  archiveStatus         ArchiveStatus @default(ACTIVE)
 
   equipmentId String
   equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
@@ -98,7 +98,7 @@ model ScheduledTask {
   dueDate         DateTime
   createdAt       DateTime         @default(now())
   statusUpdatedAt DateTime?        @default(now())
-  archiveStatus   ArchiveStatus
+  archiveStatus   ArchiveStatus    @default(ACTIVE)
 
   configId String
   config   Configuration @relation(fields: [configId], references: [id], onDelete: Cascade)
@@ -113,7 +113,7 @@ model MaintenanceLog {
   title                 String
   userDefinedDataFields Json?         @default("{}")
   createdAt             DateTime      @default(now())
-  archiveStatus         ArchiveStatus
+  archiveStatus         ArchiveStatus @default(ACTIVE)
 
   equipmentId String
   equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
@@ -137,7 +137,7 @@ model IncidentReport {
   id                    String        @id @default(uuid())
   title                 String
   userDefinedDataFields Json?         @default("{}")
-  archiveStatus         ArchiveStatus
+  archiveStatus         ArchiveStatus @default(ACTIVE)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
