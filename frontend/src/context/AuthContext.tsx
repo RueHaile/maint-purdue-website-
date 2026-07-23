@@ -11,7 +11,6 @@ import { apiClient } from "../api/client";
 export type AuthUser = {
   id: string | number;
   email: string;
-  name?: string;
   role?: "ADMIN" | "PEER_MENTOR" | "STUDENT";
 };
 
@@ -107,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(response.data.data.user);
   };
 
- 
+
   const logout = async () => {
     try {
       await apiClient.post("/auth/logout");

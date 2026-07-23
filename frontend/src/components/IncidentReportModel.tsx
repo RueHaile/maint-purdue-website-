@@ -17,7 +17,7 @@ function ReportIssueModel({ equipmentId, onClose, onSuccess }: IncidentReportMod
     const { user } = useAuth();
 
     const [issueDescription, setIssueDescription] = useState("");
-    const [reportedBy, setReportedBy] = useState(user?.name || user?.email || "");
+    const [reportedBy, setReportedBy] = useState(user?.email || "");
     const [reportedDate, setReportedDate] = useState(todayISO());
     const [stillUsable, setStillUsable] = useState(true);
     const [notes, setNotes] = useState("");
