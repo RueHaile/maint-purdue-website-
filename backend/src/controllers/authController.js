@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { generateToken } from "../utils/generateToken.js";
 
 const register = async (req, res) => {
-    const { name, email, password } = req.body;
+    const { email, password } = req.body;
 
     // Check if user already exists
     const userExists = await prisma.user.findUnique({
@@ -23,7 +23,6 @@ const register = async (req, res) => {
     // Create User
     const user = await prisma.user.create({
         data: {
-            name,
             email,
             password: hashedPassword,
         },
@@ -37,7 +36,6 @@ const register = async (req, res) => {
         data: {
             user: {
                 id: user.id,
-                name: name,
                 email: email,
                 role: user.role,
             },
@@ -73,7 +71,6 @@ const login = async (req, res) => {
         data: {
             user: {
                 id: user.id,
-                name: user.name,
                 email: email,
                 role: user.role,
             },
@@ -99,7 +96,6 @@ const getMe = async (req, res) => {
         data: {
             user: {
                 id: req.user.id,
-                name: req.user.name,
                 email: req.user.email,
                 role: req.user.role,
             },

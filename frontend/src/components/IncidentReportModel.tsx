@@ -1,29 +1,24 @@
+//Entire Page needs reworked
+
 import { useState, type FormEvent } from "react";
 import { apiClient } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 
-interface ReportIssueModelProps {
+interface IncidentReportModelProps {
     equipmentId: string;
     onClose: () => void;
     onSuccess: () => void;
 }
 
-const FREQUENCY_OPTIONS = [
-    { value: "RARE", label: "Rare" },
-    { value: "OCCASIONAL", label: "Occasional" },
-    { value: "FREQUENT", label: "Frequent" },
-    { value: "CONSTANT", label: "Constant" },
-] as const;
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
-function ReportIssueModel({ equipmentId, onClose, onSuccess }: ReportIssueModelProps) {
+function ReportIssueModel({ equipmentId, onClose, onSuccess }: IncidentReportModelProps) {
     const { user } = useAuth();
 
     const [issueDescription, setIssueDescription] = useState("");
     const [reportedBy, setReportedBy] = useState(user?.name || user?.email || "");
     const [reportedDate, setReportedDate] = useState(todayISO());
-    const [frequency, setFrequency] = useState<(typeof FREQUENCY_OPTIONS)[number]["value"]>("OCCASIONAL");
     const [stillUsable, setStillUsable] = useState(true);
     const [notes, setNotes] = useState("");
     const [flagStatus, setFlagStatus] = useState(true);
@@ -39,7 +34,6 @@ function ReportIssueModel({ equipmentId, onClose, onSuccess }: ReportIssueModelP
                 issueDescription,
                 reportedBy,
                 reportedDate,
-                frequency,
                 stillUsable,
                 notes: notes || undefined,
                 flagStatus,
@@ -96,21 +90,6 @@ function ReportIssueModel({ equipmentId, onClose, onSuccess }: ReportIssueModelP
                             onChange={(e) => setReportedDate(e.target.value)}
                             required
                         />
-                    </div>
-
-                    <div className="model-field">
-                        <label htmlFor="issue-frequency">Frequency</label>
-                        <select
-                            id="issue-frequency"
-                            value={frequency}
-                            onChange={(e) => setFrequency(e.target.value as typeof frequency)}
-                        >
-                            {FREQUENCY_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
                     </div>
 
                     <div className="model-field">

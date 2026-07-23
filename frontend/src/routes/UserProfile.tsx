@@ -7,7 +7,7 @@ import '../App.css';
 
 interface EquipmentRef {
     id: string;
-    equipmentName: string;
+    name: string;
     labId: string;
 }
 
@@ -20,27 +20,11 @@ interface MaintenanceLogEntry {
     equipment: EquipmentRef;
 }
 
-interface incidentReportedEntry {
+interface incidentReports {
     id: string;
-    issueDescription: string;
-    reportedDate: string;
-    status: 'OPEN' | 'RESOLVED';
-    equipment: EquipmentRef;
-}
-
-interface IssueResolvedEntry {
-    id: string;
-    issueDescription: string;
-    resolvedAt: string | null;
-    equipment: EquipmentRef;
-}
-
-interface StatusHistoryEntry {
-    id: string;
-    oldStatus: string;
-    newStatus: string;
-    reason: string | null;
-    statusDate: string;
+    title: string;
+    userDefinedDataFields: JSON;
+    createdAt: string;
     equipment: EquipmentRef;
 }
 
@@ -50,9 +34,7 @@ interface UserDetails {
     email: string;
     role: 'ADMIN' | 'PEER_MENTOR' | 'STUDENT';
     maintenanceLogs: MaintenanceLogEntry[];
-    incidentReportsReported: incidentReportedEntry[];
-    incidentReportsResolved: IssueResolvedEntry[];
-    statusHistories: StatusHistoryEntry[];
+    incidentReports: incidentReports[];
 }
 
 function UserProfile() {
@@ -183,21 +165,21 @@ function UserProfile() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {profile.incidentReportsReported.length === 0 ? (
+                                {profile.incidentReports.length === 0 ? (
                                     <tr>
                                         <td colSpan={2}>No issues reported by this user.</td>
                                     </tr>
                                 ) : (
-                                    profile.incidentReportsReported.map((issue) => (
+                                    profile.incidentReports.map((issue) => (
                                         <tr key={issue.id}>
                                             <td className="label-col">
-                                                {new Date(issue.reportedDate).toLocaleDateString()}
+                                                {new Date(issue.createdAt).toLocaleDateString()}
                                             </td>
                                             <td>
                                                 <Link to={`/equipment/${issue.equipment.id}`}>{issue.equipment.name}</Link>
-                                                {': '}{issue.issueDescription}
+                                                {': '}{issue.title}
                                                 {' '}
-                                                <span className={`status-badge ${issue.status.toLowerCase()}`}>{issue.status}</span>
+                                                {/* <span className={`status-badge ${issue.status.toLowerCase()}`}>{issue.status}</span> */}
                                             </td>
                                         </tr>
                                     ))
@@ -206,7 +188,7 @@ function UserProfile() {
                         </table>
                     </div>
 
-                    {profile.incidentReportsResolved.length > 0 && (
+                    {profile.incidentReports.length > 0 && (
                         <div className="logs-container">
                             <table className="full-width-table">
                                 <thead>
@@ -215,14 +197,14 @@ function UserProfile() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {profile.incidentReportsResolved.map((issue) => (
+                                    {profile.incidentReports.map((issue) => (
                                         <tr key={issue.id}>
                                             <td className="label-col">
-                                                {issue.resolvedAt ? new Date(issue.resolvedAt).toLocaleDateString() : '—'}
+                                                {/* {issue.updatedAt ? new Date(issue.resolvedAt).toLocaleDateString() : '—'} */}
                                             </td>
                                             <td>
                                                 <Link to={`/equipment/${issue.equipment.id}`}>{issue.equipment.name}</Link>
-                                                {': '}{issue.issueDescription}
+                                                {/* {': '}{issue.userDefinedDataFields} */}
                                             </td>
                                         </tr>
                                     ))}
@@ -230,7 +212,7 @@ function UserProfile() {
                             </table>
                         </div>
                     )}
-
+                    {/* 
                     {profile.statusHistories.length > 0 && (
                         <div className="logs-container">
                             <table className="full-width-table">
@@ -255,7 +237,7 @@ function UserProfile() {
                                 </tbody>
                             </table>
                         </div>
-                    )}
+                    )} */}
                 </div>
             </div>
         </div>

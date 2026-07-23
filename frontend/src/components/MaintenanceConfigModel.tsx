@@ -5,9 +5,8 @@ import { INTERVAL_UNIT_OPTIONS, type IntervalUnit } from '../utils/intervalUnit'
 interface ConfigurationData {
     id: string;
     name: string;
-    intervalValue: number;
-    intervalUnit: IntervalUnit;
-    startDate: string;
+    maintenanceIntervalHours: string;
+    // tasks: ScheduledTasks[];
 }
 
 interface ConfigurationModelProps {
@@ -23,9 +22,9 @@ function ConfigurationModel({ equipmentId, config, onClose, onSuccess }: Configu
     const isEdit = Boolean(config);
 
     const [name, setname] = useState(config?.name ?? '');
-    const [intervalValue, setIntervalValue] = useState(config ? String(config.intervalValue) : '');
-    const [intervalUnit, setIntervalUnit] = useState<IntervalUnit>(config?.intervalUnit ?? 'DAY');
-    const [startDate, setStartDate] = useState(config ? config.startDate.slice(0, 10) : todayISO());
+    // const [intervalValue, setIntervalValue] = useState(config ? String(config.intervalValue) : '');
+    // const [intervalUnit, setIntervalUnit] = useState<IntervalUnit>(config?.intervalUnit ?? 'DAY');
+    // const [startDate, setStartDate] = useState(config ? config.startDate.slice(0, 10) : todayISO());
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -36,9 +35,9 @@ function ConfigurationModel({ equipmentId, config, onClose, onSuccess }: Configu
         try {
             const payload = {
                 name,
-                intervalValue: Number(intervalValue),
-                intervalUnit,
-                startDate,
+                // intervalValue: Number(intervalValue),
+                // intervalUnit,
+                // startDate,
             };
             if (isEdit && config) {
                 await apiClient.patch(`/maintenance-configs/${config.id}`, payload);
@@ -84,14 +83,14 @@ function ConfigurationModel({ equipmentId, config, onClose, onSuccess }: Configu
                                 id="config-interval-value"
                                 type="number"
                                 min={1}
-                                value={intervalValue}
-                                onChange={(e) => setIntervalValue(e.target.value)}
+                                // value={intervalValue}
+                                // onChange={(e) => setIntervalValue(e.target.value)}
                                 required
                             />
                             <select
                                 id="config-interval-unit"
-                                value={intervalUnit}
-                                onChange={(e) => setIntervalUnit(e.target.value as IntervalUnit)}
+                            // value={intervalUnit}
+                            // onChange={(e) => setIntervalUnit(e.target.value as IntervalUnit)}
                             >
                                 {INTERVAL_UNIT_OPTIONS.map((opt) => (
                                     <option key={opt.value} value={opt.value}>
@@ -107,8 +106,8 @@ function ConfigurationModel({ equipmentId, config, onClose, onSuccess }: Configu
                         <input
                             id="config-start-date"
                             type="date"
-                            value={startDate}
-                            onChange={(e) => setStartDate(e.target.value)}
+                            // value={startDate}
+                            // onChange={(e) => setStartDate(e.target.value)}
                             required
                         />
                     </div>

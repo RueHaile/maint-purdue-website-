@@ -23,12 +23,12 @@ export const createincidentReport = async (req, res) => {
                 data: {
                     equipmentId,
                     issueDescription,
-                    reportedBy,
-                    reportedByUserId: req.user.id,
-                    reportedDate: new Date(reportedDate),
-                    frequency,
-                    stillUsable,
-                    notes: notes || null,
+                    // reportedBy,
+                    // reportedByUserId: req.user.id,
+                    // reportedDate: new Date(reportedDate),
+                    // frequency,
+                    // stillUsable,
+                    // notes: notes || null,
                 },
             });
 
@@ -37,14 +37,14 @@ export const createincidentReport = async (req, res) => {
             if (shouldFlag) {
                 const statusResult = await applyStatusChange(tx, {
                     equipmentId,
-                    newStatus: "MAINTENANCE_REQUIRED",
-                    reason: "Auto-flagged from issue report",
-                    reportedBy,
-                    reportedByUserId: req.user.id,
-                    statusDate: new Date(reportedDate),
+                    // newStatus: "MAINTENANCE_REQUIRED",
+                    // reason: "Auto-flagged from issue report",
+                    // reportedBy,
+                    // reportedByUserId: req.user.id,
+                    // statusDate: new Date(reportedDate),
                 });
-                statusChanged = statusResult.changed;
-                oldStatus = statusResult.oldStatus;
+                // statusChanged = statusResult.changed;
+                // oldStatus = statusResult.oldStatus;
             }
 
             return { report, statusChanged, oldStatus };
@@ -55,7 +55,7 @@ export const createincidentReport = async (req, res) => {
             buildincidentReportedMessage({
                 equipment,
                 report: result.report,
-                statusChanged: result.statusChanged,
+                // statusChanged: result.statusChanged,
             })
         ).catch((err) => console.error("Discord notify failed:", err.message));
 
@@ -64,12 +64,12 @@ export const createincidentReport = async (req, res) => {
                 process.env.DISCORD_STATUS_WEBHOOK_URL,
                 buildStatusChangedMessage({
                     equipment,
-                    oldStatus: result.oldStatus,
-                    newStatus: "MAINTENANCE_REQUIRED",
-                    reason: "Auto-flagged from issue report",
-                    reportedBy,
-                    statusDate: reportedDate,
-                    notes: null,
+                    // oldStatus: result.oldStatus,
+                    // newStatus: "MAINTENANCE_REQUIRED",
+                    // reason: "Auto-flagged from issue report",
+                    // reportedBy,
+                    // statusDate: reportedDate,
+                    // notes: null,
                 })
             ).catch((err) => console.error("Discord notify failed:", err.message));
         }

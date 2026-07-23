@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import AppBanner from '../components/AppBanner';
 import DiscordNotifyButton from '../components/DiscordNotifyButton';
 import LogMaintenanceModel from '../components/LogMaintenanceModel';
-import ReportIssueModel from '../components/ReportIssueModel';
+import IncidentReportModel from '../components/IncidentReportModel';
 import UpdateStatusModel from '../components/UpdateStatusModel';
 import MaintenanceConfigModel from '../components/MaintenanceConfigModel';
 import type { OperationStatus } from '../utils/statusColor';
@@ -23,14 +23,23 @@ interface MaintenanceLog {
     id: string;
     logName: string;
     createdAt: string;
+    config: { id: string; name: string } | null;
 }
 
-interface MaintenanceConfig {
+interface Configuration {
     id: string;
-    configName: string;
+    name: string;
     maintenanceIntervalHours: string;
-    scheduledTask: string;
+    tasks: ScheduledTasks[];
 }
+
+interface ScheduledTasks {
+    id: string;
+    taskName: String;
+    status: 'PENDING' | 'COMPLETED' | 'CANCELLED'
+}
+
+
 
 interface EquipmentDetails {
     id: string;
@@ -41,10 +50,10 @@ interface EquipmentDetails {
     labId: string;
     lab: LabDetails;
     maintenanceLogs?: MaintenanceLog[];
-    maintenanceConfigs?: MaintenanceConfig[];
+    maintenanceConfigs?: Configuration[];
 }
 
-type ActiveModel = 'log' | 'issue' | 'status' | null;
+type ActiveModel = 'log' | 'incidentReport' | 'status' | null;
 
 function EquipmentPage() {
     const { equipmentId } = useParams<{ equipmentId: string }>();
@@ -52,7 +61,20 @@ function EquipmentPage() {
     const [loading, setLoading] = useState(true);
     const [activeModel, setActiveModel] = useState<ActiveModel>(null);
     const [configModelOpen, setConfigModelOpen] = useState(false);
-    const [editingConfig, setEditingConfig] = useState<MaintenanceConfig | null>(null);
+    const [editingConfig, setEditingConfig] = useState<Configuration | null>(null);
+    const isAdmin = true;
+    const canManage = true;
+
+    const fetchEquipment = useCallback(() => {
+        if (!equipmentId) return;
+        return apiClient.get<EquipmentDetails>(`/equipment/${equipmentId}`)
+            .then(res => {
+                setEq(res.data);
+                document.title = `${res.data.name || 'Equipment'} - Details`;
+            })
+            .catch(err => console.error(err))
+            .finally(() => setLoading(false));
+    }, [equipmentId]);
 
     useEffect(() => {
         if (!equipmentId) return;
@@ -116,6 +138,27 @@ function EquipmentPage() {
                         </span>
                     </div>
 
+                    <div className="equipment-actions">
+                        {canManage && (
+                            <button type="button" onClick={() => setActiveModel('log')}>
+                                Log Maintenance
+                            </button>
+                        )}
+                        <button type="button" onClick={() => setActiveModel('incidentReport')}>
+                            Report Incident
+                        </button>
+                        {canManage && (
+                            <button type="button" onClick={() => setActiveModel('status')}>
+                                Update Status
+                            </button>
+                        )}
+                        {/* {isAdmin && (
+                            <button type="button" className="qr-download" onClick={handleDownloadQr}>
+                                Download QR Code
+                            </button>
+                        )} */}
+                    </div>
+
                     <div className="details-grid-container">
                         <div className="details-card">
                             <table>
@@ -174,12 +217,14 @@ function EquipmentPage() {
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Maintenance Configurations</th>
+                                    {isAdmin && <th colSpan={2}>Maintenance Configurations</th>}
+                                    {!isAdmin && <th>Maintenance Configurations</th>}
                                     <th><Link to={`/addConfig/${eq.id}`}>Add Configuration</Link></th>
                                 </tr>
                                 <tr>
                                     <th>Maintenance Task</th>
                                     <th> Maintenance Interval </th>
+                                    {isAdmin && <th>Actions</th>}
                                 </tr>
 
                             </thead>
@@ -191,8 +236,25 @@ function EquipmentPage() {
                                 ) : (
                                     eq.maintenanceConfigs.map((config) => (
                                         <tr>
-                                            <td>{config.configName}</td>
+                                            <td>{config.name}</td>
                                             <td>{config.maintenanceIntervalHours} Hours</td>
+                                            {isAdmin && (
+                                                <td>
+                                                    <div className="config-actions">
+                                                        <button type="button" onClick={() => setEditingConfig(config)}>
+                                                            Edit
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="delete-config-button"
+                                                        // onClick={() => handleDeleteConfig(config)}
+                                                        >
+                                                            Delete
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            )}
+                                            {/* <td>{(config.tasks).filter()[0]}</td> Show next pending scheduled task date in table*/}
                                             {/* <td>{new Date(config.scheduledTask).toLocaleString().substring(0, 9)}</td> */}
 
                                         </tr>
@@ -233,6 +295,36 @@ function EquipmentPage() {
                     </div>
                 </div>
             </div>
+            {activeModel === 'log' && eq.maintenanceConfigs && (
+                <LogMaintenanceModel
+                    equipmentId={eq.id}
+                    configs={eq.maintenanceConfigs}
+                    onClose={() => setActiveModel(null)}
+                    onSuccess={fetchEquipment}
+                />
+            )}
+            {activeModel === 'incidentReport' && (
+                <IncidentReportModel
+                    equipmentId={eq.id}
+                    onClose={() => setActiveModel(null)}
+                    onSuccess={fetchEquipment}
+                />
+            )}
+            {configModelOpen && (
+                <MaintenanceConfigModel
+                    equipmentId={eq.id}
+                    onClose={() => setConfigModelOpen(false)}
+                    onSuccess={fetchEquipment}
+                />
+            )}
+            {editingConfig && (
+                <MaintenanceConfigModel
+                    equipmentId={eq.id}
+                    config={editingConfig}
+                    onClose={() => setEditingConfig(null)}
+                    onSuccess={fetchEquipment}
+                />
+            )}
         </div>
     );
 }
