@@ -15,7 +15,7 @@ function AppBanner() {
             <Link to="/" className="banner-title">Maintenance Tracker </Link>
             {user && (
                 <Link to={`/users/${user.id}`} className="banner-user">
-                    {user.name || user.email}
+                    {user.email}
                 </Link>
             )}
             <button type="button" onClick={handleLogout} className="logout-button">

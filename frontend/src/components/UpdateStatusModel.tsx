@@ -18,7 +18,7 @@ function UpdateStatusModel({ equipmentId, onClose, onSuccess }: UpdateStatusMode
 
     const [color, setColor] = useState<StatusColor | null>(null);
     const [reason, setReason] = useState("");
-    const [reportedBy, setReportedBy] = useState(user?.name || user?.email || "");
+    const [reportedBy, setReportedBy] = useState(user?.email || "");
     const [statusDate, setStatusDate] = useState(todayISO());
     const [notes, setNotes] = useState("");
     const [submitting, setSubmitting] = useState(false);
