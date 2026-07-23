@@ -37,19 +37,19 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 //routes
-// app.use('/api/auth', authRoutes);
-// app.use('/api/discord', discordRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/discord', discordRoutes);
 app.use('/api', dashboardAPI);
 app.use('/addLab', addLab);
 app.use('/addEquipment', addEquipment);
-// app.use('/api/equipment', maintenanceLogRoutes);
+app.use('/api/equipment', maintenanceLogRoutes);
 // app.use('/api/equipment', incidentReportRoutes);
 // app.use('/api/equipment', statusRoutes);
-// app.use('/api/equipment', qrRoutes);
+app.use('/api/equipment', qrRoutes);
 app.use('/api/equipment', equipmentAPI);
 // app.use('/api/maintenance-configs', ConfigurationRoutes);
-// app.use('/api/admin', adminRoutes);
-// app.use('/api/users', userRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/users', userRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
