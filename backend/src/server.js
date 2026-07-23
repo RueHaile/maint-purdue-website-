@@ -6,19 +6,19 @@ import cookieParser from "cookie-parser";
 
 import dashboardAPI from './routes/dashboardAPI.js';
 import equipmentAPI from './routes/equipmentAPI.js';
-// import authRoutes from './routes/authRoutes.js';
-// import discordRoutes from './routes/discordroute.js';
-// import maintenanceLogRoutes from './routes/maintenanceLogRoutes.js';
+import authRoutes from './routes/authRoutes.js';
+import discordRoutes from './routes/discordroute.js';
+import maintenanceLogRoutes from './routes/maintenanceLogRoutes.js';
 // import incidentReportRoutes from './routes/incidentReportRoutes.js';
 // import statusRoutes from './routes/statusRoutes.js';
-// import qrRoutes from './routes/qrRoutes.js';
+import qrRoutes from './routes/qrRoutes.js';
 // import ConfigurationRoutes from './routes/addConfigAPI.js';
-// import adminRoutes from './routes/adminRoutes.js';
-// import userRoutes from './routes/userRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 import addLab from './routes/addLab.js';
 import addEquipment from './routes/addEquipment.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
-// import { startCronJobs } from './cron/index.js';
+import { startCronJobs } from './cron/index.js';
 
 config();
 connectDB();
