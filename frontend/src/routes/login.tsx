@@ -92,6 +92,7 @@ function LoginStandalone() {
         setNeedsVerification(true);
       }
     } finally {
+      console.log(formData);
       setLoading(false);
     }
   };
@@ -201,7 +202,7 @@ function LoginStandalone() {
               Remember me
             </label>
 
-            </div>
+          </div>
 
           <div>
             <button type="submit" disabled={loading} className="auth-button">

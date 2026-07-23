@@ -15,8 +15,8 @@ async function main() {
     // 2. Create Users
     const adminUser = await prisma.user.create({
         data: {
-            email: 'admin@lab.com',
-            password: 'hashed_password_here',
+            email: 'admin@purdue.edu',
+            password: 'password123',
             role: 'ADMIN',
             archiveStatus: 'ACTIVE',
         },
@@ -24,8 +24,8 @@ async function main() {
 
     const studentUser = await prisma.user.create({
         data: {
-            email: 'student@lab.com',
-            password: 'hashed_password_here',
+            email: 'student@purdue.edu',
+            password: 'password123',
             role: 'STUDENT',
             archiveStatus: 'ACTIVE',
         },
