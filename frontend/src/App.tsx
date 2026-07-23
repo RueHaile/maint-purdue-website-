@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Dashboard from './routes/Dashboard';
 import EquipmentPage from './routes/Equipment';
-// import Add from './routes/Add';
+import Add from './routes/Add';
 // import UsersList from './routes/UsersList';
 // import UserProfile from './routes/UserProfile';
 // import Login from "./routes/login"
@@ -71,6 +71,7 @@ function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/labs/:labId" element={<Dashboard />} />
         <Route path="/equipment/:equipmentId" element={<EquipmentPage />} />
+        <Route path="/add" element={<Add />} />
         <Route path="*" element={<h2>404: Page Not Found</h2>} />
       </Routes>
     </Router>
