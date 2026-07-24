@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { apiClient } from '../api/client';
-import { INTERVAL_UNIT_OPTIONS, type IntervalUnit } from '../utils/intervalUnit';
+// import { INTERVAL_UNIT_OPTIONS, type IntervalUnit } from '../utils/intervalUnit';
 
 interface ConfigurationData {
     id: string;
@@ -77,42 +77,8 @@ function ConfigurationModel({ equipmentId, config, onClose, onSuccess }: Configu
                     </div>
 
                     <div className="model-field">
-                        <label htmlFor="config-interval-value">Maintenance Interval</label>
-                        <div className="interval-input-row">
-                            <input
-                                id="config-interval-value"
-                                type="number"
-                                min={1}
-                                // value={intervalValue}
-                                // onChange={(e) => setIntervalValue(e.target.value)}
-                                required
-                            />
-                            <select
-                                id="config-interval-unit"
-                            // value={intervalUnit}
-                            // onChange={(e) => setIntervalUnit(e.target.value as IntervalUnit)}
-                            >
-                                {INTERVAL_UNIT_OPTIONS.map((opt) => (
-                                    <option key={opt.value} value={opt.value}>
-                                        {opt.label}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                    </div>
 
-                    <div className="model-field">
-                        <label htmlFor="config-start-date">Start Counting From</label>
-                        <input
-                            id="config-start-date"
-                            type="date"
-                            // value={startDate}
-                            // onChange={(e) => setStartDate(e.target.value)}
-                            required
-                        />
                     </div>
-
-                    {error && <p className="discord-notify-feedback error">{error}</p>}
 
                     <div className="model-actions">
                         <button type="submit" disabled={submitting}>

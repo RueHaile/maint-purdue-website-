@@ -50,7 +50,7 @@ interface EquipmentDetails {
     labId: string;
     lab: LabDetails;
     maintenanceLogs?: MaintenanceLog[];
-    maintenanceConfigs?: Configuration[];
+    configs?: Configuration[];
 }
 
 type ActiveModel = 'log' | 'incidentReport' | 'status' | null;
@@ -234,12 +234,12 @@ function EquipmentPage() {
 
                             </thead>
                             <tbody>
-                                {!eq.maintenanceConfigs || eq.maintenanceConfigs.length === 0 ? (
+                                {!eq.configs || eq.configs.length === 0 ? (
                                     <tr>
                                         <td colSpan={2}>No configurations have been made</td>
                                     </tr>
                                 ) : (
-                                    eq.maintenanceConfigs.map((config) => (
+                                    eq.configs?.map((config) => (
                                         <tr>
                                             <td>{config.name}</td>
                                             <td>{config.maintenanceIntervalHours} Hours</td>
@@ -300,10 +300,10 @@ function EquipmentPage() {
                     </div>
                 </div>
             </div>
-            {activeModel === 'log' && eq.maintenanceConfigs && (
+            {activeModel === 'log' && eq.configs && (
                 <LogMaintenanceModel
                     equipmentId={eq.id}
-                    configs={eq.maintenanceConfigs}
+                    configs={eq.configs}
                     onClose={() => setActiveModel(null)}
                     onSuccess={fetchEquipment}
                 />

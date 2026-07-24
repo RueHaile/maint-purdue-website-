@@ -126,7 +126,7 @@ function ReportIssueModel({ equipmentId, onClose, onSuccess }: IncidentReportMod
 
                     <div className="model-actions">
                         <button type="submit" disabled={submitting}>
-                            {submitting ? "Submitting..." : "Report Issue"}
+                            {submitting ? "Submitting..." : "Submit"}
                         </button>
                         <button type="button" onClick={onClose} disabled={submitting}>
                             Cancel

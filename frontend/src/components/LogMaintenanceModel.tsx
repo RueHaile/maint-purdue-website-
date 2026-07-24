@@ -21,7 +21,7 @@ function LogMaintenanceModel({ equipmentId, configs, onClose, onSuccess }: LogMa
 
     const [configId, setConfigId] = useState<string>("");
     const [title, settitle] = useState("");
-    const [performedBy, setPerformedBy] = useState(user?.name || user?.email || "");
+    const [performedBy, setPerformedBy] = useState(user?.email || "");
     const [maintenanceDate, setMaintenanceDate] = useState(todayISO());
     const [notes, setNotes] = useState("");
     const [partsUsed, setPartsUsed] = useState("");
@@ -130,7 +130,7 @@ function LogMaintenanceModel({ equipmentId, configs, onClose, onSuccess }: LogMa
 
                     <div className="model-actions">
                         <button type="submit" disabled={submitting}>
-                            {submitting ? "Saving..." : "Log Maintenance"}
+                            {submitting ? "Saving..." : "Submit"}
                         </button>
                         <button type="button" onClick={onClose} disabled={submitting}>
                             Cancel
