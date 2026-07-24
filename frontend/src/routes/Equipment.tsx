@@ -67,7 +67,7 @@ function EquipmentPage() {
 
     const fetchEquipment = useCallback(() => {
         if (!equipmentId) return;
-        return apiClient.get<EquipmentDetails>(`/api/equipment/${equipmentId}`)
+        return apiClient.get<EquipmentDetails>(`/equipment/${equipmentId}`)
             .then(res => {
                 setEq(res.data);
                 document.title = `${res.data.name || 'Equipment'} - Details`;

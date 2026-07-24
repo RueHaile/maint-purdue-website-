@@ -46,7 +46,7 @@ function Dashboard() {
             try {
                 setLoading(true);
                 const [labsRes] = await Promise.all([
-                    apiClient.get<ApiData>('/api'),
+                    apiClient.get<ApiData>('/dashboard'),
                 ]);
                 setLabs(labsRes.data.labs || []);
                 setError(null);

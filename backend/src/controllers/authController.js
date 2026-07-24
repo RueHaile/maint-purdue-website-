@@ -53,14 +53,15 @@ const login = async (req, res) => {
     });
 
     if (!user) {
-        return res.status(401).json({ error: "Invalid email or password" });
+        return res.status(401).json({ error: "1Invalid email or password" });
     }
 
     // verify password
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    // const isPasswordValid = await bcrypt.compare(password, user.password);
+    const isPasswordValid = password === user.password;
 
     if (!isPasswordValid) {
-        return res.status(401).json({ error: "Invalid email or password" });
+        return res.status(401).json({ error: "2Invalid email or password" });
     }
 
     // Generate JWT Token
