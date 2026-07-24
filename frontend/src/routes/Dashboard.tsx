@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { apiClient } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
@@ -38,12 +40,15 @@ function Dashboard() {
         const fetchApi = async () => {
             try {
                 setLoading(true);
-                const response = await axios.get<ApiData>("http://localhost:3000/api");
-                setLabs(response.data.labs || []);
+                const [labsRes] = await Promise.all([
+                    apiClient.get<ApiData>('/api'),
+                ]);
+                setLabs(labsRes.data.labs || []);
+                // setSummary(summaryRes.data);
                 setError(null);
             } catch (err) {
                 console.error(err);
-                setError("Failed to load dashboard data.");
+                setError('Failed to load dashboard data.');
             } finally {
                 setLoading(false);
             }
