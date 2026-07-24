@@ -3,7 +3,6 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-    // 1. Clean up existing data to prevent unique constraint violations
     await prisma.incidentReport.deleteMany({});
     await prisma.maintenanceLog.deleteMany({});
     await prisma.scheduledTask.deleteMany({});
@@ -12,7 +11,6 @@ async function main() {
     await prisma.lab.deleteMany({});
     await prisma.user.deleteMany({});
 
-    // 2. Create Users
     const adminUser = await prisma.user.create({
         data: {
             email: 'admin@purdue.edu',
@@ -31,95 +29,177 @@ async function main() {
         },
     });
 
-    // 3. Create Labs
-    const chemistryLab = await prisma.lab.create({
+    const rapidPrototypingLab = await prisma.lab.create({
         data: {
-            name: 'Chemistry Lab A',
-            userDefinedDataFields: { building: 'Science Hall', room: '302' },
+            name: 'Rapid Prototyping Lab',
+            userDefinedDataFields: { building: 'Potter Engineering Center', room: '118' },
             archiveStatus: 'ACTIVE',
         },
     });
 
-    const physicsLab = await prisma.lab.create({
+    const woodshopLab = await prisma.lab.create({
         data: {
-            name: 'Physics Lab B',
-            userDefinedDataFields: { building: 'Einstein Wing', room: '105' },
+            name: 'Woodshop & Fabrication Lab',
+            userDefinedDataFields: { building: 'Armstrong Hall', room: '012' },
             archiveStatus: 'ACTIVE',
         },
     });
 
-    // 4. Create Equipment linked to Labs
-    const massSpectrometer = await prisma.equipment.create({
+    const electronicsLab = await prisma.lab.create({
         data: {
-            name: 'Mass Spectrometer X1',
-            labId: chemistryLab.id,
-            operationStatus: 'OPERATIONAL',
-            archiveStatus: 'ACTIVE',
-            userDefinedDataFields: { manufacturer: 'SciCorp', model: '2026-X' },
-        },
-    });
-
-    const oscilloscope = await prisma.equipment.create({
-        data: {
-            name: 'Digital Oscilloscope P2',
-            labId: physicsLab.id,
-            operationStatus: 'LIMITED',
-            archiveStatus: 'ACTIVE',
-            userDefinedDataFields: { calibrationDue: '2026-12-31' },
-        },
-    });
-
-    // 5. Create Configurations linked to Equipment
-    const chemConfig = await prisma.configuration.create({
-        data: {
-            name: 'High Sensitivity Mode',
-            equipmentId: massSpectrometer.id,
-            archiveStatus: 'ACTIVE',
-            userDefinedDataFields: { voltage: '5V', pressure: 'low' },
-        },
-    });
-
-    // 6. Create Scheduled Tasks linked to Configurations
-    const calibrationTask = await prisma.scheduledTask.create({
-        data: {
-            taskName: 'Bi-weekly Calibration Check',
-            status: 'PENDING',
-            dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-            configId: chemConfig.id,
+            name: 'Electronics & PCB Lab',
+            userDefinedDataFields: { building: 'WALC', room: '204' },
             archiveStatus: 'ACTIVE',
         },
     });
 
-    // Update upcoming scheduled task link on equipment
-    await prisma.equipment.update({
-        where: { id: massSpectrometer.id },
-        data: { upcomingScheduledTaskId: calibrationTask.id },
-    });
+    const equipmentList = [
+        await prisma.equipment.create({
+            data: {
+                name: 'Prusa MK4 3D Printer',
+                labId: rapidPrototypingLab.id,
+                operationStatus: 'OPERATIONAL',
+                archiveStatus: 'ACTIVE',
+                userDefinedDataFields: { manufacturer: 'Prusa', model: 'MK4', buildVolume: '250x210x220mm' },
+            },
+        }),
+        await prisma.equipment.create({
+            data: {
+                name: 'Epilog Helix Laser Cutter',
+                labId: rapidPrototypingLab.id,
+                operationStatus: 'OPERATIONAL',
+                archiveStatus: 'ACTIVE',
+                userDefinedDataFields: { manufacturer: 'Epilog', wattage: '60W', bedSize: '24x18in' },
+            },
+        }),
+        await prisma.equipment.create({
+            data: {
+                name: 'X-Carve Pro CNC Router',
+                labId: rapidPrototypingLab.id,
+                operationStatus: 'LIMITED',
+                archiveStatus: 'ACTIVE',
+                userDefinedDataFields: { manufacturer: 'Inventables', workArea: '4x4ft', spindlePower: '2HP' },
+            },
+        }),
+        await prisma.equipment.create({
+            data: {
+                name: 'SawStop Professional Table Saw',
+                labId: woodshopLab.id,
+                operationStatus: 'OPERATIONAL',
+                archiveStatus: 'ACTIVE',
+                userDefinedDataFields: { manufacturer: 'SawStop', bladeSize: '10in', safetySystem: 'Active' },
+            },
+        }),
+        await prisma.equipment.create({
+            data: {
+                name: 'Laguna 1412 Band Saw',
+                labId: woodshopLab.id,
+                operationStatus: 'OPERATIONAL',
+                archiveStatus: 'ACTIVE',
+                userDefinedDataFields: { manufacturer: 'Laguna', throatCapacity: '14in', motorHP: '1.75HP' },
+            },
+        }),
+        await prisma.equipment.create({
+            data: {
+                name: 'Jet Edge Sander',
+                labId: woodshopLab.id,
+                operationStatus: 'MAINTENANCE_REQUIRED',
+                archiveStatus: 'ACTIVE',
+                userDefinedDataFields: { manufacturer: 'Jet', beltSize: '6x48in', discSize: '12in' },
+            },
+        }),
+        await prisma.equipment.create({
+            data: {
+                name: 'Weller WT81 Station',
+                labId: electronicsLab.id,
+                operationStatus: 'OPERATIONAL',
+                archiveStatus: 'ACTIVE',
+                userDefinedDataFields: { manufacturer: 'Weller', powerOutput: '95W', tempRange: '150-450C' },
+            },
+        }),
+        await prisma.equipment.create({
+            data: {
+                name: 'Keysight Digital Multimeter',
+                labId: electronicsLab.id,
+                operationStatus: 'OPERATIONAL',
+                archiveStatus: 'ACTIVE',
+                userDefinedDataFields: { manufacturer: 'Keysight', resolution: '6.5 digit', category: 'CAT II 600V' },
+            },
+        }),
+        await prisma.equipment.create({
+            data: {
+                name: 'Rigol DC Power Supply',
+                labId: electronicsLab.id,
+                operationStatus: 'DOWN',
+                archiveStatus: 'ACTIVE',
+                userDefinedDataFields: { manufacturer: 'Rigol', channels: '3', maxVoltage: '30V' },
+            },
+        })
+    ];
 
-    // 7. Create Maintenance Logs
-    await prisma.maintenanceLog.create({
-        data: {
-            title: 'Routine Sensor Cleaning',
-            equipmentId: massSpectrometer.id,
-            userId: adminUser.id,
-            scheduledTaskId: calibrationTask.id,
-            archiveStatus: 'ACTIVE',
-            userDefinedDataFields: { partsReplaced: 'none', durationMinutes: 45 },
-        },
-    });
+    let taskCounter = 1;
 
-    // 8. Create Incident Reports
-    await prisma.incidentReport.create({
-        data: {
-            title: 'Voltage Fluctuations Detected',
-            equipmentId: oscilloscope.id,
-            userId: studentUser.id,
-            archiveStatus: 'ACTIVE',
-            userDefinedDataFields: { severity: 'Medium', impact: 'Screen flickers' },
-        },
-    });
+    for (const eq of equipmentList) {
+        const configs = [];
+        for (let i = 1; i <= 3; i++) {
+            const config = await prisma.configuration.create({
+                data: {
+                    name: `${eq.name} - Config Profile ${i}`,
+                    equipmentId: eq.id,
+                    archiveStatus: 'ACTIVE',
+                    userDefinedDataFields: { profileId: i, mode: `Mode-${i}`, preset: `Standard-${i}` },
+                },
+            });
+            configs.push(config);
+        }
 
-    console.log('Database seeded successfully.');
+        const tasks = [];
+        for (let i = 0; i < 3; i++) {
+            const task = await prisma.scheduledTask.create({
+                data: {
+                    taskName: `${eq.name} - Scheduled Task ${i + 1} (#${taskCounter++})`,
+                    status: i === 0 ? 'COMPLETED' : 'PENDING',
+                    dueDate: new Date(Date.now() + (i + 1) * 7 * 24 * 60 * 60 * 1000),
+                    configId: configs[i].id,
+                    archiveStatus: 'ACTIVE',
+                },
+            });
+            tasks.push(task);
+        }
+
+        await prisma.equipment.update({
+            where: { id: eq.id },
+            data: { upcomingScheduledTaskId: tasks[1].id },
+        });
+
+        for (let i = 0; i < 3; i++) {
+            await prisma.maintenanceLog.create({
+                data: {
+                    title: `${eq.name} - Maintenance Log ${i + 1}`,
+                    equipmentId: eq.id,
+                    userId: i % 2 === 0 ? adminUser.id : studentUser.id,
+                    scheduledTaskId: tasks[i].id,
+                    configId: configs[i].id,
+                    archiveStatus: 'ACTIVE',
+                    userDefinedDataFields: { logNumber: i + 1, statusChecked: 'Passed', durationMinutes: (i + 1) * 15 },
+                },
+            });
+        }
+
+        for (let i = 0; i < 3; i++) {
+            await prisma.incidentReport.create({
+                data: {
+                    title: `${eq.name} - Incident Report ${i + 1}`,
+                    equipmentId: eq.id,
+                    userId: i === 0 ? adminUser.id : studentUser.id,
+                    archiveStatus: 'ACTIVE',
+                    userDefinedDataFields: { incidentNum: i + 1, severity: i === 2 ? 'High' : 'Low', notes: 'Routine check flag' },
+                },
+            });
+        }
+    }
+
+    console.log('Maker Space database seeded successfully.');
 }
 
 main()
