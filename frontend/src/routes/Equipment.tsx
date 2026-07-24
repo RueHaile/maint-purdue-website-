@@ -67,7 +67,7 @@ function EquipmentPage() {
 
     const fetchEquipment = useCallback(() => {
         if (!equipmentId) return;
-        return apiClient.get<EquipmentDetails>(`/equipment/${equipmentId}`)
+        return apiClient.get<EquipmentDetails>(`/api/equipment/${equipmentId}`)
             .then(res => {
                 setEq(res.data);
                 document.title = `${res.data.name || 'Equipment'} - Details`;
@@ -77,15 +77,20 @@ function EquipmentPage() {
     }, [equipmentId]);
 
     useEffect(() => {
-        if (!equipmentId) return;
-        axios.get<EquipmentDetails>(`http://localhost:3000/api/equipment/${equipmentId}`)
-            .then(res => {
-                setEq(res.data);
-                document.title = `${res.data.name || 'Equipment'} - Details`;
-            })
-            .catch(err => console.error(err))
-            .finally(() => setLoading(false));
-    }, [equipmentId]);
+        setLoading(true);
+        fetchEquipment();
+    }, [fetchEquipment]);
+
+    // useEffect(() => {
+    //     if (!equipmentId) return;
+    //     axios.get<EquipmentDetails>(`http://localhost:3000/api/equipment/${equipmentId}`)
+    //         .then(res => {
+    //             setEq(res.data);
+    //             document.title = `${res.data.name || 'Equipment'} - Details`;
+    //         })
+    //         .catch(err => console.error(err))
+    //         .finally(() => setLoading(false));
+    // }, [equipmentId]);
 
     if (loading) return <div className="loading">Loading details...</div>;
     if (!eq) return <div className="error-msg">Equipment not found.</div>;
