@@ -35,6 +35,11 @@ function Dashboard() {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const { labId } = useParams<{ labId: string }>();
+    const { user } = useAuth();
+
+
+    const isAdmin = user?.role === 'ADMIN';
+    const canManage = user?.role === 'ADMIN' || user?.role === 'PEER_MENTOR';
 
     useEffect(() => {
         const fetchApi = async () => {
@@ -44,7 +49,6 @@ function Dashboard() {
                     apiClient.get<ApiData>('/api'),
                 ]);
                 setLabs(labsRes.data.labs || []);
-                // setSummary(summaryRes.data);
                 setError(null);
             } catch (err) {
                 console.error(err);
@@ -84,7 +88,7 @@ function Dashboard() {
 
             <div className="dashboard-body">
                 <div className="sidebar-left">
-                    <table>
+                    {isAdmin && <table>
                         <thead>
                             <tr>
                                 <th>
@@ -92,7 +96,8 @@ function Dashboard() {
                                 </th>
                             </tr>
                         </thead>
-                    </table>
+                    </table>}
+
                     <table>
                         <thead>
                             <tr>

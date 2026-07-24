@@ -36,7 +36,7 @@ function Add() {
         const fetchApi = async () => {
             try {
                 setLoading(true);
-                const response = await axios.get<ApiData>("http://localhost:3000/api");
+                const response = await apiClient.get<ApiData>("/api");
                 setLabs(response.data.labs || []);
                 setError(null);
             } catch (err) {
