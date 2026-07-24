@@ -11,10 +11,13 @@ async function main() {
     await prisma.lab.deleteMany({});
     await prisma.user.deleteMany({});
 
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash('password123', salt);
+
     const adminUser = await prisma.user.create({
         data: {
             email: 'admin@purdue.edu',
-            password: 'password123',
+            password: hashedPassword,
             role: 'ADMIN',
             archiveStatus: 'ACTIVE',
         },
@@ -23,7 +26,7 @@ async function main() {
     const studentUser = await prisma.user.create({
         data: {
             email: 'student@purdue.edu',
-            password: 'password123',
+            password: hashedPassword,
             role: 'STUDENT',
             archiveStatus: 'ACTIVE',
         },

@@ -37,7 +37,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 //routes
-app.use('/auth', authRoutes);
+app.use('/api/auth', authRoutes);
 app.use('/api/discord', discordRoutes);
 app.use('/api', dashboardAPI);
 app.use('/addLab', addLab);
