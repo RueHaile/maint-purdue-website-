@@ -195,6 +195,7 @@ function AddConfig() {
                             </table>
                         </div>
                     </div>
+
                     <div className="config-container">
                         <table>
                             <thead>

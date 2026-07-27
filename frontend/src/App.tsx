@@ -2,6 +2,8 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Dashboard from './routes/Dashboard';
 import EquipmentPage from './routes/Equipment';
 import Add from './routes/Add';
+import AddConfigPage from "./routes/addConfig"
+import AddMaintenanceLog from './routes/addMaintenanceLog';
 // import UsersList from './routes/UsersList';
 // import UserProfile from './routes/UserProfile';
 import Login from "./routes/login"
@@ -43,6 +45,22 @@ function App() {
             element={
               <ProtectedRoute>
                 <EquipmentPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/addConfig/:equipmentId"
+            element={
+              <ProtectedRoute>
+                <AddConfigPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/addMaintenanceLog/:equipmentId"
+            element={
+              <ProtectedRoute>
+                <AddMaintenanceLog />
               </ProtectedRoute>
             }
           />
