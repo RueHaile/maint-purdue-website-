@@ -120,7 +120,7 @@ function Add() {
         console.log(payload);
         axios.post("http://localhost:3000/addEquipment", payload)
             .then(res => {
-                console.log("Lab Posted");
+                console.log("Equipment Posted");
             }).catch(err => console.log(err.response.data))
         toast.success('Successfully Created Equipment');
     };

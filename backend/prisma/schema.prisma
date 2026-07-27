@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,99 +7,147 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id        String         @id @default(uuid())
-  email     String         @unique
-  password  String
-  privilege PrivilegeLevel @default(ADMIN) //default to admin is for development reasons only
-  // may add labs relation to allow people access to only labs that they have a relation to
+enum Role {
+  ADMIN
+  PEER_MENTOR
+  STUDENT
 }
 
-enum PrivilegeLevel {
-  NONE // cannot access any information
-  VIEWONLY // can view labs and equipment
-  MAINTAINER // can add configs and maintenance logs
-  LEVEL4 // can edit/add equipment
-  LEVEL5 // can edit/add labs
-  ADMIN // can edit users
+enum OperationStatus {
+  OPERATIONAL
+  LIMITED
+  MAINTENANCE_REQUIRED
+  DOWN
+  LOCKED_OUT
+}
+
+enum CompletionStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum ArchiveStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+model User {
+  id            String        @id @default(uuid())
+  email         String        @unique
+  password      String
+  role          Role          @default(STUDENT)
+  createdAt     DateTime      @default(now())
+  archiveStatus ArchiveStatus @default(ACTIVE)
+
+  maintenanceLogs MaintenanceLog[]
+  incidentReports IncidentReport[]
 }
 
 model Lab {
-  id                    String @id @default(uuid())
-  name                  String
-  userDefinedDataFields Json?  @default("{}")
+  id                    String        @id @default(uuid())
+  name                  String        @unique
+  userDefinedDataFields Json?         @default("{}")
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  archiveStatus         ArchiveStatus @default(ACTIVE)
 
-  createdAt DateTime @default(now())
-
-  // Relations
   equipment Equipment[]
 }
 
 model Equipment {
-  id                    String          @id @default(uuid())
-  equipmentName         String          @unique
-  userDefinedDataFields Json?           @default("{}")
-  operationStatus       OperationStatus @default(OPERATIONAL)
-  createdAt             DateTime        @default(now())
+  id                      String          @id @default(uuid())
+  name                    String          @unique
+  userDefinedDataFields   Json?           @default("{}")
+  operationStatus         OperationStatus @default(OPERATIONAL)
+  createdAt               DateTime        @default(now())
+  archiveStatus           ArchiveStatus   @default(ACTIVE)
+  upcomingScheduledTaskId String?
 
-  // Relations
-  maintenanceConfigs MaintenanceConfig[]
-  maintenanceLogs    MaintenanceLog[]
-  lab                Lab                 @relation(fields: [labId], references: [id])
-  labId              String
+  labId String
+  lab   Lab    @relation(fields: [labId], references: [id], onDelete: Restrict)
+
+  configs         Configuration[]
+  logs            MaintenanceLog[]
+  incidentReports IncidentReport[]
+
+  @@index([labId])
+  @@index([upcomingScheduledTaskId])
 }
 
-enum OperationStatus {
-  OPERATIONAL          @map("OPERATIONAL")
-  LIMITED              @map("LIMITED")
-  MAINTENANCE_REQUIRED @map("MAINTENANCE_REQUIRED")
-  DOWN                 @map("DOWN")
-  LOCKED_OUT           @map("LOCKED_OUT")
-}
+model Configuration {
+  id                    String        @id @default(uuid())
+  name                  String
+  createdAt             DateTime      @default(now())
+  userDefinedDataFields Json?         @default("{}")
+  archiveStatus         ArchiveStatus @default(ACTIVE)
 
-model MaintenanceConfig {
-  id                       String   @id @default(uuid())
-  configName               String   @default("Missing Name")
-  userDefinedDataFields    Json?    @default("{}")
-  maintenanceIntervalHours Int //? not all maintenance will be time based
-  createdAt                DateTime @default(now())
-  updatedAt                DateTime @default(now())
+  equipmentId String
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
 
-  // Relations
-  scheduledTasks ScheduledTask[]
-  equipment      Equipment       @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
-  equipmentId    String
+  tasks           ScheduledTask[]
+  maintenanceLogs MaintenanceLog[]
+
+  @@index([equipmentId])
 }
 
 model ScheduledTask {
-  id                    String           @id @default(uuid())
-  maintenanceTask       String
-  userDefinedDataFields Json?            @default("{}")
-  createdAt             DateTime         @default(now())
-  archivedAt            DateTime?
-  completionStatus      CompletionStatus
+  id              String           @id @default(uuid())
+  taskName        String
+  status          CompletionStatus @default(PENDING)
+  dueDate         DateTime
+  createdAt       DateTime         @default(now())
+  statusUpdatedAt DateTime?        @default(now())
+  archiveStatus   ArchiveStatus    @default(ACTIVE)
 
-  // Relations
-  config           MaintenanceConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
-  configId         String
-  maintenanceLogId String?
-}
+  configId String
+  config   Configuration @relation(fields: [configId], references: [id], onDelete: Cascade)
 
-enum CompletionStatus {
-  COMPLETED @map("COMPLETED")
-  PENDING   @map("PENDING")
-  CANCELLED @map("CANCELLED")
+  logs MaintenanceLog[]
+
+  @@index([configId])
 }
 
 model MaintenanceLog {
-  id                    String   @id @unique @default(uuid())
-  logName               String
-  userDefinedDataFields Json?    @default("{}")
-  createdAt             DateTime @default(now())
+  id                    String        @id @default(uuid())
+  title                 String
+  userDefinedDataFields Json?         @default("{}")
+  createdAt             DateTime      @default(now())
+  archiveStatus         ArchiveStatus @default(ACTIVE)
 
-  // Relations
-  equipment       Equipment? @relation(fields: [equipmentId], references: [id])
-  equipmentId     String
-  configId        String?
+  equipmentId String
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+
   scheduledTaskId String?
+  scheduledTask   ScheduledTask? @relation(fields: [scheduledTaskId], references: [id], onDelete: SetNull)
+
+  configId      String?
+  configuration Configuration? @relation(fields: [configId], references: [id], onDelete: SetNull)
+
+  @@index([equipmentId])
+  @@index([userId])
+  @@index([scheduledTaskId])
+  @@index([configId])
+}
+
+model IncidentReport {
+  id                    String        @id @default(uuid())
+  title                 String
+  userDefinedDataFields Json?         @default("{}")
+  archiveStatus         ArchiveStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  equipmentId String
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([equipmentId])
+  @@index([userId])
 }

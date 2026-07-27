@@ -12,15 +12,13 @@ interface LabDetails {
 
 interface MaintenanceLog {
     id: string;
-    logName: string;
+    title: string;
     createdAt: string;
 }
 
-interface MaintenanceConfig {
+interface Configuration {
     id: string;
-    configName: string;
-    maintenanceIntervalHours: string;
-    scheduledTask: string;
+    name: string;
 }
 
 interface EquipmentDetails {
@@ -30,9 +28,9 @@ interface EquipmentDetails {
     operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
     createdAt: string;
     labId: string;
-    lab?: LabDetails;
-    maintenanceLogs?: MaintenanceLog[];
-    maintenanceConfigs?: MaintenanceConfig[];
+    lab: LabDetails;
+    logs?: MaintenanceLog[];
+    configs?: Configuration[];
 }
 
 function AddConfig() {
@@ -211,15 +209,14 @@ function AddConfig() {
 
                             </thead>
                             <tbody>
-                                {!eq.maintenanceConfigs || eq.maintenanceConfigs.length === 0 ? (
+                                {!eq.configs || eq.configs.length === 0 ? (
                                     <tr>
                                         <th>No configurations have been made</th>
                                     </tr>
                                 ) : (
-                                    eq.maintenanceConfigs.map((config) => (
+                                    eq.configs?.map((config) => (
                                         <tr>
-                                            <td>{config.configName}</td>
-                                            <td>{config.maintenanceIntervalHours} Hours</td>
+                                            <td>{config.name}</td>
                                             {/* <td>{new Date(config.scheduledTask).toLocaleString().substring(0, 9)}</td> */}
 
                                         </tr>
@@ -239,19 +236,19 @@ function AddConfig() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {!eq.maintenanceLogs || eq.maintenanceLogs.length === 0 ? (
+                                {!eq.logs || eq.logs.length === 0 ? (
                                     <tr>
                                         <td colSpan={2} className="no-logs">
                                             No maintenance logs recorded for this equipment.
                                         </td>
                                     </tr>
                                 ) : (
-                                    eq.maintenanceLogs.map((log) => (
+                                    eq.logs?.map((log) => (
                                         <tr key={log.id}>
                                             <td className="label-col">
                                                 {new Date(log.createdAt).toLocaleDateString()}
                                             </td>
-                                            <td>{log.logName}</td>
+                                            <td>{log.title}</td>
                                         </tr>
                                     ))
                                 )}

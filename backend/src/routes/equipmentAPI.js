@@ -18,25 +18,25 @@ router.get('/:equipmentId', async (req, res) => {
                         userDefinedDataFields: true,
                     }
                 },
-                maintenanceLogs: {
+                logs: {
                     select: {
                         id: true,
-                        logName: true,
+                        title: true,
                         createdAt: true,
                     },
                     orderBy: {
                         createdAt: 'desc'
                     }
                 },
-                maintenanceConfigs: {
+                configs: {
                     select: {
                         id: true,
-                        configName: true,
-                        maintenanceIntervalHours: true,
+                        name: true,
+                        // maintenanceIntervalHours: true,
                         // scheduledTasks: true
                     },
                     orderBy: {
-                        configName: 'asc'
+                        name: 'asc'
                     }
                 }
             }

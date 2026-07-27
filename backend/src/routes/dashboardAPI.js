@@ -23,7 +23,7 @@ async function getEquipmentData() {
     const equipment = await prisma.equipment.findMany({
         select: {
             id: true,
-            equipmentName: true,
+            name: true,
             operationStatus: true,
         },
     });

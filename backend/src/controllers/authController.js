@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { generateToken } from "../utils/generateToken.js";
 
 const register = async (req, res) => {
-    const { name, email, password } = req.body;
+    const { email, password } = req.body;
 
     // Check if user already exists
     const userExists = await prisma.user.findUnique({
@@ -23,7 +23,6 @@ const register = async (req, res) => {
     // Create User
     const user = await prisma.user.create({
         data: {
-            name,
             email,
             password: hashedPassword,
         },
@@ -37,8 +36,8 @@ const register = async (req, res) => {
         data: {
             user: {
                 id: user.id,
-                name: name,
                 email: email,
+                role: user.role,
             },
             token,
         },
@@ -54,14 +53,15 @@ const login = async (req, res) => {
     });
 
     if (!user) {
-        return res.status(401).json({ error: "Invalid email or password" });
+        return res.status(401).json({ error: "1Invalid email or password" });
     }
 
     // verify password
     const isPasswordValid = await bcrypt.compare(password, user.password);
+    // const isPasswordValid = password === user.password;
 
     if (!isPasswordValid) {
-        return res.status(401).json({ error: "Invalid email or password" });
+        return res.status(401).json({ error: "2Invalid email or password" });
     }
 
     // Generate JWT Token
@@ -73,6 +73,7 @@ const login = async (req, res) => {
             user: {
                 id: user.id,
                 email: email,
+                role: user.role,
             },
             token,
         },
@@ -90,4 +91,17 @@ const logout = async (req, res) => {
     });
 };
 
-export { register, login, logout };
+const getMe = async (req, res) => {
+    res.status(200).json({
+        status: "success",
+        data: {
+            user: {
+                id: req.user.id,
+                email: req.user.email,
+                role: req.user.role,
+            },
+        },
+    });
+};
+
+export { register, login, logout, getMe };

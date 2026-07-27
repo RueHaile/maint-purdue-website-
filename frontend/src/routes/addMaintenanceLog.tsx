@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type JSXElementConstructor, type ReactElement, type ReactNode, type ReactPortal } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
@@ -9,40 +9,43 @@ interface LabDetails {
     id: string;
     name: string;
     equipment: EquipmentDetails[];
+    userDefinedDataFields: JSON;
 }
 
 interface MaintenanceLog {
     id: string;
-    logName: string;
+    title: string;
     createdAt: string;
 }
 
-interface MaintenanceConfig {
+interface Configuration {
     id: string;
-    configName: string;
-    scheduledTasks: scheduledTask[];
+    name: string;
+    tasks: ScheduledTask[];
 }
 
-interface scheduledTask {
+interface ScheduledTask {
     id: string;
-    maintenanceTask: string;
-    completionStatus: 'COMPLETED' | 'PENDING' | 'CANCELLED';
+    taskName: string;
 }
 
 interface EquipmentDetails {
     id: string;
+    name: string;
+    userDefinedDataFields: JSON;
     operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
-    equipmentName: string;
-    maintenanceLogs?: MaintenanceLog[];
-    maintenanceConfigs?: MaintenanceConfig[];
-    lab: LabDetails;
+    createdAt: string;
+    labId: string;
+    lab?: LabDetails;
+    logs?: MaintenanceLog[];
+    configs?: Configuration[];
 }
 
 function AddMaintenanceLog() {
     const { equipmentId } = useParams<{ equipmentId: string }>();
     const [eq, setEq] = useState<EquipmentDetails | null>();
     const [lab, setLab] = useState<LabDetails | null>();
-    const [selectedConfig, setSelectedConfig] = useState<MaintenanceConfig | null>();
+    const [selectedConfig, setSelectedConfig] = useState<Configuration | null>();
     const [loading, setLoading] = useState(true);
     const [dataFieldCount, setDataFieldCount] = useState<number>(1);
     const [reccomendedKeys] = useState<string[]>(["Description"]);
@@ -55,7 +58,7 @@ function AddMaintenanceLog() {
             .then(res => {
                 setEq(res.data);
                 setLab(res.data.lab);
-                document.title = `${res.data.equipmentName || 'Equipment'} - Details`;
+                document.title = `${res.data.name || 'Equipment'} - Details`;
             })
             .catch(err => console.error(err))
             .finally(() => setLoading(false));
@@ -76,7 +79,7 @@ function AddMaintenanceLog() {
     };
 
     const handleConfigSelectChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-        setSelectedConfig(eq.maintenanceConfigs?.find(MaintenanceConfig => MaintenanceConfig.id === event.target.value));
+        setSelectedConfig(eq.configs?.find(config => config.id === event.target.value));
     };
 
     const handleSubmit = () => {
@@ -151,10 +154,10 @@ function AddMaintenanceLog() {
             <div>
                 <div className="addLog">
                     <>
-                        <h2><Link to={`/equipment/${equipmentId}`}>⬅{eq.equipmentName}</Link></h2>
+                        <h2><Link to={`/equipment/${equipmentId}`}>⬅{eq.name}</Link></h2>
                         <label> Change Equipment </label>
                         {lab?.equipment.map((equipment) => (
-                            <p><button><Link to={`/addMaintenanceLog/${equipment.id}`}>{equipment.equipmentName}</Link></button></p>
+                            <p><button><Link to={`/addMaintenanceLog/${equipment.id}`}>{equipment.name}</Link></button></p>
                         ))}
 
                         <form>
@@ -167,8 +170,8 @@ function AddMaintenanceLog() {
                                 <br></br>
                                 <select id='configSelection' defaultValue={""} onChange={handleConfigSelectChange}>
                                     <option value="">Select a config</option>
-                                    {eq.maintenanceConfigs?.map((config) =>
-                                        <option value={config.id}>{config.configName}</option>
+                                    {eq.configs?.map((config) =>
+                                        <option value={config.id}>{config.name}</option>
                                     )}
                                 </select>
                                 {
@@ -183,7 +186,7 @@ function AddMaintenanceLog() {
                                                 <br></br>
                                                 <select id='scheduledTask' defaultValue="" onChange={() => { setIsSTSelected(true) }}>
                                                     <option value="">No Selection</option>
-                                                    {selectedConfig?.scheduledTasks?.map((task) => <option value={task.id}>{task.maintenanceTask}</option>
+                                                    {selectedConfig?.tasks?.map((task) => <option value={task.id}>{task.taskName}</option>
                                                     )}
                                                 </select>
                                                 {isSTSelected && <><br></br>

@@ -5,7 +5,7 @@ import '../App.css';
 
 interface EquipmentData {
     id: string;
-    equipmentName: string;
+    name: string;
     operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
 }
 
@@ -66,7 +66,7 @@ function Dashboard() {
     const sortedEquipment = [...equipment].sort((a, b) => {
         const priorityDiff = STATUS_PRIORITY[a.operationStatus] - STATUS_PRIORITY[b.operationStatus];
         if (priorityDiff !== 0) return priorityDiff;
-        return a.equipmentName.localeCompare(b.equipmentName);
+        return a.name.localeCompare(b.name);
     });
 
     if (loading) return <div className="loading">Loading...</div>;
@@ -128,7 +128,7 @@ function Dashboard() {
                             {sortedEquipment.map((item) => (
                                 <tr key={item.id}>
                                     <td>
-                                        <Link to={`/equipment/${item.id}`}>{item.equipmentName || 'Unnamed Equipment'}</Link>
+                                        <Link to={`/equipment/${item.id}`}>{item.name || 'Unnamed Equipment'}</Link>
                                     </td>
                                     <td>
                                         <span className={`status-badge ${item.operationStatus.toLowerCase()}`}>

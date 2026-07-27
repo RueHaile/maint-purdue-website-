@@ -15,10 +15,9 @@ router.post('/', async (req, res) => {
                 id: equipmentId
             },
             data: {
-                maintenanceConfigs: {
+                configs: {
                     create: {
-                        configName: configName,
-                        maintenanceIntervalHours: Number(maintenanceInterval),
+                        name: configName,
                         userDefinedDataFields: userDefinedDataFields,
                     }
 

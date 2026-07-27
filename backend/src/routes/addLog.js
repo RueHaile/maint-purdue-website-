@@ -25,13 +25,13 @@ router.post('/', async (req, res) => {
             },
             data: {
                 operationStatus: eStatus,
-                maintenanceLogs: {
+                logs: {
                     create: {
                         id: id,
-                        logName: logName,
+                        title: logName,
                         userDefinedDataFields: userDefinedDataFields,
                         configId: configId,
-                        scheduledTaskId: scheduledTaskId
+                        scheduledTaskId: scheduledTaskId,
                     }
                 }
             }
@@ -44,7 +44,6 @@ router.post('/', async (req, res) => {
                 data: {
                     maintenanceLogId: id,
                     completionStatus: scheduledTaskStatus,
-                    maintenanceLogId: id
                 }
             });
         }

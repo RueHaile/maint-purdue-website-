@@ -11,12 +11,12 @@ router.get('/:equipmentId', async (req, res) => {
         const equipment = await prisma.Equipment.findUnique({
             where: { id: equipmentId },
             include: {
-                maintenanceConfigs: {
+                configs: {
                     include: {
-                        scheduledTasks: true,
+                        tasks: true,
                     }
                 },
-                maintenanceLogs: true,
+                logs: true,
                 lab: {
                     include: {
                         equipment: true
