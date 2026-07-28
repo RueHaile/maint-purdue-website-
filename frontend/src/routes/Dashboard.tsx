@@ -1,6 +1,7 @@
 import { useState, useEffect, Component } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
+import MaintenanceCalendar from '../components/MaintenanceCalendar';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
 
@@ -28,10 +29,13 @@ const STATUS_PRIORITY: Record<EquipmentData['operationStatus'], number> = {
     'OPERATIONAL': 4
 };
 
+type ViewMode = 'table' | 'calendar';
+
 function Dashboard() {
     const [labs, setLabs] = useState<LabData[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
+    const [view, setView] = useState<ViewMode>('table');
     const { labId } = useParams<{ labId: string }>();
 
     useEffect(() => {
@@ -114,28 +118,39 @@ function Dashboard() {
                 </div>
 
                 <div className="equipment">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Equipment</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {sortedEquipment.map((item) => (
-                                <tr key={item.id}>
-                                    <td>
-                                        <Link to={`/equipment/${item.id}`}>{item.name || 'Unnamed Equipment'}</Link>
-                                    </td>
-                                    <td>
-                                        <span className={`status-badge ${item.operationStatus.toLowerCase()}`}>
-                                            {item.operationStatus}
-                                        </span>
-                                    </td>
+                    <div className="dashboard-toolbar">
+                        <div className="view-toggle">
+                            <button type="button" className={view === 'table' ? 'active' : ''} onClick={() => setView('table')}>Table</button>
+                            <button type="button" className={view === 'calendar' ? 'active' : ''} onClick={() => setView('calendar')}>Calendar</button>
+                        </div>
+                    </div>
+
+                    {view === 'table' && (
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Equipment</th>
+                                    <th>Status</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {sortedEquipment.map((item) => (
+                                    <tr key={item.id}>
+                                        <td>
+                                            <Link to={`/equipment/${item.id}`}>{item.name || 'Unnamed Equipment'}</Link>
+                                        </td>
+                                        <td>
+                                            <span className={`status-badge ${item.operationStatus.toLowerCase()}`}>
+                                                {item.operationStatus}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    )}
+
+                    {view === 'calendar' && <MaintenanceCalendar labId={labId} />}
                 </div>
             </div>
         </div >
