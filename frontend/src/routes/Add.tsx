@@ -76,6 +76,11 @@ function Add() {
 
         const labName = (document.getElementById(`lname`) as HTMLInputElement).value.trim();
 
+        if (!labName) {
+            toast.error('Lab Name is required');
+            return;
+        }
+
         const dataFields: Record<string, string> = {};
         for (let i = 0; i < dataFieldCount; i++) {
             const key = document.getElementById(`key${i}`) as HTMLInputElement;
@@ -102,6 +107,11 @@ function Add() {
     const handleAddEquipmentSubmit = () => {
 
         const equipmentName = (document.getElementById(`ename`) as HTMLInputElement).value.trim();
+
+        if (!equipmentName) {
+            toast.error('Equipment Name is required');
+            return;
+        }
 
         const dataFields: Record<string, string> = {};
         for (let i = 0; i < dataFieldCount; i++) {
@@ -183,7 +193,7 @@ function Add() {
                         {selectedValue.localeCompare("lab") === 0 ? (
                             <>
                                 <form>
-                                    <label> Lab Name </label>
+                                    <label> Lab Name <span className="required-asterisk">*</span></label>
                                     <input type="text" id="lname"></input>
                                     <br></br><br></br>
                                     <label>Data Field(s)</label>
@@ -223,7 +233,7 @@ function Add() {
                                     {/* only allows user to add equipment if lab is selected */}
                                     {selectedLabId.localeCompare("") !== 0 &&
 
-                                        <><label> Equipment Name </label><input type="text" id="ename"></input><br></br><br></br><label>Data Field(s)</label><br></br><button type="button" onClick={addDataField}>
+                                        <><label> Equipment Name <span className="required-asterisk">*</span></label><input type="text" id="ename"></input><br></br><br></br><label>Data Field(s)</label><br></br><button type="button" onClick={addDataField}>
                                             Add Data Field
                                         </button><button type="button" onClick={removeDataField}>
                                                 Remove Data Field
