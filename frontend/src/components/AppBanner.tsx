@@ -13,7 +13,7 @@ function AppBanner() {
 
     return (
         <div className="Banner">
-            <Link to="/" className="banner-title"> <img src={logo} /> BIDC Equipment Tracking </Link>
+            <Link to="/" className="banner-title"> <img height={35} src={logo} /> BIDC Equipment Tracking </Link>
             {user && (
                 <Link to={`/users/${user.id}`} className="banner-user">
                     {user.email}
