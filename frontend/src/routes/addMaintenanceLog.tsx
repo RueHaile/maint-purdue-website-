@@ -1,8 +1,10 @@
-import { useState, useEffect, type JSXElementConstructor, type ReactElement, type ReactNode, type ReactPortal } from 'react';
+import { useState, useEffect, useCallback, type JSXElementConstructor, type ReactElement, type ReactNode, type ReactPortal } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
+import apiClient from '../api/client';
+import { useAuth } from '../context/authContext';
 import EquipmentPage from './Equipment';
 
 interface LabDetails {
@@ -41,6 +43,11 @@ interface EquipmentDetails {
     configs?: Configuration[];
 }
 
+interface UserDetails {
+    id: string;
+    email: string;
+}
+
 function AddMaintenanceLog() {
     const { equipmentId } = useParams<{ equipmentId: string }>();
     const [eq, setEq] = useState<EquipmentDetails | null>();
@@ -50,6 +57,26 @@ function AddMaintenanceLog() {
     const [dataFieldCount, setDataFieldCount] = useState<number>(1);
     const [reccomendedKeys] = useState<string[]>(["Description"]);
     const [isSTSelected, setIsSTSelected] = useState<Boolean>(false);
+
+    const { userId } = useParams<{ userId: string }>();
+    const [profile, setProfile] = useState<UserDetails | null>(null);
+    const [error, setError] = useState<string | null>(null);
+
+    const fetchUser = useCallback(() => {
+        if (!userId) return;
+        setLoading(true);
+        apiClient
+            .get<{ user: UserDetails }>(`/users/${userId}`)
+            .then((res) => {
+                setProfile(res.data.user);
+                setError(null);
+            })
+            .catch((err) => {
+                console.error(err);
+                setError('Failed to load user profile.');
+            })
+            .finally(() => setLoading(false));
+    }, [userId]);
 
     useEffect(() => {
         if (!equipmentId) return;
@@ -63,7 +90,6 @@ function AddMaintenanceLog() {
             .catch(err => console.error(err))
             .finally(() => setLoading(false));
     }, [equipmentId]);
-
 
     if (loading) return <div className="loading">Loading details...</div>;
     if (!eq) return <div className="error-msg">Equipment not found.</div>;
@@ -84,6 +110,8 @@ function AddMaintenanceLog() {
 
     const handleSubmit = () => {
         try {
+
+            fetchUser();
             const logName = (document.getElementById(`lname`) as HTMLInputElement).value.trim();
 
             const eStatus = (document.getElementById(`eStatus`) as HTMLInputElement).value.trim();
@@ -104,6 +132,7 @@ function AddMaintenanceLog() {
             if (isSTSelected) {
                 const scheduledTaskId = (document.getElementById(`scheduledTask`) as HTMLInputElement).value.trim();
                 const STStatus = (document.getElementById(`tStatus`) as HTMLInputElement).value.trim();
+                // const userId = 
 
                 const payload = {
                     logName: logName,
@@ -112,7 +141,8 @@ function AddMaintenanceLog() {
                     scheduledTaskId: scheduledTaskId,
                     scheduledTaskStatus: STStatus,
                     eStatus: eStatus,
-                    userDefinedDataFields: dataFields
+                    userDefinedDataFields: dataFields,
+                    userId: userId
                 };
 
                 console.log(payload);
@@ -129,7 +159,8 @@ function AddMaintenanceLog() {
                     equipmentId: equipmentId,
                     configId: selectedConfig?.id,
                     eStatus: eStatus,
-                    userDefinedDataFields: dataFields
+                    userDefinedDataFields: dataFields,
+                    userId: userId
                 }
 
                 console.log(payload);
