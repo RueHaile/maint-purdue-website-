@@ -58,26 +58,7 @@ function AddMaintenanceLog() {
     const [dataFieldCount, setDataFieldCount] = useState<number>(1);
     const [reccomendedKeys] = useState<string[]>(["Description"]);
     const [isSTSelected, setIsSTSelected] = useState<Boolean>(false);
-
-    const { userId } = useParams<{ userId: string }>();
-    const [profile, setProfile] = useState<UserDetails | null>(null);
-    const [error, setError] = useState<string | null>(null);
-
-    const fetchUser = useCallback(() => {
-        if (!userId) return;
-        setLoading(true);
-        apiClient
-            .get<{ user: UserDetails }>(`/users/${userId}`)
-            .then((res) => {
-                setProfile(res.data.user);
-                setError(null);
-            })
-            .catch((err) => {
-                console.error(err);
-                setError('Failed to load user profile.');
-            })
-            .finally(() => setLoading(false));
-    }, [userId]);
+    const { user } = useAuth();
 
     useEffect(() => {
         if (!equipmentId) return;
@@ -111,8 +92,6 @@ function AddMaintenanceLog() {
 
     const handleSubmit = () => {
         try {
-
-            fetchUser();
             const logName = (document.getElementById(`lname`) as HTMLInputElement).value.trim();
 
             const eStatus = (document.getElementById(`eStatus`) as HTMLInputElement).value.trim();
@@ -143,7 +122,7 @@ function AddMaintenanceLog() {
                     scheduledTaskStatus: STStatus,
                     eStatus: eStatus,
                     userDefinedDataFields: dataFields,
-                    userId: userId
+                    userId: user?.id
                 };
 
                 console.log(payload);
@@ -161,7 +140,7 @@ function AddMaintenanceLog() {
                     configId: selectedConfig?.id,
                     eStatus: eStatus,
                     userDefinedDataFields: dataFields,
-                    userId: userId
+                    userId: user?.id
                 }
 
                 console.log(payload);

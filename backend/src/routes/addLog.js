@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { OperationStatus, PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
 
 const router = Router();
@@ -7,76 +7,61 @@ const prisma = new PrismaClient();
 
 router.post('/', async (req, res) => {
     try {
-        // let containsST = false
-        // try {
-        //     const { logName, equipmentId, configId, scheduledTaskId, scheduledTaskStatus, eStatus, userDefinedDataFields } = req.body;
-        //     containsST = true
-        // }
-        // if(containsST){
-
-        // }
-        const { logName, equipmentId, configId, scheduledTaskId, scheduledTaskStatus, eStatus, userDefinedDataFields } = req.body;
+        const {
+            logName,
+            equipmentId,
+            configId,
+            scheduledTaskId,
+            scheduledTaskStatus,
+            userDefinedDataFields,
+            userId
+        } = req.body;
 
         const id = uuidv4();
 
-        const equipmentUpdate = await prisma.Equipment.update({
-            where: {
-                id: equipmentId
-            },
-            data: {
-                operationStatus: eStatus,
-                logs: {
-                    create: {
-                        id: id,
-                        title: logName,
-                        userDefinedDataFields: userDefinedDataFields,
-                        configId: configId,
-                        scheduledTaskId: scheduledTaskId,
-                    }
-                }
-            }
-        });
-        if (scheduledTaskId) {
-            const scheduledTaskUpdate = await prisma.ScheduledTask.update({
-                where: {
-                    id: scheduledTaskId
-                },
+        // The log must be added to user.logs and equipment.logs in a single transaction
+        const result = await prisma.$transaction(async (tx) => {
+            const newLog = await tx.maintenanceLog.create({
                 data: {
-                    maintenanceLogId: id,
-                    completionStatus: scheduledTaskStatus,
+                    id: id,
+                    title: logName,
+                    userDefinedDataFields: userDefinedDataFields,
+                    scheduledTaskId: scheduledTaskId,
+                    user: {
+                        connect: { id: userId }
+                    },
+                    equipment: {
+                        connect: { id: equipmentId }
+                    },
+                    ...(configId && {
+                        configuration: {
+                            connect: { id: configId }
+                        }
+                    })
                 }
             });
-        }
 
+            if (scheduledTaskId) {
+                await tx.ScheduledTask.update({
+                    where: {
+                        id: scheduledTaskId
+                    },
+                    data: {
+                        completionStatus: scheduledTaskStatus,
+                    }
+                });
+            }
 
-        // if (scheduledTaskId && scheduledTaskStatus && scheduledTaskStatus == "PENDING") {
-        //     {
-        //         const equipmentStatus = (await prisma.Equipment.findUnique({
-        //             where: { id: equipmentId },
-        //             select: {
-        //                 operationStatus: true
-        //             }
-        //         }))
+            return newLog;
+        });
 
-        //         if (equipmentStatus == "MAINTENANCE_REQUIRED") {
-        //             const equipmentUpdate = await prisma.Equipment.update({
-        //                 where: {
-        //                     id: equipmentId
-        //                 },
-        //                 data: {
-        //                     operationStatus: "OPERATIONAL"
-        //                 }
-        //             });
-        //         }
-        //     }
+        return res.status(201).json({
+            message: 'Log successfully created and task updated.',
+            data: result
+        });
 
-        //     return res.status(200).json({
-        //         a: "success"
-        //     });
-
-        // }
     } catch (error) {
-        console.error('Error in /addEquipment route:', error);
+        console.error('Error in /addLog route:', error);
         return res.status(500).json({ error: 'Internal Server Error' });
     }
 });
