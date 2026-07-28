@@ -11,14 +11,19 @@ router.use(express.json());
 router.post('/', async (req, res) => {
     try {
 
-        const { labName, userDefinedDataFields } = req.body;
+        const { labName, userDefinedDataFields, equipment } = req.body;
 
         await prisma.lab.create({
             data: {
                 name: labName,
-                userDefinedDataFields: userDefinedDataFields
+                userDefinedDataFields: userDefinedDataFields,
+                equipment: {
+                    create: equipment || []
+                }
             }
         });
+
+        return res.status(201).json({ status: 'success' });
 
     } catch (error) {
         console.error('Error in /api/addLab route:', error);

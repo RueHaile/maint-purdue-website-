@@ -14,6 +14,9 @@ interface ApiData {
     labs: Lab[];
 }
 
+interface DataField { key: string; value: string }
+interface EquipmentDraft { name: string; dataFields: DataField[] }
+
 function Add() {
     const [labs, setLabs] = useState<Lab[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
@@ -23,6 +26,8 @@ function Add() {
     const [selectedLabId, setSelectedLabId] = useState<string>('');
     const [dataFieldCount, setDataFieldCount] = useState<number>(0);
     const [reccomendedKeys, setReccomendedKeys] = useState<string[]>([]);
+    const [labDataFields, setLabDataFields] = useState<DataField[]>([]);
+    const [equipmentList, setEquipmentList] = useState<EquipmentDraft[]>([]);
 
     useEffect(() => {
         const fetchApi = async () => {
@@ -73,6 +78,45 @@ function Add() {
         }
     };
 
+    // Lab's own data fields
+    const addLabDataField = () => setLabDataFields([...labDataFields, { key: '', value: '' }]);
+
+    const removeLabDataField = (i: number) =>
+        setLabDataFields(labDataFields.filter((_, idx) => idx !== i));
+
+    const updateLabDataField = (i: number, field: 'key' | 'value', value: string) =>
+        setLabDataFields(labDataFields.map((df, idx) => idx === i ? { ...df, [field]: value } : df));
+
+    // Equipment items nested inside the lab being created, each with its own data fields
+    const addEquipmentDraft = () =>
+        setEquipmentList([...equipmentList, { name: '', dataFields: [] }]);
+
+    const removeEquipmentDraft = (i: number) =>
+        setEquipmentList(equipmentList.filter((_, idx) => idx !== i));
+
+    const updateEquipmentName = (i: number, name: string) =>
+        setEquipmentList(equipmentList.map((eq, idx) => idx === i ? { ...eq, name } : eq));
+
+    const addEquipmentDataField = (i: number) =>
+        setEquipmentList(equipmentList.map((eq, idx) =>
+            idx === i ? { ...eq, dataFields: [...eq.dataFields, { key: '', value: '' }] } : eq
+        ));
+
+    const removeEquipmentDataField = (i: number, fi: number) =>
+        setEquipmentList(equipmentList.map((eq, idx) =>
+            idx === i ? { ...eq, dataFields: eq.dataFields.filter((_, dfi) => dfi !== fi) } : eq
+        ));
+
+    const updateEquipmentDataField = (i: number, fi: number, field: 'key' | 'value', value: string) =>
+        setEquipmentList(equipmentList.map((eq, idx) =>
+            idx === i
+                ? { ...eq, dataFields: eq.dataFields.map((df, dfi) => dfi === fi ? { ...df, [field]: value } : df) }
+                : eq
+        ));
+
+    const toDataObject = (fields: DataField[]) =>
+        Object.fromEntries(fields.map(f => [f.key.trim(), f.value.trim()]));
+
     const handleAddLabSubmit = () => {
 
         const labName = (document.getElementById(`lname`) as HTMLInputElement).value.trim();
@@ -82,20 +126,14 @@ function Add() {
             return;
         }
 
-        const dataFields: Record<string, string> = {};
-        for (let i = 0; i < dataFieldCount; i++) {
-            const key = document.getElementById(`key${i}`) as HTMLInputElement;
-            const dataField = document.getElementById(`dataField${i}`) as HTMLInputElement;
-
-            if (key && dataField) {
-                const trimmedKey = key.value.trim();
-                const trimmedDataField = dataField.value.trim();
-
-                dataFields[trimmedKey] = trimmedDataField;
-            }
-        }
-
-        const payload = { labName: labName, userDefinedDataFields: dataFields };
+        const payload = {
+            labName: labName,
+            userDefinedDataFields: toDataObject(labDataFields),
+            equipment: equipmentList.map(eq => ({
+                name: eq.name.trim(),
+                userDefinedDataFields: toDataObject(eq.dataFields),
+            })),
+        };
         console.log(payload);
         axios.post("http://localhost:3000/addLab", payload)
             .then(res => {
@@ -197,20 +235,49 @@ function Add() {
                                     <br></br><br></br>
                                     <label>Data Field(s)</label>
                                     <br></br>
-                                    <button type="button" onClick={addDataField}>
+                                    <button type="button" onClick={addLabDataField}>
                                         Add Data Field
                                     </button>
-                                    <button type="button" onClick={removeDataField}>
-                                        Remove Data Field
-                                    </button>
                                     <br></br>
-                                    {Array.from({ length: dataFieldCount }).map((_, i) => (
-                                        <>
-                                            <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]}></input>
-                                            <input type="text" id={`dataField${i}`} placeholder="value"></input>
-                                            <br></br>
-                                        </>
+                                    {labDataFields.map((df, i) => (
+                                        <div key={i}>
+                                            <input type="text" placeholder="key" value={df.key}
+                                                onChange={e => updateLabDataField(i, 'key', e.target.value)}></input>
+                                            <input type="text" placeholder="value" value={df.value}
+                                                onChange={e => updateLabDataField(i, 'value', e.target.value)}></input>
+                                            <button type="button" onClick={() => removeLabDataField(i)}>Remove</button>
+                                        </div>
                                     ))}
+
+                                    <br></br>
+                                    <label>Equipment for this Lab</label>
+                                    <br></br>
+                                    <button type="button" onClick={addEquipmentDraft}>
+                                        Add Equipment
+                                    </button>
+                                    {equipmentList.map((eq, i) => (
+                                        <div key={i} style={{ border: '1px solid gray', margin: '8px 0', padding: '8px' }}>
+                                            <label> Equipment Name </label>
+                                            <input type="text" placeholder="Equipment name" value={eq.name}
+                                                onChange={e => updateEquipmentName(i, e.target.value)}></input>
+                                            <button type="button" onClick={() => removeEquipmentDraft(i)}>Remove Equipment</button>
+                                            <br></br>
+                                            <button type="button" onClick={() => addEquipmentDataField(i)}>
+                                                Add Data Field
+                                            </button>
+                                            {eq.dataFields.map((df, fi) => (
+                                                <div key={fi}>
+                                                    <input type="text" placeholder="key" value={df.key}
+                                                        onChange={e => updateEquipmentDataField(i, fi, 'key', e.target.value)}></input>
+                                                    <input type="text" placeholder="value" value={df.value}
+                                                        onChange={e => updateEquipmentDataField(i, fi, 'value', e.target.value)}></input>
+                                                    <button type="button" onClick={() => removeEquipmentDataField(i, fi)}>Remove</button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ))}
+
+                                    <br></br>
                                     <button type="button" onClick={handleAddLabSubmit}> Add Lab </button>
                                 </form>
                             </>
