@@ -1,1 +1,6 @@
 node_modules/
+.env
+.env.*
+
+# Machine-specific compose overrides (local bind-mount paths)
+docker-compose.override.yml
