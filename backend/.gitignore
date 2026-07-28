@@ -1,5 +1,10 @@
 node_modules
 # Keep environment variables out of version control
 .env
+.env copy
+.env.*
+
+# Machine-specific compose overrides (local bind-mount paths)
+docker-compose.override.yml
 
 /src/generated/prisma
