@@ -97,12 +97,14 @@ function AddConfig() {
 
         const payload = { configName: configName, equipmentId: equipmentId, userDefinedDataFields: dataFields };
         console.log(payload);
-        axios.post("http://localhost:3000/addConfig/", payload)
-            .then(res => {
-                console.log("Config Posted");
-            }).catch(err => console.log(err.response.data))
-
-        toast.success('Successfully Created Config');
+        toast.promise(
+            axios.post("http://localhost:3000/addConfig/", payload),
+            {
+                loading: 'Creating config...',
+                success: 'Successfully Created Config',
+                error: (err) => err?.response?.data?.message ?? 'Failed to create config',
+            }
+        );
     };
 
     return (

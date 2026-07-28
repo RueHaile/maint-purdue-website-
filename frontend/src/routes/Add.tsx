@@ -135,12 +135,14 @@ function Add() {
             })),
         };
         console.log(payload);
-        axios.post("http://localhost:3000/addLab", payload)
-            .then(res => {
-                console.log("Lab Posted");
-            }).catch(err => console.log(err.response.data))
-
-        toast.success('Successfully Created Lab');
+        toast.promise(
+            axios.post("http://localhost:3000/addLab", payload),
+            {
+                loading: 'Creating lab...',
+                success: 'Successfully Created Lab',
+                error: (err) => err?.response?.data?.message ?? 'Failed to create lab',
+            }
+        );
     };
 
     const handleAddEquipmentSubmit = () => {
@@ -167,11 +169,14 @@ function Add() {
 
         const payload = { equipmentName: equipmentName, labId: selectedLabId, userDefinedDataFields: dataFields };
         console.log(payload);
-        axios.post("http://localhost:3000/addEquipment", payload)
-            .then(res => {
-                console.log("Equipment Posted");
-            }).catch(err => console.log(err.response.data))
-        toast.success('Successfully Created Equipment');
+        toast.promise(
+            axios.post("http://localhost:3000/addEquipment", payload),
+            {
+                loading: 'Creating equipment...',
+                success: 'Successfully Created Equipment',
+                error: (err) => err?.response?.data?.message ?? 'Failed to create equipment',
+            }
+        );
     };
 
     if (loading) return <div className="loading">Loading...</div>;
