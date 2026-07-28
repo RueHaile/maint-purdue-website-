@@ -22,7 +22,7 @@ interface Configuration {
 
 interface EquipmentDetails {
     id: string;
-    name: string;
+    equipmentName: string;
     userDefinedDataFields: JSON;
     operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
     createdAt: string;
@@ -42,7 +42,7 @@ function EquipmentPage() {
         axios.get<EquipmentDetails>(`http://localhost:3000/api/equipment/${equipmentId}`)
             .then(res => {
                 setEq(res.data);
-                document.title = `${res.data.name || 'Equipment'} - Details`;
+                document.title = `${res.data.equipmentName || 'Equipment'} - Details`;
             })
             .catch(err => console.error(err))
             .finally(() => setLoading(false));
@@ -92,7 +92,7 @@ function EquipmentPage() {
 
                 <div className="equipment">
                     <div className="equipment-header">
-                        <h2>{eq.name || 'Unnamed Equipment'}</h2>
+                        <h2>{eq.equipmentName || 'Unnamed Equipment'}</h2>
                         <p>&nbsp;&nbsp;&nbsp;&nbsp;</p>
                         <span className={`status-badge ${eq.operationStatus.toLowerCase()}`}>
                             {eq.operationStatus}

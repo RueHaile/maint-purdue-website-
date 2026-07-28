@@ -93,6 +93,10 @@ body {
   text-align: left;
 }
 
+.required-asterisk {
+  color: red;
+}
+
 table {
   border-collapse: collapse;
   width: 100%;
