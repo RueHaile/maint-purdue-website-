@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/authContext';
+import logo from '../assets/BechtelLogo.png'
 
 function AppBanner() {
     const { user, logout } = useAuth();
@@ -12,7 +13,7 @@ function AppBanner() {
 
     return (
         <div className="Banner">
-            <Link to="/" className="banner-title">Maintenance Tracker </Link>
+            <Link to="/" className="banner-title"> <img src={logo} /> BIDC Equipment Tracking </Link>
             {user && (
                 <Link to={`/users/${user.id}`} className="banner-user">
                     {user.email}

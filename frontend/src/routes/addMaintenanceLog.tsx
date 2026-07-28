@@ -6,6 +6,7 @@ import '../App.css';
 import apiClient from '../api/client';
 import { useAuth } from '../context/authContext';
 import EquipmentPage from './Equipment';
+import AppBanner from '../components/AppBanner';
 
 interface LabDetails {
     id: string;
@@ -178,9 +179,7 @@ function AddMaintenanceLog() {
 
     return (
         <div className="dashboard-container">
-            <div className="Banner">
-                <Link to="/">Maintenance Tracker 3000</Link>
-            </div>
+            <AppBanner></AppBanner>
 
             <div>
                 <div className="addLog">

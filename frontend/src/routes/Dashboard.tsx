@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Component } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
+import AppBanner from '../components/AppBanner';
 
 interface EquipmentData {
     id: string;
@@ -74,11 +75,7 @@ function Dashboard() {
 
     return (
         <div className="dashboard-container">
-            <div className="Banner">
-                <header>
-                    <Link to="/">Maintenance Tracker 3000</Link>
-                </header>
-            </div>
+            <AppBanner></AppBanner>
 
             <div className="dashboard-body">
                 <div className="sidebar-left">

@@ -3,6 +3,7 @@ import toast, { Toaster } from 'react-hot-toast';
 import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
+import AppBanner from '../components/AppBanner';
 
 interface Lab {
     id: string;
@@ -140,9 +141,7 @@ function Add() {
 
     return (
         <div className="dashboard-container">
-            <div className="Banner">
-                <Link to="/">Maintenance Tracker 3000</Link>
-            </div>
+            <AppBanner></AppBanner>
 
             <div className="dashboard-body">
                 <div className="sidebar-left">
