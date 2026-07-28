@@ -1,8 +1,0 @@
-services:
-  backend_app:
-    volumes:
-      # Must be /usr/src — that is the WORKDIR in backend/Dockerfile and the
-      # path the base compose file binds. Mounting at /app leaves the stale
-      # /usr/src bind in place, so nodemon runs code that isn't yours.
-      - /mnt/c/Users/hailer/MaintenanceTracking/backend:/usr/src
-      - /usr/src/node_modules
