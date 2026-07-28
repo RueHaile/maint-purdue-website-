@@ -193,7 +193,7 @@ function Add() {
                         {selectedValue.localeCompare("lab") === 0 ? (
                             <>
                                 <form>
-                                    <label> Lab Name <span className="required-asterisk">*</span></label>
+                                    <label> Lab Name <span className="required-asterisk">* {" "}</span></label>
                                     <input type="text" id="lname"></input>
                                     <br></br><br></br>
                                     <label>Data Field(s)</label>
@@ -233,7 +233,7 @@ function Add() {
                                     {/* only allows user to add equipment if lab is selected */}
                                     {selectedLabId.localeCompare("") !== 0 &&
 
-                                        <><label> Equipment Name <span className="required-asterisk">*</span></label><input type="text" id="ename"></input><br></br><br></br><label>Data Field(s)</label><br></br><button type="button" onClick={addDataField}>
+                                        <><label> Equipment Name <span className="required-asterisk">* {" "}</span></label><input type="text" id="ename"></input><br></br><br></br><label>Data Field(s)</label><br></br><button type="button" onClick={addDataField}>
                                             Add Data Field
                                         </button><button type="button" onClick={removeDataField}>
                                                 Remove Data Field
