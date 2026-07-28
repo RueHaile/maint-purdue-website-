@@ -3,6 +3,7 @@ import toast, { Toaster } from 'react-hot-toast';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
+import AppBanner from '../components/AppBanner';
 
 interface LabDetails {
     id: string;
@@ -79,7 +80,7 @@ function AddConfig() {
     const handleSubmit = () => {
 
         const configName = (document.getElementById(`cname`) as HTMLInputElement).value.trim();
-        const interval = (document.getElementById(`cint`) as HTMLInputElement).value.trim();
+        // const interval = (document.getElementById(`cint`) as HTMLInputElement).value.trim();
 
         const dataFields: Record<string, string> = {};
         for (let i = 0; i < dataFieldCount; i++) {
@@ -94,7 +95,7 @@ function AddConfig() {
             }
         }
 
-        const payload = { configName: configName, equipmentId: equipmentId, maintenanceInterval: interval, userDefinedDataFields: dataFields };
+        const payload = { configName: configName, equipmentId: equipmentId, userDefinedDataFields: dataFields };
         console.log(payload);
         axios.post("http://localhost:3000/addConfig/", payload)
             .then(res => {
@@ -106,9 +107,7 @@ function AddConfig() {
 
     return (
         <div className="dashboard-container">
-            <div className="Banner">
-                <Link to="/">Maintenance Tracker 3000</Link>
-            </div>
+            <AppBanner></AppBanner>
 
             <div className="dashboard-body">
                 <div className="sidebar-left">
@@ -204,7 +203,7 @@ function AddConfig() {
                                 </tr>
                                 <tr>
                                     <th>Maintenance Task</th>
-                                    <th> Scheduled for</th>
+                                    <th> Actions </th>
                                 </tr>
 
                             </thead>
@@ -264,9 +263,9 @@ function AddConfig() {
                             <>
                                 <label> Config Name: </label>
                                 <input type="text" id="cname"></input>
-                                <br></br><br></br>
+                                {/* <br></br><br></br>
                                 <label> Maintenance Interval: (optional) </label>
-                                <input type="number" id="cint"></input>
+                                <input type="number" id="cint"></input> */}
                                 <br></br><br></br>
                                 <label>Data Field(s):</label>
                                 <br></br>
