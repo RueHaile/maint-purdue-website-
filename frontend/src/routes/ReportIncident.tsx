@@ -117,14 +117,18 @@ function ReportIncidentPage() {
 
 
             console.log(payload);
-            axios.post("http://localhost:3000/addIncidentReport/", payload)
-                .then(() => {
-                    console.log("Incident Report Posted");
-                }).catch(err => console.log(err.response.data))
-            toast.success('Incident Report Successfully Created');
+            if (title.localeCompare("") === 0) throw new Error("Name Required");
+            toast.promise(
+                axios.post("http://localhost:3000/addIncidentReport/", payload),
+                {
+                    loading: 'Creating log...',
+                    success: 'Successfully Created Incident Report',
+                    error: (err) => err?.response?.data?.message ?? 'Failed to create incident report',
+                }
+            );
 
-        } catch {
-            toast.error
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : 'Title Required');
         }
     };
 
