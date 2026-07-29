@@ -29,7 +29,7 @@ services:
       - "3000:3000"
       - "5555:5555"
     volumes:
-      - .:/usr/src
+      - ${LOCAL_WORKSPACE_FOLDER}/backend:/usr/src
       - /usr/src/node_modules
     environment:
       - PORT=${PORT}
