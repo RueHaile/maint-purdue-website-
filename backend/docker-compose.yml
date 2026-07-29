@@ -25,7 +25,7 @@ services:
     build: .
     # for development only
     # command: sh -c "npx prisma db push --accept-data-loss && npm run start"
-    command: sh -c "pwd && ls -la && ls -la prisma && npx prisma db push --schema=/app/prisma/schema.prisma --accept-data-loss && npm run start"
+    command: sh -c "npx prisma db push --schema=/app/prisma/schema.prisma --force-reset --accept-data-loss && npm run start"
     container_name: node_backend_container
     restart: always
     env_file: ../.env
