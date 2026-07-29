@@ -6,5 +6,4 @@ node_modules
 
 # Machine-specific compose overrides (local bind-mount paths)
 docker-compose.override.yml
-
 /src/generated/prisma
