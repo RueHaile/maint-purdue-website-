@@ -38,6 +38,13 @@ router.get('/:equipmentId', async (req, res) => {
                     orderBy: {
                         name: 'asc'
                     }
+                },
+                incidentReports: {
+                    select: {
+                        id: true,
+                        title: true,
+                        createdAt: true,
+                    }
                 }
             }
         });
