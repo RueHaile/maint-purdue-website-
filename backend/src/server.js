@@ -11,6 +11,7 @@ import addLog from './routes/addLog.js';
 import addConfig from './routes/addConfig.js';
 import addLab from './routes/addLab.js';
 import addEquipment from './routes/addEquipment.js';
+// import addIncidentReport from './route/addIncidentReport.js';
 
 import authRoutes from './routes/authRoutes.js';
 import cookieParser from "cookie-parser";
@@ -40,6 +41,7 @@ app.use('/addConfig', addConfig); //used to add/post config
 app.use('/addLog', addLog);
 app.use('/addLab', addLab);
 app.use('/addEquipment', addEquipment);
+// app.use('/addIncidentReport', addIncidentReport);
 
 const PORT = 3000;
 const server = app.listen(PORT, () => {
