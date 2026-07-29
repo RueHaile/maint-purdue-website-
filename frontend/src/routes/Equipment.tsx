@@ -31,6 +31,13 @@ interface EquipmentDetails {
     lab: LabDetails;
     logs?: MaintenanceLog[];
     configs?: Configuration[];
+    incidentReports: IncidentReport[];
+}
+
+interface IncidentReport {
+    id: string;
+    title: string;
+    createdAt: string;
 }
 
 function EquipmentPage() {
@@ -190,7 +197,7 @@ function EquipmentPage() {
                             <thead>
                                 <tr>
                                     <th>Maintenance Logs</th>
-                                    <th><Link to={`/addMaintenanceLog/${eq.id}`}>Add Maintenance Log</Link></th>
+                                    <th style={{ textAlign: 'right' }} ><Link to={`/addMaintenanceLog/${eq.id}`}>Add Maintenance Log</Link></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -207,6 +214,35 @@ function EquipmentPage() {
                                                 {new Date(log.createdAt).toLocaleDateString()}
                                             </td>
                                             <td>{log.title}</td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div className="logs-container">
+                        <table className="full-width-table">
+                            <thead>
+                                <tr>
+                                    <th>Incident Reports</th>
+                                    <th style={{ textAlign: 'right' }}><Link to={`/reportIncident/${eq.id}`}> Add Incident Report</Link></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {!eq.incidentReports || eq.incidentReports.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={2}>
+                                            No Incident Reports recorded for this equipment.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    eq.incidentReports.map((incidentReport) => (
+                                        <tr key={incidentReport.id}>
+                                            <td className="label-col">
+                                                {new Date(incidentReport.createdAt).toLocaleDateString()}
+                                            </td>
+                                            <td>{incidentReport.title}</td>
                                         </tr>
                                     ))
                                 )}
