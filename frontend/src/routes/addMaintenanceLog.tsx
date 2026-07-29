@@ -127,11 +127,14 @@ function AddMaintenanceLog() {
 
                 console.log(payload);
                 if (logName.localeCompare("") === 0) throw new Error("Name Required");
-                axios.post("http://localhost:3000/addLog/", payload)
-                    .then(() => {
-                        console.log("Config Posted");
-                    }).catch(err => console.log(err.response.data))
-                toast.success('Successfully Created Log');
+                toast.promise(
+                    axios.post("http://localhost:3000/addLog/", payload),
+                    {
+                        loading: 'Creating log...',
+                        success: 'Successfully Created Log',
+                        error: (err) => err?.response?.data?.message ?? 'Failed to create log',
+                    }
+                );
             }
             else {
                 const payload = {
@@ -145,14 +148,17 @@ function AddMaintenanceLog() {
 
                 console.log(payload);
                 if (logName.localeCompare("") === 0) throw new Error("Name Required");
-                axios.post("http://localhost:3000/addLog/", payload)
-                    .then(() => {
-                        console.log("Config Posted");
-                    }).catch(err => console.log(err.response.data))
-                toast.success('Successfully Created Log');
+                toast.promise(
+                    axios.post("http://localhost:3000/addLog/", payload),
+                    {
+                        loading: 'Creating log...',
+                        success: 'Successfully Created Log',
+                        error: (err) => err?.response?.data?.message ?? 'Failed to create log',
+                    }
+                );
             }
-        } catch {
-            toast.error
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : 'Name Required');
         }
     };
 
