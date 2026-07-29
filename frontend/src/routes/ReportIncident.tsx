@@ -141,11 +141,6 @@ function ReportIncidentPage() {
                 <div className="addLog">
                     <>
                         <label>{eq.name} Incident Report</label>
-                        {/* <h2><Link to={`/equipment/${equipmentId}`}>⬅{eq.name}</Link></h2>
-                        <label> Change Equipment </label>
-                        {lab?.equipment.map((equipment) => (
-                            <p><button><Link to={`/addMaintenanceLog/${equipment.id}`}>{equipment.name}</Link></button></p>
-                        ))} */}
 
                         <form>
                             <br></br>

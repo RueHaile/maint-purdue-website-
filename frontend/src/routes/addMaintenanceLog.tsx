@@ -62,7 +62,6 @@ function AddMaintenanceLog() {
 
     useEffect(() => {
         if (!equipmentId) return;
-        // sends a get request to backend for api
         axios.get<EquipmentDetails>(`http://localhost:3000/api/addMaintenanceLog/${equipmentId}`)
             .then(res => {
                 setEq(res.data);
@@ -112,7 +111,6 @@ function AddMaintenanceLog() {
             if (isSTSelected) {
                 const scheduledTaskId = (document.getElementById(`scheduledTask`) as HTMLInputElement).value.trim();
                 const STStatus = (document.getElementById(`tStatus`) as HTMLInputElement).value.trim();
-                // const userId = 
 
                 const payload = {
                     logName: logName,
@@ -191,9 +189,6 @@ function AddMaintenanceLog() {
                                 </select>
                                 {
                                     selectedConfig && (
-                                        // <pre>
-                                        //     {JSON.stringify(selectedConfig, null, 2)}
-                                        // </pre>
 
                                         <><br></br><br></br>
                                             <div margin-left="50px">
