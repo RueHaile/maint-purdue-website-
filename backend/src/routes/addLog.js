@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
+import { authMiddleware } from '../middleware/authMiddleware.js';
+import { requireRole } from '../middleware/requireRole.js';
 
 const router = Router();
 const prisma = new PrismaClient();
 
-router.post('/', async (req, res) => {
+router.post('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req, res) => {
     try {
         const {
             logName,
@@ -14,8 +16,8 @@ router.post('/', async (req, res) => {
             scheduledTaskId,
             scheduledTaskStatus,
             userDefinedDataFields,
-            userId
         } = req.body;
+        const userId = req.user.id;
 
         const id = uuidv4();
 

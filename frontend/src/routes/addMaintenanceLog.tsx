@@ -126,7 +126,7 @@ function AddMaintenanceLog() {
                 console.log(payload);
                 if (logName.localeCompare("") === 0) throw new Error("Name Required");
                 toast.promise(
-                    axios.post("http://localhost:3000/addLog/", payload),
+                    apiClient.post("/addLog/", payload),
                     {
                         loading: 'Creating log...',
                         success: 'Successfully Created Log',
@@ -147,7 +147,7 @@ function AddMaintenanceLog() {
                 console.log(payload);
                 if (logName.localeCompare("") === 0) throw new Error("Name Required");
                 toast.promise(
-                    axios.post("http://localhost:3000/addLog/", payload),
+                    apiClient.post("/addLog/", payload),
                     {
                         loading: 'Creating log...',
                         success: 'Successfully Created Log',

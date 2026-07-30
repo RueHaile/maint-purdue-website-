@@ -19,6 +19,8 @@ async function main() {
         data: {
             email: 'admin@purdue.edu',
             password: hashedPassword,
+            fullName: 'Alex Administrator',
+            studentId: 'A00000001',
             role: 'ADMIN',
             archiveStatus: 'ACTIVE',
         },
@@ -28,6 +30,8 @@ async function main() {
         data: {
             email: 'student@purdue.edu',
             password: hashedPassword,
+            fullName: 'Sam Student',
+            studentId: 'A00000002',
             role: 'STUDENT',
             archiveStatus: 'ACTIVE',
         },
@@ -37,6 +41,8 @@ async function main() {
         data: {
             email: 'peermentor@purdue.edu',
             password: hashedPassword,
+            fullName: 'Priya Mentor',
+            studentId: 'A00000003',
             role: 'PEER_MENTOR',
             archiveStatus: 'ACTIVE',
         },
@@ -46,6 +52,8 @@ async function main() {
         data: {
             email: 'student2@purdue.edu',
             password: hashedPassword,
+            fullName: 'Jordan Learner',
+            studentId: 'A00000004',
             role: 'STUDENT',
             archiveStatus: 'ACTIVE',
         },
@@ -55,6 +63,8 @@ async function main() {
         data: {
             email: 'student3@purdue.edu',
             password: hashedPassword,
+            fullName: 'Riley Scholar',
+            studentId: 'A00000005',
             role: 'STUDENT',
             archiveStatus: 'ACTIVE',
         },
@@ -64,6 +74,8 @@ async function main() {
         data: {
             email: 'admin2@purdue.edu',
             password: hashedPassword,
+            fullName: 'Morgan Overseer',
+            studentId: 'A00000006',
             role: 'ADMIN',
             archiveStatus: 'ACTIVE',
         },
@@ -244,6 +256,25 @@ async function main() {
             });
         }
     }
+
+    await prisma.peerMentorApplication.create({
+        data: {
+            applicantId: studentUser2.id,
+            labId: woodshopLab.id,
+            reviewingAdminId: adminUser.id,
+            status: 'PENDING',
+        },
+    });
+
+    await prisma.peerMentorApplication.create({
+        data: {
+            applicantId: studentUser3.id,
+            labId: electronicsLab.id,
+            reviewingAdminId: adminUser2.id,
+            status: 'DENIED',
+            reviewedAt: new Date(),
+        },
+    });
 
     console.log('Maker Space database seeded successfully.');
 }

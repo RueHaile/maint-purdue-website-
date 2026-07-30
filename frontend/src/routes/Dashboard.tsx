@@ -85,15 +85,17 @@ function Dashboard() {
 
             <div className="dashboard-body">
                 <div className="sidebar-left">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>
-                                    <Link to="/add"> Add </Link>
-                                </th>
-                            </tr>
-                        </thead>
-                    </table>
+                    {user?.role === 'ADMIN' && (
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <Link to="/add"> Add </Link>
+                                    </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    )}
                     <table>
                         <thead>
                             <tr>
@@ -126,20 +128,39 @@ function Dashboard() {
                                         <Link to="/users">Users</Link>
                                     </th>
                                 </tr>
+                                <tr>
+                                    <th>
+                                        <Link to="/applications">Applications</Link>
+                                    </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    )}
+
+                    {user?.role === 'STUDENT' && (
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <Link to="/apply-peer-mentor">Apply to be Peer Mentor</Link>
+                                    </th>
+                                </tr>
                             </thead>
                         </table>
                     )}
                 </div>
 
                 <div className="equipment">
-                    <div className="dashboard-toolbar">
-                        <div className="view-toggle">
-                            <button type="button" className={view === 'table' ? 'active' : ''} onClick={() => setView('table')}>Table</button>
-                            <button type="button" className={view === 'calendar' ? 'active' : ''} onClick={() => setView('calendar')}>Calendar</button>
+                    {user?.role !== 'STUDENT' && (
+                        <div className="dashboard-toolbar">
+                            <div className="view-toggle">
+                                <button type="button" className={view === 'table' ? 'active' : ''} onClick={() => setView('table')}>Table</button>
+                                <button type="button" className={view === 'calendar' ? 'active' : ''} onClick={() => setView('calendar')}>Calendar</button>
+                            </div>
                         </div>
-                    </div>
+                    )}
 
-                    {view === 'table' && (
+                    {(view === 'table' || user?.role === 'STUDENT') && (
                         <table>
                             <thead>
                                 <tr>

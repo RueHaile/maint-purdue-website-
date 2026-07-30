@@ -12,6 +12,7 @@ export type AuthUser = {
     id: string | number;
     email: string;
     role?: "ADMIN" | "PEER_MENTOR" | "STUDENT";
+    fullName?: string;
 };
 
 type AuthResponse = {
@@ -33,12 +34,20 @@ type MeResponse = {
     };
 };
 
+type RegisterInput = {
+    fullName: string;
+    studentId: string;
+    email: string;
+    password: string;
+};
+
 type AuthContextValue = {
     user: AuthUser | null;
     token: string | null;
     isAuthenticated: boolean;
     isInitializing: boolean;
     login: (email: string, password: string) => Promise<void>;
+    register: (input: RegisterInput) => Promise<void>;
     logout: () => Promise<void>;
 };
 
@@ -106,6 +115,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(response.data.data.user);
     };
 
+    const register = async (input: RegisterInput) => {
+        const response: AuthResponse = await apiClient.post("/auth/register", input);
+
+        setToken(response.data.data.token);
+        setUser(response.data.data.user);
+    };
 
     const logout = async () => {
         try {
@@ -123,6 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             isAuthenticated: Boolean(token),
             isInitializing,
             login,
+            register,
             logout,
         }),
         [user, token, isInitializing],

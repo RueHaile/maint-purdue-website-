@@ -13,6 +13,8 @@ import addLab from './routes/addLab.js';
 import addEquipment from './routes/addEquipment.js';
 import addIncidentReport from './routes/addIncidentReport.js';
 import usersAPI from './routes/usersAPI.js';
+import adminsAPI from './routes/adminsAPI.js';
+import peerMentorApplications from './routes/peerMentorApplications.js';
 
 import authRoutes from './routes/authRoutes.js';
 import cookieParser from "cookie-parser";
@@ -39,6 +41,8 @@ app.use('/api/equipment', equipmentAPI);
 app.use('/api/addConfig', addConfigAPI); //used to get the api for the frontend
 app.use('/api/addMaintenanceLog', addMaintenanceLogAPI)
 app.use('/api/users', usersAPI);
+app.use('/api/admins', adminsAPI);
+app.use('/api/peer-mentor-applications', peerMentorApplications);
 app.use('/addConfig', addConfig); //used to add/post config
 app.use('/addLog', addLog);
 app.use('/addLab', addLab);

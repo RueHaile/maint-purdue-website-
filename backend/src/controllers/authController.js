@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { generateToken } from "../utils/generateToken.js";
 
 const register = async (req, res) => {
-    const { email, password } = req.body;
+    const { email, password, fullName, studentId } = req.body;
 
     // Check if user already exists
     const userExists = await prisma.user.findUnique({
@@ -20,11 +20,13 @@ const register = async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    // Create User
+    // Create User — everyone self-registers as a STUDENT (schema default). promotion to PEER_MENTOR happens via the admin-reviewed application flow.
     const user = await prisma.user.create({
         data: {
             email,
             password: hashedPassword,
+            fullName,
+            studentId,
         },
     });
 
@@ -38,6 +40,7 @@ const register = async (req, res) => {
                 id: user.id,
                 email: email,
                 role: user.role,
+                fullName: user.fullName,
             },
             token,
         },
@@ -74,6 +77,7 @@ const login = async (req, res) => {
                 id: user.id,
                 email: email,
                 role: user.role,
+                fullName: user.fullName,
             },
             token,
         },
@@ -99,6 +103,7 @@ const getMe = async (req, res) => {
                 id: req.user.id,
                 email: req.user.email,
                 role: req.user.role,
+                fullName: req.user.fullName,
             },
         },
     });

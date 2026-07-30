@@ -3,7 +3,6 @@ import toast, { Toaster } from 'react-hot-toast';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
-import apiClient from '../api/client';
 import { useAuth } from '../context/authContext';
 import EquipmentPage from './Equipment';
 import AppBanner from '../components/AppBanner';
