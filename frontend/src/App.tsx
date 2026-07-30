@@ -5,11 +5,12 @@ import Add from './routes/Add';
 import AddConfigPage from "./routes/addConfig"
 import AddMaintenanceLog from './routes/addMaintenanceLog';
 import ReportIncidentPage from './routes/ReportIncident';
-// import UsersList from './routes/UsersList';
-// import UserProfile from './routes/UserProfile';
+import UsersList from './routes/UsersList';
+import UserProfile from './routes/UserProfile';
 import Login from "./routes/login"
 import { AuthProvider } from './context/authContext';
 import ProtectedRoute from './components/ProtecteedRoute';
+import AdminRoute from './components/AdminRoute';
 
 function App() {
   return (
@@ -73,22 +74,22 @@ function App() {
               </ProtectedRoute>
             }
           />
-          {/* <Route
+          <Route
             path="/users"
             element={
-              <ProtectedRoute>
+              <AdminRoute>
                 <UsersList />
-              </ProtectedRoute>
+              </AdminRoute>
             }
-          /> */}
-          {/* <Route
+          />
+          <Route
             path="/users/:userId"
             element={
-              <ProtectedRoute>
+              <AdminRoute>
                 <UserProfile />
-              </ProtectedRoute>
+              </AdminRoute>
             }
-          /> */}
+          />
           <Route path="*" element={<h2>404: Page Not Found</h2>} />
         </Routes>
       </Router>

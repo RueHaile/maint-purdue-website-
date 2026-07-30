@@ -4,6 +4,7 @@ import axios from 'axios';
 import MaintenanceCalendar from '../components/MaintenanceCalendar';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
+import { useAuth } from '../context/authContext';
 
 interface EquipmentData {
     id: string;
@@ -37,6 +38,7 @@ function Dashboard() {
     const [error, setError] = useState<string | null>(null);
     const [view, setView] = useState<ViewMode>('table');
     const { labId } = useParams<{ labId: string }>();
+    const { user } = useAuth();
 
     useEffect(() => {
         const fetchApi = async () => {
@@ -115,6 +117,18 @@ function Dashboard() {
                             ))}
                         </tbody>
                     </table>
+
+                    {user?.role === 'ADMIN' && (
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <Link to="/users">Users</Link>
+                                    </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    )}
                 </div>
 
                 <div className="equipment">
