@@ -42,16 +42,19 @@ function AddConfig() {
     const [dataFieldCount, setDataFieldCount] = useState<number>(1);
     const [reccomendedKeys, setReccomendedKeys] = useState<string[]>(["Description"]);
 
-    useEffect(() => {
-        if (!equipmentId) return;
+    const loadEquipment = () => {
+        if (!equipmentId) return Promise.resolve();
         // sends a get request to backend for api
-        axios.get<EquipmentDetails>(`http://localhost:3000/api/addConfig/${equipmentId}`)
+        return axios.get<EquipmentDetails>(`http://localhost:3000/api/addConfig/${equipmentId}`)
             .then(res => {
                 setEq(res.data);
                 document.title = `${res.data.equipmentName || 'Equipment'} - Details`;
             })
-            .catch(err => console.error(err))
-            .finally(() => setLoading(false));
+            .catch(err => console.error(err));
+    };
+
+    useEffect(() => {
+        loadEquipment().finally(() => setLoading(false));
     }, [equipmentId]);
 
 
@@ -80,10 +83,12 @@ function AddConfig() {
 
     const handleSubmit = () => {
 
-        const configName = (document.getElementById(`cname`) as HTMLInputElement).value.trim();
+        const cnameInput = document.getElementById(`cname`) as HTMLInputElement;
+        const configName = cnameInput.value.trim();
         // const interval = (document.getElementById(`cint`) as HTMLInputElement).value.trim();
 
         const dataFields: Record<string, string> = {};
+        const dataFieldInputs: HTMLInputElement[] = [];
         for (let i = 0; i < dataFieldCount; i++) {
             const key = document.getElementById(`key${i}`) as HTMLInputElement;
             const dataField = document.getElementById(`dataField${i}`) as HTMLInputElement;
@@ -93,6 +98,7 @@ function AddConfig() {
                 const trimmedDataField = dataField.value.trim();
 
                 dataFields[trimmedKey] = trimmedDataField;
+                dataFieldInputs.push(key, dataField);
             }
         }
 
@@ -105,7 +111,11 @@ function AddConfig() {
                 success: 'Successfully Created Config',
                 error: (err) => err?.response?.data?.message ?? 'Failed to create config',
             }
-        );
+        ).then(() => {
+            cnameInput.value = '';
+            dataFieldInputs.forEach(input => input.value = '');
+            loadEquipment();
+        }).catch(() => { });
     };
 
     return (
