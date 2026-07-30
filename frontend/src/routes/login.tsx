@@ -201,7 +201,7 @@ function LoginStandalone() {
                             />
                             Remember me
                         </label>
-
+                        <Link to="/register" className="auth-link">Create an account</Link>
                     </div>
 
                     <div>

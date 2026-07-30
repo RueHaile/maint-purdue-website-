@@ -6,11 +6,16 @@ import AddConfigPage from "./routes/addConfig"
 import AddMaintenanceLog from './routes/addMaintenanceLog';
 import ReportIncidentPage from './routes/ReportIncident';
 import ConfigInfoPage from './routes/ConfigurationInfoPage';
-// import UsersList from './routes/UsersList';
-// import UserProfile from './routes/UserProfile';
+import UsersList from './routes/UsersList';
+import UserProfile from './routes/UserProfile';
+import ApplyPeerMentor from './routes/ApplyPeerMentor';
+import Applications from './routes/Applications';
 import Login from "./routes/login"
+import Register from "./routes/Register"
 import { AuthProvider } from './context/authContext';
 import ProtectedRoute from './components/ProtecteedRoute';
+import AdminRoute from './components/AdminRoute';
+import RoleRoute from './components/RoleRoute';
 
 function App() {
   return (
@@ -18,6 +23,7 @@ function App() {
       <Router>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
           <Route
             path="/labs/:labId"
             element={
@@ -37,9 +43,25 @@ function App() {
           <Route
             path="/add"
             element={
-              <ProtectedRoute>
+              <AdminRoute>
                 <Add />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/apply-peer-mentor"
+            element={
+              <ProtectedRoute>
+                <ApplyPeerMentor />
               </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/applications"
+            element={
+              <AdminRoute>
+                <Applications />
+              </AdminRoute>
             }
           />
           <Route
@@ -59,19 +81,27 @@ function App() {
             }
           />
           <Route
+            path="/configInfo/:configId"
+            element={
+              <RoleRoute allow={["ADMIN", "PEER_MENTOR"]}>
+                <AddConfigPage />
+              </RoleRoute>
+            }
+          />
+          <Route
             path="/addConfig/:equipmentId"
             element={
-              <ProtectedRoute>
+              <RoleRoute allow={["ADMIN", "PEER_MENTOR"]}>
                 <AddConfigPage />
-              </ProtectedRoute>
+              </RoleRoute>
             }
           />
           <Route
             path="/addMaintenanceLog/:equipmentId"
             element={
-              <ProtectedRoute>
+              <RoleRoute allow={["ADMIN", "PEER_MENTOR"]}>
                 <AddMaintenanceLog />
-              </ProtectedRoute>
+              </RoleRoute>
             }
           />
           <Route
@@ -82,22 +112,22 @@ function App() {
               </ProtectedRoute>
             }
           />
-          {/* <Route
+          <Route
             path="/users"
             element={
-              <ProtectedRoute>
+              <AdminRoute>
                 <UsersList />
-              </ProtectedRoute>
+              </AdminRoute>
             }
-          /> */}
-          {/* <Route
+          />
+          <Route
             path="/users/:userId"
             element={
-              <ProtectedRoute>
+              <AdminRoute>
                 <UserProfile />
-              </ProtectedRoute>
+              </AdminRoute>
             }
-          /> */}
+          />
           <Route path="*" element={<h2>404: Page Not Found</h2>} />
         </Routes>
       </Router>

@@ -86,18 +86,21 @@ router.get('/dashboard/calendar', async (req, res) => {
                 date: log.createdAt,
                 equipmentId: log.equipment.id,
                 equipmentName: log.equipment.name,
+                taskName: log.title,
             })),
             ...incidents.map((incident) => ({
                 type: 'ISSUE_REPORTED',
                 date: incident.createdAt,
                 equipmentId: incident.equipment.id,
                 equipmentName: incident.equipment.name,
+                taskName: incident.title,
             })),
             ...dueTasks.map((task) => ({
                 type: task.dueDate < now ? 'MAINTENANCE_OVERDUE' : 'MAINTENANCE_DUE',
                 date: task.dueDate,
                 equipmentId: task.config.equipment.id,
                 equipmentName: task.config.equipment.name,
+                taskName: task.taskName,
             })),
         ].sort((a, b) => new Date(a.date) - new Date(b.date));
 

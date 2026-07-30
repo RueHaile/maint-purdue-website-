@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
+import { useAuth } from '../context/authContext';
 
 interface LabDetails {
     id: string;
@@ -44,6 +45,8 @@ function EquipmentPage() {
     const { equipmentId } = useParams<{ equipmentId: string }>();
     const [eq, setEq] = useState<EquipmentDetails | null>(null);
     const [loading, setLoading] = useState(true);
+    const { user } = useAuth();
+    const canManageEquipment = user?.role === 'ADMIN' || user?.role === 'PEER_MENTOR';
 
     useEffect(() => {
         if (!equipmentId) return;
@@ -164,7 +167,7 @@ function EquipmentPage() {
                             <thead>
                                 <tr>
                                     <th>Maintenance Configurations</th>
-                                    <th><Link to={`/addConfig/${eq.id}`}>Add Configuration</Link></th>
+                                    <th>{canManageEquipment && <Link to={`/addConfig/${eq.id}`}>Add Configuration</Link>}</th>
                                 </tr>
                                 <tr>
                                     <th>Maintenance Task</th>
@@ -197,7 +200,7 @@ function EquipmentPage() {
                             <thead>
                                 <tr>
                                     <th>Maintenance Logs</th>
-                                    <th style={{ textAlign: 'right' }} ><Link to={`/addMaintenanceLog/${eq.id}`}>Add Maintenance Log</Link></th>
+                                    <th style={{ textAlign: 'right' }}>{canManageEquipment && <Link to={`/addMaintenanceLog/${eq.id}`}>Add Maintenance Log</Link>}</th>
                                 </tr>
                             </thead>
                             <tbody>

@@ -19,6 +19,8 @@ async function main() {
         data: {
             email: 'admin@purdue.edu',
             password: hashedPassword,
+            fullName: 'Alex Administrator',
+            studentId: 'A00000001',
             role: 'ADMIN',
             archiveStatus: 'ACTIVE',
         },
@@ -28,10 +30,60 @@ async function main() {
         data: {
             email: 'student@purdue.edu',
             password: hashedPassword,
+            fullName: 'Sam Student',
+            studentId: 'A00000002',
             role: 'STUDENT',
             archiveStatus: 'ACTIVE',
         },
     });
+
+    const peerMentorUser = await prisma.user.create({
+        data: {
+            email: 'peermentor@purdue.edu',
+            password: hashedPassword,
+            fullName: 'Priya Mentor',
+            studentId: 'A00000003',
+            role: 'PEER_MENTOR',
+            archiveStatus: 'ACTIVE',
+        },
+    });
+
+    const studentUser2 = await prisma.user.create({
+        data: {
+            email: 'student2@purdue.edu',
+            password: hashedPassword,
+            fullName: 'Jordan Learner',
+            studentId: 'A00000004',
+            role: 'STUDENT',
+            archiveStatus: 'ACTIVE',
+        },
+    });
+
+    const studentUser3 = await prisma.user.create({
+        data: {
+            email: 'student3@purdue.edu',
+            password: hashedPassword,
+            fullName: 'Riley Scholar',
+            studentId: 'A00000005',
+            role: 'STUDENT',
+            archiveStatus: 'ACTIVE',
+        },
+    });
+
+    const adminUser2 = await prisma.user.create({
+        data: {
+            email: 'admin2@purdue.edu',
+            password: hashedPassword,
+            fullName: 'Morgan Overseer',
+            studentId: 'A00000006',
+            role: 'ADMIN',
+            archiveStatus: 'ACTIVE',
+        },
+    });
+
+    // Pool of users whose activity gets spread across the seeded maintenance logs
+    // so the admin "Users" view has more than two people to browse.
+    const allUsers = [adminUser, studentUser, peerMentorUser, studentUser2, studentUser3, adminUser2];
 
     const rapidPrototypingLab = await prisma.lab.create({
         data: {
@@ -142,6 +194,8 @@ async function main() {
     ];
 
     let taskCounter = 1;
+    let logUserCursor = 0;
+    let incidentUserCursor = 0;
 
     for (const eq of equipmentList) {
         const configs = [];
@@ -181,7 +235,7 @@ async function main() {
                 data: {
                     title: `${eq.name} - Maintenance Log ${i + 1}`,
                     equipmentId: eq.id,
-                    userId: i % 2 === 0 ? adminUser.id : studentUser.id,
+                    userId: allUsers[logUserCursor++ % allUsers.length].id,
                     scheduledTaskId: tasks[i].id,
                     configId: configs[i].id,
                     archiveStatus: 'ACTIVE',
@@ -195,13 +249,32 @@ async function main() {
                 data: {
                     title: `${eq.name} - Incident Report ${i + 1}`,
                     equipmentId: eq.id,
-                    userId: i === 0 ? adminUser.id : studentUser.id,
+                    userId: allUsers[incidentUserCursor++ % allUsers.length].id,
                     archiveStatus: 'ACTIVE',
                     userDefinedDataFields: { incidentNum: i + 1, severity: i === 2 ? 'High' : 'Low', notes: 'Routine check flag' },
                 },
             });
         }
     }
+
+    await prisma.peerMentorApplication.create({
+        data: {
+            applicantId: studentUser2.id,
+            labId: woodshopLab.id,
+            reviewingAdminId: adminUser.id,
+            status: 'PENDING',
+        },
+    });
+
+    await prisma.peerMentorApplication.create({
+        data: {
+            applicantId: studentUser3.id,
+            labId: electronicsLab.id,
+            reviewingAdminId: adminUser2.id,
+            status: 'DENIED',
+            reviewedAt: new Date(),
+        },
+    });
 
     console.log('Maker Space database seeded successfully.');
 }

@@ -4,6 +4,7 @@ import axios from 'axios';
 import MaintenanceCalendar from '../components/MaintenanceCalendar';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
+import { useAuth } from '../context/authContext';
 
 interface EquipmentData {
     id: string;
@@ -37,6 +38,7 @@ function Dashboard() {
     const [error, setError] = useState<string | null>(null);
     const [view, setView] = useState<ViewMode>('table');
     const { labId } = useParams<{ labId: string }>();
+    const { user } = useAuth();
 
     useEffect(() => {
         const fetchApi = async () => {
@@ -83,15 +85,17 @@ function Dashboard() {
 
             <div className="dashboard-body">
                 <div className="sidebar-left">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>
-                                    <Link to="/add"> Add </Link>
-                                </th>
-                            </tr>
-                        </thead>
-                    </table>
+                    {user?.role === 'ADMIN' && (
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <Link to="/add"> Add </Link>
+                                    </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    )}
                     <table>
                         <thead>
                             <tr>
@@ -115,17 +119,48 @@ function Dashboard() {
                             ))}
                         </tbody>
                     </table>
+
+                    {user?.role === 'ADMIN' && (
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <Link to="/users">Users</Link>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <Link to="/applications">Applications</Link>
+                                    </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    )}
+
+                    {user?.role === 'STUDENT' && (
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <Link to="/apply-peer-mentor">Apply to be Peer Mentor</Link>
+                                    </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    )}
                 </div>
 
                 <div className="equipment">
-                    <div className="dashboard-toolbar">
-                        <div className="view-toggle">
-                            <button type="button" className={view === 'table' ? 'active' : ''} onClick={() => setView('table')}>Table</button>
-                            <button type="button" className={view === 'calendar' ? 'active' : ''} onClick={() => setView('calendar')}>Calendar</button>
+                    {user?.role !== 'STUDENT' && (
+                        <div className="dashboard-toolbar">
+                            <div className="view-toggle">
+                                <button type="button" className={view === 'table' ? 'active' : ''} onClick={() => setView('table')}>Table</button>
+                                <button type="button" className={view === 'calendar' ? 'active' : ''} onClick={() => setView('calendar')}>Calendar</button>
+                            </div>
                         </div>
-                    </div>
+                    )}
 
-                    {view === 'table' && (
+                    {(view === 'table' || user?.role === 'STUDENT') && (
                         <table>
                             <thead>
                                 <tr>

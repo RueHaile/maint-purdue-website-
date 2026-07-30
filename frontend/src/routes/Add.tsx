@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
+import apiClient from '../api/client';
 
 interface Lab {
     id: string;
@@ -136,7 +137,7 @@ function Add() {
         };
         console.log(payload);
         toast.promise(
-            axios.post("http://localhost:3000/addLab", payload),
+            apiClient.post("/addLab", payload),
             {
                 loading: 'Creating lab...',
                 success: 'Successfully Created Lab',
@@ -170,7 +171,7 @@ function Add() {
         const payload = { equipmentName: equipmentName, labId: selectedLabId, userDefinedDataFields: dataFields };
         console.log(payload);
         toast.promise(
-            axios.post("http://localhost:3000/addEquipment", payload),
+            apiClient.post("/addEquipment", payload),
             {
                 loading: 'Creating equipment...',
                 success: 'Successfully Created Equipment',

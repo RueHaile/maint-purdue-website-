@@ -4,6 +4,7 @@ import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
+import apiClient from '../api/client';
 
 interface LabDetails {
     id: string;
@@ -98,7 +99,7 @@ function AddConfig() {
         const payload = { configName: configName, equipmentId: equipmentId, userDefinedDataFields: dataFields };
         console.log(payload);
         toast.promise(
-            axios.post("http://localhost:3000/addConfig/", payload),
+            apiClient.post("/addConfig/", payload),
             {
                 loading: 'Creating config...',
                 success: 'Successfully Created Config',

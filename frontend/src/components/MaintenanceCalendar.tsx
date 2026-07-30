@@ -13,7 +13,7 @@ interface CalendarEvent {
     date: string;
     equipmentId: string;
     equipmentName: string;
-    detail: string;
+    taskName: string;
 }
 
 const EVENT_COLOR: Record<CalendarEventType, string> = {
@@ -137,11 +137,11 @@ function MaintenanceCalendar({ labId }: MaintenanceCalendarProps) {
                                 <div
                                     key={idx}
                                     className="calendar-event"
-                                    title={`${event.equipmentName}: ${event.detail}`}
+                                    title={`${event.taskName} (${event.equipmentName})`}
                                     onClick={() => navigate(`/equipment/${event.equipmentId}`)}
                                 >
                                     <span className={`color-dot ${EVENT_COLOR[event.type]}`} />
-                                    {event.equipmentName}
+                                    {event.taskName}
                                 </div>
                             ))}
                         </div>
