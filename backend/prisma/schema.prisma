@@ -49,8 +49,8 @@ model User {
   logs            MaintenanceLog[]
   incidentReports IncidentReport[]
 
-  peerMentorApplications  PeerMentorApplication[] @relation("Applicant")
-  reviewedApplications    PeerMentorApplication[] @relation("ReviewingAdmin")
+  peerMentorApplications PeerMentorApplication[] @relation("Applicant")
+  reviewedApplications   PeerMentorApplication[] @relation("ReviewingAdmin")
 }
 
 model Lab {
@@ -61,7 +61,7 @@ model Lab {
   updatedAt             DateTime      @updatedAt
   archiveStatus         ArchiveStatus @default(ACTIVE)
 
-  equipment Equipment[]
+  equipment              Equipment[]
   peerMentorApplications PeerMentorApplication[]
 }
 
@@ -95,8 +95,8 @@ model Configuration {
   equipmentId String
   equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
 
-  tasks           ScheduledTask[]
-  maintenanceLogs MaintenanceLog[]
+  tasks ScheduledTask[]
+  logs  MaintenanceLog[]
 
   @@index([equipmentId])
 }
