@@ -5,6 +5,7 @@ import Add from './routes/Add';
 import AddConfigPage from "./routes/addConfig"
 import AddMaintenanceLog from './routes/addMaintenanceLog';
 import ReportIncidentPage from './routes/ReportIncident';
+import ConfigInfoPage from './routes/ConfigurationInfoPage';
 // import UsersList from './routes/UsersList';
 // import UserProfile from './routes/UserProfile';
 import Login from "./routes/login"
@@ -46,6 +47,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <EquipmentPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/configInfo/:configId"
+            element={
+              <ProtectedRoute>
+                <ConfigInfoPage />
               </ProtectedRoute>
             }
           />

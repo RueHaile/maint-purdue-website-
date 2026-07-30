@@ -5,6 +5,7 @@ import cors from "cors";
 
 import dashboardAPI from './routes/dashboardAPI.js';
 import equipmentAPI from './routes/equipmentAPI.js';
+import configApi from './routes/configAPI.js';
 import addConfigAPI from './routes/addConfigAPI.js';
 import addMaintenanceLogAPI from './routes/addLogAPI.js';
 import addLog from './routes/addLog.js';
@@ -35,6 +36,7 @@ app.use(cookieParser());
 app.use('/auth', authRoutes);
 app.use('/api', dashboardAPI);
 app.use('/api/equipment', equipmentAPI);
+app.use('/api/config', configApi);
 app.use('/api/addConfig', addConfigAPI); //used to get the api for the frontend
 app.use('/api/addMaintenanceLog', addMaintenanceLogAPI)
 app.use('/addConfig', addConfig); //used to add/post config

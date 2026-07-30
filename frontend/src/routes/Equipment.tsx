@@ -180,7 +180,7 @@ function EquipmentPage() {
                                 ) : (
                                     eq.configs?.map((config) => (
                                         <tr>
-                                            <td>{config.name}</td>
+                                            <td><Link to={`/configInfo/${config.id}`}>{config.name}</Link></td>
                                             {/* <td>{config.maintenanceIntervalHours} Hours</td> */}
                                             {/* <td>{new Date(config.scheduledTask).toLocaleString().substring(0, 9)}</td> */}
 
