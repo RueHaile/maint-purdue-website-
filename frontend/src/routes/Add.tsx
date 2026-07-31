@@ -235,6 +235,21 @@ function Add() {
                             ))}
                         </tbody>
                     </table>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>
+                                    <Link to="/users">Users</Link>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th>
+                                    <Link to="/applications">Applications</Link>
+                                </th>
+                            </tr>
+                        </thead>
+                    </table>
                 </div>
 
                 <div className="add">

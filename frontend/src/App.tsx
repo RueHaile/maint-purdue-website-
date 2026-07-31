@@ -6,6 +6,8 @@ import AddConfigPage from "./routes/addConfig"
 import AddMaintenanceLog from './routes/addMaintenanceLog';
 import ReportIncidentPage from './routes/ReportIncident';
 import ConfigInfoPage from './routes/ConfigurationInfoPage';
+import MaintenanceLogInfoPage from './routes/MaintenanceLogInfoPage';
+import IncidentReportInfoPage from './routes/IncidentReportInfoPage';
 import UsersList from './routes/UsersList';
 import UserProfile from './routes/UserProfile';
 import ApplyPeerMentor from './routes/ApplyPeerMentor';
@@ -86,6 +88,22 @@ function App() {
               <RoleRoute allow={["ADMIN", "PEER_MENTOR"]}>
                 <AddConfigPage />
               </RoleRoute>
+            }
+          />
+          <Route
+            path="/logInfo/:logId"
+            element={
+              <ProtectedRoute>
+                <MaintenanceLogInfoPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/incidentInfo/:incidentId"
+            element={
+              <ProtectedRoute>
+                <IncidentReportInfoPage />
+              </ProtectedRoute>
             }
           />
           <Route

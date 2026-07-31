@@ -9,10 +9,12 @@ const prisma = new PrismaClient();
 router.post('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req, res) => {
     try {
 
+        const { configName, equipmentId, startDate, intervalValue, intervalUnit, userDefinedDataFields } = req.body;
 
-        const { configName, equipmentId, maintenanceInterval, userDefinedDataFields } = req.body;
+        // A recurring schedule is optional — a config can be added without one.
+        const hasSchedule = Boolean(startDate && intervalValue && intervalUnit);
 
-        const equipmentUpdate = await prisma.Equipment.update({
+        await prisma.equipment.update({
             where: {
                 id: equipmentId
             },
@@ -21,6 +23,17 @@ router.post('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req
                     create: {
                         name: configName,
                         userDefinedDataFields: userDefinedDataFields,
+                        ...(hasSchedule && {
+                            startDate: new Date(startDate),
+                            intervalValue: Number(intervalValue),
+                            intervalUnit,
+                            tasks: {
+                                create: {
+                                    taskName: configName,
+                                    dueDate: new Date(startDate),
+                                }
+                            }
+                        }),
                     }
 
                 }
@@ -32,7 +45,7 @@ router.post('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req
         });
 
     } catch (error) {
-        console.error('Error in /addEquipment route:', error);
+        console.error('Error in /addConfig route:', error);
         return res.status(500).json({ error: 'Internal Server Error' });
     }
 });

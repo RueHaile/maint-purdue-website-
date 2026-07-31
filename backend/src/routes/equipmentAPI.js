@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
+import { escalateIfOverdue } from '../utils/scheduling.js';
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -19,6 +20,7 @@ router.get('/:equipmentId', async (req, res) => {
                     }
                 },
                 logs: {
+                    where: { archiveStatus: 'ACTIVE' },
                     select: {
                         id: true,
                         title: true,
@@ -29,17 +31,25 @@ router.get('/:equipmentId', async (req, res) => {
                     }
                 },
                 configs: {
+                    where: { archiveStatus: 'ACTIVE' },
                     select: {
                         id: true,
                         name: true,
-                        // maintenanceIntervalHours: true,
-                        // scheduledTasks: true
+                        startDate: true,
+                        intervalValue: true,
+                        intervalUnit: true,
+                        tasks: {
+                            where: { status: 'PENDING', archiveStatus: 'ACTIVE' },
+                            orderBy: { dueDate: 'asc' },
+                            take: 1,
+                        },
                     },
                     orderBy: {
                         name: 'asc'
                     }
                 },
                 incidentReports: {
+                    where: { archiveStatus: 'ACTIVE' },
                     select: {
                         id: true,
                         title: true,
@@ -52,6 +62,8 @@ router.get('/:equipmentId', async (req, res) => {
         if (!equipment) {
             return res.status(404).json({ error: 'Equipment not found' });
         }
+
+        equipment.operationStatus = await escalateIfOverdue(prisma, equipment.id, equipment.operationStatus);
 
         return res.status(200).json(equipment);
     } catch (error) {

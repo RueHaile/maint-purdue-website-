@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/requireRole.js';
+import { computeNextDueDate, configHasSchedule } from '../utils/scheduling.js';
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -15,11 +16,13 @@ router.post('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req
             configId,
             scheduledTaskId,
             scheduledTaskStatus,
+            eStatus,
             userDefinedDataFields,
         } = req.body;
         const userId = req.user.id;
 
         const id = uuidv4();
+        const now = new Date();
 
         // The log must be added to user.logs and equipment.logs in a single transaction
         const result = await prisma.$transaction(async (tx) => {
@@ -28,7 +31,6 @@ router.post('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req
                     id: id,
                     title: logName,
                     userDefinedDataFields: userDefinedDataFields,
-                    scheduledTaskId: scheduledTaskId,
                     user: {
                         connect: { id: userId }
                     },
@@ -39,19 +41,62 @@ router.post('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req
                         configuration: {
                             connect: { id: configId }
                         }
+                    }),
+                    ...(scheduledTaskId && {
+                        scheduledTask: {
+                            connect: { id: scheduledTaskId }
+                        }
                     })
                 }
             });
 
-            if (scheduledTaskId) {
-                await tx.ScheduledTask.update({
-                    where: {
-                        id: scheduledTaskId
-                    },
-                    data: {
-                        completionStatus: scheduledTaskStatus,
-                    }
+            if (eStatus) {
+                await tx.equipment.update({
+                    where: { id: equipmentId },
+                    data: { operationStatus: eStatus },
                 });
+            }
+
+            // Resolve which ScheduledTask this log is completing: either the one
+            // explicitly picked in the form, or (if the user didn't bother with
+            // that optional dropdown) whichever task is currently PENDING for
+            // the selected config.
+            let taskToComplete = null;
+            if (scheduledTaskId) {
+                taskToComplete = await tx.scheduledTask.findUnique({ where: { id: scheduledTaskId } });
+            } else if (configId) {
+                taskToComplete = await tx.scheduledTask.findFirst({
+                    where: { configId, status: 'PENDING', archiveStatus: 'ACTIVE' },
+                    orderBy: { dueDate: 'asc' },
+                });
+            }
+
+            if (taskToComplete) {
+                const newStatus = scheduledTaskId ? (scheduledTaskStatus || 'COMPLETED') : 'COMPLETED';
+
+                await tx.scheduledTask.update({
+                    where: { id: taskToComplete.id },
+                    data: {
+                        status: newStatus,
+                        statusUpdatedAt: now,
+                    },
+                });
+
+                // Roll the schedule forward from the moment this cycle actually
+                // completed — not from the original due date — so a late
+                // completion doesn't compress the next interval.
+                if (newStatus === 'COMPLETED') {
+                    const config = await tx.configuration.findUnique({ where: { id: taskToComplete.configId } });
+                    if (config && configHasSchedule(config)) {
+                        await tx.scheduledTask.create({
+                            data: {
+                                taskName: taskToComplete.taskName,
+                                dueDate: computeNextDueDate(now, config.intervalValue, config.intervalUnit),
+                                configId: config.id,
+                            },
+                        });
+                    }
+                }
             }
 
             return newLog;

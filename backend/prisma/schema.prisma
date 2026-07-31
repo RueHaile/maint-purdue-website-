@@ -38,10 +38,19 @@ enum ApplicationStatus {
   DENIED
 }
 
+enum IntervalUnit {
+  HOURS
+  DAYS
+  WEEKS
+  MONTHS
+}
+
 model User {
   id            String        @id @default(uuid())
   email         String        @unique
   password      String
+  fullName      String?
+  studentId     String?
   role          Role          @default(STUDENT)
   createdAt     DateTime      @default(now())
   archiveStatus ArchiveStatus @default(ACTIVE)
@@ -91,6 +100,13 @@ model Configuration {
   createdAt             DateTime      @default(now())
   userDefinedDataFields Json?         @default("{}")
   archiveStatus         ArchiveStatus @default(ACTIVE)
+
+  // Recurrence rule for this configuration's maintenance schedule. Optional —
+  // configs that aren't on a recurring schedule (e.g. one-off query configs)
+  // simply leave these unset.
+  startDate    DateTime?
+  intervalValue Int?
+  intervalUnit  IntervalUnit?
 
   equipmentId String
   equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
