@@ -12,7 +12,7 @@ COPY prisma ./prisma/
 RUN npm install
 
 # 5. Generate the Prisma Client specifically for this Linux container environment
-RUN npx prisma generate
+RUN npx prisma generate 
 
 # 6. Copy the rest of your local application code into the container
 COPY . .

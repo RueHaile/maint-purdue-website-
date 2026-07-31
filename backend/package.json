@@ -7,7 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "nodemon --ext js,json -L src/server.js",
     "dev": "nodemon --ext js,json -L src/server.js",
-    "dockerRebuild": "docker compose down -v && docker system prune --all --volumes --force && docker compose up --build -d",
+    "dockerRebuild": "docker compose down && docker system prune --all --volumes --force && docker compose up --build -d",
     "dbviewer": "docker exec -d node_backend_container npx prisma studio --port 5555 --hostname 0.0.0.0 --browser none && echo http://localhost:5555/",
     "stopdbviewer": "docker exec node_backend_container sh -c \"pkill -f 'prisma studio' || true\"",
     "seed:db": "docker exec node_backend_container node prisma/seed.js",

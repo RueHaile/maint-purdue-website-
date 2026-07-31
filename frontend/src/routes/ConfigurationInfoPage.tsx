@@ -21,6 +21,7 @@ interface Configuration {
     name: string;
     userDefinedDataFields: JSON;
     equipment: EquipmentDetails;
+    logs: MaintenanceLog[]
 }
 
 interface EquipmentDetails {
@@ -136,6 +137,33 @@ function ConfigInfoPage() {
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                    <div className="logs-container">
+                        <table className="full-width-table">
+                            <thead>
+                                <tr>
+                                    <th colSpan={2}>Maintenance Logs</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {!config.logs || config.logs.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={2}>
+                                            No maintenance logs recorded for this equipment.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    config.logs.map((log) => (
+                                        <tr key={log.id}>
+                                            <td className="label-col">
+                                                {new Date(log.createdAt).toLocaleDateString()}
+                                            </td>
+                                            <td>{log.title}</td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>

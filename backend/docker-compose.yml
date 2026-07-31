@@ -13,7 +13,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user -d backend_db"]
+      test: [ "CMD-SHELL", "pg_isready -U user -d backend_db" ]
       interval: 3s
       timeout: 3s
       retries: 5
@@ -21,7 +21,6 @@ services:
   # Your Node.js Backend Application Service
   backend_app:
     build: .
-    # for development only
     command: sh -c "npx prisma db push --accept-data-loss && npm run start"
     container_name: node_backend_container
     restart: always
@@ -29,12 +28,12 @@ services:
       - "3000:3000"
       - "5555:5555"
     volumes:
-      - ${LOCAL_WORKSPACE_FOLDER}/backend:/usr/src
       - /usr/src/node_modules
+      - /usr/src/prisma
     environment:
       - PORT=${PORT}
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres_db:5432/${POSTGRES_DB}?schema=public
-      - NODE_ENV=development 
+      - NODE_ENV=development
     depends_on:
       postgres_db:
         condition: service_healthy
