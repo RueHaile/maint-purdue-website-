@@ -16,7 +16,8 @@ enum Role {
 enum OperationStatus {
   OPERATIONAL
   LIMITED
-  MAINTENANCE_REQUIRED
+  MAINTENANCE_REQUIRED_OPERATIONAL
+  MAINTENANCE_REQUIRED_DOWN
   DOWN
   LOCKED_OUT
 }
@@ -104,7 +105,7 @@ model Configuration {
   // Recurrence rule for this configuration's maintenance schedule. Optional —
   // configs that aren't on a recurring schedule (e.g. one-off query configs)
   // simply leave these unset.
-  startDate    DateTime?
+  startDate     DateTime?
   intervalValue Int?
   intervalUnit  IntervalUnit?
 
