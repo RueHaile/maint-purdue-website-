@@ -678,3 +678,110 @@ a:hover {
   display: flex;
   align-items: center;
 }
+
+/* ============ Mobile responsiveness ============ */
+@media (max-width: 768px) {
+  .dashboard-container {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  .dashboard-body {
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .Banner {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    row-gap: 8px;
+  }
+
+  .banner-title {
+    font-size: 1.1em;
+  }
+
+  .banner-title img {
+    height: 26px;
+  }
+
+  .banner-user {
+    margin-left: 0;
+    max-width: 55vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .logout-button {
+    margin-left: auto;
+  }
+
+  .sidebar-left {
+    width: 100%;
+    box-sizing: border-box;
+    overflow-y: visible;
+    border-right: none;
+    border-bottom: 1px solid rgb(255, 255, 255);
+  }
+
+  .equipment,
+  .add {
+    overflow-y: visible;
+    padding: 14px;
+    box-sizing: border-box;
+  }
+
+  /* Let wide tables scroll horizontally instead of squeezing/overflowing the page */
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  th,
+  td {
+    padding: 8px;
+  }
+
+  .details-grid-container {
+    flex-direction: column;
+  }
+
+  .details-card {
+    min-width: 0;
+  }
+
+  .label-col {
+    width: auto;
+    min-width: 110px;
+  }
+
+  .model-overlay {
+    padding: 16px;
+    box-sizing: border-box;
+  }
+
+  .model-content {
+    max-width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+
+  .calendar-cell {
+    min-height: 56px;
+    padding: 4px;
+    font-size: 0.72em;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
