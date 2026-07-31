@@ -15,12 +15,43 @@ router.post('/', authMiddleware, requireRole('ADMIN'), async (req, res) => {
 
         const { labName, userDefinedDataFields, equipment } = req.body;
 
+        // Each nested equipment item may optionally carry its own maintenance
+        // configurations, created together with the lab in one request.
+        const equipmentToCreate = (equipment || []).map((eq) => {
+            const configs = (eq.configs || []).map((config) => {
+                const hasSchedule = Boolean(config.startDate && config.intervalValue && config.intervalUnit);
+                return {
+                    name: config.name,
+                    userDefinedDataFields: config.userDefinedDataFields || {},
+                    ...(hasSchedule && {
+                        startDate: new Date(config.startDate),
+                        intervalValue: Number(config.intervalValue),
+                        intervalUnit: config.intervalUnit,
+                        tasks: {
+                            create: {
+                                taskName: config.name,
+                                dueDate: new Date(config.startDate),
+                            }
+                        }
+                    }),
+                };
+            });
+
+            return {
+                name: eq.name,
+                userDefinedDataFields: eq.userDefinedDataFields,
+                ...(configs.length > 0 && {
+                    configs: { create: configs }
+                }),
+            };
+        });
+
         await prisma.lab.create({
             data: {
                 name: labName,
                 userDefinedDataFields: userDefinedDataFields,
                 equipment: {
-                    create: equipment || []
+                    create: equipmentToCreate
                 }
             }
         });

@@ -679,6 +679,211 @@ a:hover {
   align-items: center;
 }
 
+/* ============ Add page ============ */
+.add-header {
+  margin-bottom: 20px;
+}
+
+.add-header h2 {
+  margin: 0 0 4px;
+}
+
+.add-subtitle {
+  opacity: 0.7;
+  margin: 0 0 20px;
+  font-size: 0.9em;
+}
+
+.item-type-toggle {
+  margin-bottom: 20px;
+}
+
+.add-placeholder {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+.add-form-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 22px;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.add-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.add-form-section-title {
+  font-weight: 600;
+  font-size: 0.9em;
+  opacity: 0.85;
+}
+
+.add-form-section-hint {
+  font-size: 0.8em;
+  opacity: 0.6;
+  margin: -6px 0 0;
+}
+
+.add-form-section-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field label {
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+.add input[type="text"],
+.add input[type="date"],
+.add input[type="number"],
+.add select {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgb(10, 6, 30);
+  color: #ffffff;
+  font-size: 0.9em;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.add input[type="text"]::placeholder,
+.add input[type="number"]::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.add input[type="text"]:focus,
+.add input[type="date"]:focus,
+.add input[type="number"]:focus,
+.add select:focus {
+  outline: none;
+  border-color: #5865f2;
+  box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.25);
+}
+
+.add select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23ffffff'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 0 1 1.06.02L10 10.94l3.71-3.71a.75.75 0 1 1 1.06 1.06l-4.24 4.25a.75.75 0 0 1-1.06 0L5.21 8.29a.75.75 0 0 1 .02-1.08z' clip-rule='evenodd'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+  cursor: pointer;
+}
+
+.schedule-row {
+  display: flex;
+  gap: 8px;
+}
+
+.schedule-row input {
+  flex: 2;
+  min-width: 0;
+}
+
+.schedule-row select {
+  flex: 1;
+  min-width: 0;
+}
+
+.data-field-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.data-field-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.draft-card {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.draft-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.draft-card-header strong {
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+
+.draft-card .draft-card {
+  border-left: 3px solid rgba(88, 101, 242, 0.5);
+}
+
+.add-secondary-button {
+  align-self: flex-start;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 0.85em;
+}
+
+.add-secondary-button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.add-remove-button {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: none;
+  background: rgba(198, 40, 40, 0.2);
+  color: #ff8a80;
+  cursor: pointer;
+  font-size: 0.8em;
+  flex-shrink: 0;
+}
+
+.add-remove-button:hover {
+  background: rgba(198, 40, 40, 0.35);
+}
+
+.add-submit-button {
+  align-self: flex-start;
+  padding: 10px 22px;
+  border-radius: 6px;
+  border: none;
+  background: #5865f2;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.9em;
+}
+
+.add-submit-button:hover {
+  background: #4752c4;
+}
+
 /* ============ Mobile responsiveness ============ */
 @media (max-width: 768px) {
   .dashboard-container {
@@ -783,5 +988,15 @@ a:hover {
   button {
     max-width: 100%;
     box-sizing: border-box;
+  }
+
+  .add-form-card {
+    max-width: 100%;
+    padding: 16px;
+  }
+
+  .data-field-row,
+  .schedule-row {
+    flex-wrap: wrap;
   }
 }
