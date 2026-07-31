@@ -16,6 +16,9 @@ import addIncidentReport from './routes/addIncidentReport.js';
 import usersAPI from './routes/usersAPI.js';
 import adminsAPI from './routes/adminsAPI.js';
 import peerMentorApplications from './routes/peerMentorApplications.js';
+import scheduledTaskAPI from './routes/scheduledTaskAPI.js';
+import logAPI from './routes/logAPI.js';
+import incidentReportAPI from './routes/incidentReportAPI.js';
 
 import authRoutes from './routes/authRoutes.js';
 import cookieParser from "cookie-parser";
@@ -45,6 +48,9 @@ app.use('/api/addMaintenanceLog', addMaintenanceLogAPI)
 app.use('/api/users', usersAPI);
 app.use('/api/admins', adminsAPI);
 app.use('/api/peer-mentor-applications', peerMentorApplications);
+app.use('/api/scheduledTask', scheduledTaskAPI);
+app.use('/api/log', logAPI);
+app.use('/api/incidentReport', incidentReportAPI);
 app.use('/addConfig', addConfig); //used to add/post config
 app.use('/addLog', addLog);
 app.use('/addLab', addLab);

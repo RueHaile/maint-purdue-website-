@@ -42,16 +42,19 @@ function AddConfig() {
     const [dataFieldCount, setDataFieldCount] = useState<number>(1);
     const [reccomendedKeys, setReccomendedKeys] = useState<string[]>(["Description"]);
 
-    useEffect(() => {
-        if (!equipmentId) return;
+    const loadEquipment = () => {
+        if (!equipmentId) return Promise.resolve();
         // sends a get request to backend for api
-        axios.get<EquipmentDetails>(`http://localhost:3000/api/addConfig/${equipmentId}`)
+        return axios.get<EquipmentDetails>(`http://localhost:3000/api/addConfig/${equipmentId}`)
             .then(res => {
                 setEq(res.data);
                 document.title = `${res.data.equipmentName || 'Equipment'} - Details`;
             })
-            .catch(err => console.error(err))
-            .finally(() => setLoading(false));
+            .catch(err => console.error(err));
+    };
+
+    useEffect(() => {
+        loadEquipment().finally(() => setLoading(false));
     }, [equipmentId]);
 
 
@@ -80,10 +83,28 @@ function AddConfig() {
 
     const handleSubmit = () => {
 
-        const configName = (document.getElementById(`cname`) as HTMLInputElement).value.trim();
-        // const interval = (document.getElementById(`cint`) as HTMLInputElement).value.trim();
+        const cnameInput = document.getElementById(`cname`) as HTMLInputElement;
+        const configName = cnameInput.value.trim();
+
+        const startDateInput = document.getElementById(`startDate`) as HTMLInputElement;
+        const intervalValueInput = document.getElementById(`intervalValue`) as HTMLInputElement;
+        const intervalUnitInput = document.getElementById(`intervalUnit`) as HTMLSelectElement;
+
+        if (!configName) {
+            toast.error('Config Name is required');
+            return;
+        }
+
+        // A recurring schedule is optional, but if any of the three fields are
+        // filled in, require all three so we don't end up half-configured.
+        const scheduleFieldsFilled = [startDateInput.value, intervalValueInput.value].filter(Boolean).length;
+        if (scheduleFieldsFilled > 0 && scheduleFieldsFilled < 2) {
+            toast.error('Start Date and Interval must be set together');
+            return;
+        }
 
         const dataFields: Record<string, string> = {};
+        const dataFieldInputs: HTMLInputElement[] = [];
         for (let i = 0; i < dataFieldCount; i++) {
             const key = document.getElementById(`key${i}`) as HTMLInputElement;
             const dataField = document.getElementById(`dataField${i}`) as HTMLInputElement;
@@ -93,10 +114,18 @@ function AddConfig() {
                 const trimmedDataField = dataField.value.trim();
 
                 dataFields[trimmedKey] = trimmedDataField;
+                dataFieldInputs.push(key, dataField);
             }
         }
 
-        const payload = { configName: configName, equipmentId: equipmentId, userDefinedDataFields: dataFields };
+        const payload = {
+            configName: configName,
+            equipmentId: equipmentId,
+            userDefinedDataFields: dataFields,
+            startDate: startDateInput.value || undefined,
+            intervalValue: intervalValueInput.value || undefined,
+            intervalUnit: intervalValueInput.value ? intervalUnitInput.value : undefined,
+        };
         console.log(payload);
         toast.promise(
             apiClient.post("/addConfig/", payload),
@@ -105,7 +134,13 @@ function AddConfig() {
                 success: 'Successfully Created Config',
                 error: (err) => err?.response?.data?.message ?? 'Failed to create config',
             }
-        );
+        ).then(() => {
+            cnameInput.value = '';
+            startDateInput.value = '';
+            intervalValueInput.value = '';
+            dataFieldInputs.forEach(input => input.value = '');
+            loadEquipment();
+        }).catch(() => { });
     };
 
     return (
@@ -266,9 +301,18 @@ function AddConfig() {
                             <>
                                 <label> Config Name: </label>
                                 <input type="text" id="cname"></input>
-                                {/* <br></br><br></br>
-                                <label> Maintenance Interval: (optional) </label>
-                                <input type="number" id="cint"></input> */}
+                                <br></br><br></br>
+                                <label> Start Date: (optional — set together with an interval to put this config on a recurring schedule) </label>
+                                <input type="date" id="startDate"></input>
+                                <br></br><br></br>
+                                <label> Recurs Every: </label>
+                                <input type="number" id="intervalValue" min={1} placeholder="e.g. 30"></input>
+                                <select id="intervalUnit" defaultValue="DAYS">
+                                    <option value="HOURS">Hours</option>
+                                    <option value="DAYS">Days</option>
+                                    <option value="WEEKS">Weeks</option>
+                                    <option value="MONTHS">Months</option>
+                                </select>
                                 <br></br><br></br>
                                 <label>Data Field(s):</label>
                                 <br></br>

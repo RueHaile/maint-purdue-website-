@@ -197,15 +197,30 @@ async function main() {
     let logUserCursor = 0;
     let incidentUserCursor = 0;
 
+    // Each equipment's three configs get a different recurring cadence, to show
+    // off the interval flexibility (hours/days/weeks/months all supported).
+    const scheduleSpecs = [
+        { intervalValue: 30, intervalUnit: 'DAYS' },
+        { intervalValue: 2, intervalUnit: 'WEEKS' },
+        { intervalValue: 6, intervalUnit: 'MONTHS' },
+    ];
+
+    let isFirstEquipment = true;
+
     for (const eq of equipmentList) {
         const configs = [];
         for (let i = 1; i <= 3; i++) {
+            const spec = scheduleSpecs[i - 1];
+            const startDate = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000);
             const config = await prisma.configuration.create({
                 data: {
                     name: `${eq.name} - Config Profile ${i}`,
                     equipmentId: eq.id,
                     archiveStatus: 'ACTIVE',
                     userDefinedDataFields: { profileId: i, mode: `Mode-${i}`, preset: `Standard-${i}` },
+                    startDate,
+                    intervalValue: spec.intervalValue,
+                    intervalUnit: spec.intervalUnit,
                 },
             });
             configs.push(config);
@@ -213,17 +228,26 @@ async function main() {
 
         const tasks = [];
         for (let i = 0; i < 3; i++) {
+            // The first equipment's second task is deliberately left overdue so
+            // the lazy MAINTENANCE_REQUIRED escalation has something to catch
+            // as soon as its equipment page is loaded.
+            const overdueDemo = isFirstEquipment && i === 1;
+            const dueDate = overdueDemo
+                ? new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)
+                : new Date(Date.now() + (i + 1) * 7 * 24 * 60 * 60 * 1000);
+
             const task = await prisma.scheduledTask.create({
                 data: {
                     taskName: `${eq.name} - Scheduled Task ${i + 1} (#${taskCounter++})`,
                     status: i === 0 ? 'COMPLETED' : 'PENDING',
-                    dueDate: new Date(Date.now() + (i + 1) * 7 * 24 * 60 * 60 * 1000),
+                    dueDate,
                     configId: configs[i].id,
                     archiveStatus: 'ACTIVE',
                 },
             });
             tasks.push(task);
         }
+        isFirstEquipment = false;
 
         await prisma.equipment.update({
             where: { id: eq.id },

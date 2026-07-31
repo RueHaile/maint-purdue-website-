@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
+import toast, { Toaster } from 'react-hot-toast';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
+import apiClient from '../api/client';
 import { useAuth } from '../context/authContext';
 
 interface LabDetails {
@@ -17,9 +19,26 @@ interface MaintenanceLog {
     createdAt: string;
 }
 
+interface TitleEditState {
+    id: string;
+    title: string;
+}
+
+type IntervalUnit = 'HOURS' | 'DAYS' | 'WEEKS' | 'MONTHS';
+
+interface ScheduledTaskSummary {
+    id: string;
+    taskName: string;
+    dueDate: string;
+    status: string;
+}
+
 interface Configuration {
     id: string;
     name: string;
+    intervalValue?: number | null;
+    intervalUnit?: IntervalUnit | null;
+    tasks: ScheduledTaskSummary[];
 }
 
 interface EquipmentDetails {
@@ -41,26 +60,142 @@ interface IncidentReport {
     createdAt: string;
 }
 
+interface EditFormState {
+    configId: string;
+    taskId: string | null;
+    taskName: string;
+    dueDate: string;
+    intervalValue: string;
+    intervalUnit: IntervalUnit;
+}
+
 function EquipmentPage() {
     const { equipmentId } = useParams<{ equipmentId: string }>();
     const [eq, setEq] = useState<EquipmentDetails | null>(null);
     const [loading, setLoading] = useState(true);
+    const [editForm, setEditForm] = useState<EditFormState | null>(null);
+    const [editLog, setEditLog] = useState<TitleEditState | null>(null);
+    const [editIncident, setEditIncident] = useState<TitleEditState | null>(null);
     const { user } = useAuth();
     const canManageEquipment = user?.role === 'ADMIN' || user?.role === 'PEER_MENTOR';
 
-    useEffect(() => {
-        if (!equipmentId) return;
-        axios.get<EquipmentDetails>(`http://localhost:3000/api/equipment/${equipmentId}`)
+    const loadEquipment = () => {
+        if (!equipmentId) return Promise.resolve();
+        return axios.get<EquipmentDetails>(`http://localhost:3000/api/equipment/${equipmentId}`)
             .then(res => {
                 setEq(res.data);
                 document.title = `${res.data.name || 'Equipment'} - Details`;
             })
-            .catch(err => console.error(err))
-            .finally(() => setLoading(false));
+            .catch(err => console.error(err));
+    };
+
+    useEffect(() => {
+        loadEquipment().finally(() => setLoading(false));
     }, [equipmentId]);
 
     if (loading) return <div className="loading">Loading details...</div>;
     if (!eq) return <div className="error-msg">Equipment not found.</div>;
+
+    const openEditModal = (config: Configuration) => {
+        const pendingTask = config.tasks?.[0];
+        setEditForm({
+            configId: config.id,
+            taskId: pendingTask?.id ?? null,
+            taskName: pendingTask?.taskName ?? config.name,
+            dueDate: pendingTask ? pendingTask.dueDate.slice(0, 10) : '',
+            intervalValue: config.intervalValue ? String(config.intervalValue) : '',
+            intervalUnit: config.intervalUnit ?? 'DAYS',
+        });
+    };
+
+    const handleEditSave = async () => {
+        if (!editForm) return;
+        try {
+            const requests: Promise<unknown>[] = [];
+
+            if (editForm.taskId) {
+                requests.push(apiClient.patch(`/api/scheduledTask/${editForm.taskId}`, {
+                    taskName: editForm.taskName,
+                    dueDate: editForm.dueDate,
+                }));
+            }
+
+            requests.push(apiClient.patch(`/api/config/${editForm.configId}`, {
+                intervalValue: editForm.intervalValue ? Number(editForm.intervalValue) : null,
+                intervalUnit: editForm.intervalValue ? editForm.intervalUnit : null,
+            }));
+
+            await Promise.all(requests);
+            toast.success('Configuration updated');
+            setEditForm(null);
+            loadEquipment();
+        } catch (err) {
+            console.error(err);
+            toast.error('Failed to update configuration');
+        }
+    };
+
+    const handleDeleteConfig = async (configId: string) => {
+        if (!window.confirm('Delete this maintenance configuration?')) return;
+        try {
+            await apiClient.delete(`/api/config/${configId}`);
+            toast.success('Configuration deleted');
+            loadEquipment();
+        } catch (err) {
+            console.error(err);
+            toast.error('Failed to delete configuration');
+        }
+    };
+
+    const handleSaveLogTitle = async () => {
+        if (!editLog) return;
+        try {
+            await apiClient.patch(`/api/log/${editLog.id}`, { title: editLog.title });
+            toast.success('Maintenance log updated');
+            setEditLog(null);
+            loadEquipment();
+        } catch (err) {
+            console.error(err);
+            toast.error('Failed to update maintenance log');
+        }
+    };
+
+    const handleDeleteLog = async (logId: string) => {
+        if (!window.confirm('Delete this maintenance log?')) return;
+        try {
+            await apiClient.delete(`/api/log/${logId}`);
+            toast.success('Maintenance log deleted');
+            loadEquipment();
+        } catch (err) {
+            console.error(err);
+            toast.error('Failed to delete maintenance log');
+        }
+    };
+
+    const handleSaveIncidentTitle = async () => {
+        if (!editIncident) return;
+        try {
+            await apiClient.patch(`/api/incidentReport/${editIncident.id}`, { title: editIncident.title });
+            toast.success('Incident report updated');
+            setEditIncident(null);
+            loadEquipment();
+        } catch (err) {
+            console.error(err);
+            toast.error('Failed to update incident report');
+        }
+    };
+
+    const handleDeleteIncident = async (incidentId: string) => {
+        if (!window.confirm('Delete this incident report?')) return;
+        try {
+            await apiClient.delete(`/api/incidentReport/${incidentId}`);
+            toast.success('Incident report deleted');
+            loadEquipment();
+        } catch (err) {
+            console.error(err);
+            toast.error('Failed to delete incident report');
+        }
+    };
 
     const equipmentDetails = [
         { label: 'Equipment ID', value: eq.id },
@@ -163,50 +298,123 @@ function EquipmentPage() {
                     </div>
 
                     <div className="config-container">
+                        <div className="config-header">
+                            <h3>Maintenance Configurations</h3>
+                            {canManageEquipment && (
+                                <Link to={`/addConfig/${eq.id}`}>
+                                    <button type="button" className="add-config-button" title="Add Configuration" aria-label="Add Configuration">+</button>
+                                </Link>
+                            )}
+                        </div>
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Maintenance Configurations</th>
-                                    <th>{canManageEquipment && <Link to={`/addConfig/${eq.id}`}>Add Configuration</Link>}</th>
-                                </tr>
-                                <tr>
                                     <th>Maintenance Task</th>
-                                    <th> Maintenance Interval </th>
+                                    <th>Maintenance Due Date</th>
+                                    {canManageEquipment && <th colSpan={2}>Actions</th>}
                                 </tr>
 
                             </thead>
                             <tbody>
                                 {!eq.configs || eq.configs.length === 0 ? (
                                     <tr>
-                                        <td colSpan={2}>No configurations have been made</td>
+                                        <td colSpan={canManageEquipment ? 4 : 2}>No configurations have been made</td>
                                     </tr>
                                 ) : (
-                                    eq.configs?.map((config) => (
-                                        <tr>
-                                            <td><Link to={`/configInfo/${config.id}`}>{config.name}</Link></td>
-                                            {/* <td>{config.maintenanceIntervalHours} Hours</td> */}
-                                            {/* <td>{new Date(config.scheduledTask).toLocaleString().substring(0, 9)}</td> */}
-
-                                        </tr>
-                                    ))
+                                    eq.configs?.map((config) => {
+                                        const nextDue = config.tasks?.[0];
+                                        return (
+                                            <tr key={config.id}>
+                                                <td><Link to={`/configInfo/${config.id}`}>{config.name}</Link></td>
+                                                <td>{nextDue ? new Date(nextDue.dueDate).toLocaleDateString() : 'No schedule'}</td>
+                                                {canManageEquipment && (
+                                                    <>
+                                                        <td><button type="button" onClick={() => openEditModal(config)}>Edit</button></td>
+                                                        <td><button type="button" className="delete-config-button" onClick={() => handleDeleteConfig(config.id)}>Delete</button></td>
+                                                    </>
+                                                )}
+                                            </tr>
+                                        );
+                                    })
                                 )}
                             </tbody>
 
                         </table>
                     </div>
 
+                    {editForm && (
+                        <div className="model-overlay">
+                            <div className="model-content">
+                                <div className="model-header">
+                                    <h3>Edit Maintenance Configuration</h3>
+                                    <button type="button" className="model-close-button" onClick={() => setEditForm(null)}>×</button>
+                                </div>
+
+                                {editForm.taskId && (
+                                    <>
+                                        <div className="model-field">
+                                            <label>Task Name</label>
+                                            <input
+                                                type="text"
+                                                value={editForm.taskName}
+                                                onChange={(e) => setEditForm({ ...editForm, taskName: e.target.value })}
+                                            />
+                                        </div>
+                                        <div className="model-field">
+                                            <label>Due Date</label>
+                                            <input
+                                                type="date"
+                                                value={editForm.dueDate}
+                                                onChange={(e) => setEditForm({ ...editForm, dueDate: e.target.value })}
+                                            />
+                                        </div>
+                                    </>
+                                )}
+
+                                <div className="model-field">
+                                    <label>Recurring Interval (governs future due dates)</label>
+                                    <div className="interval-input-row">
+                                        <input
+                                            type="number"
+                                            min={1}
+                                            placeholder="e.g. 30"
+                                            value={editForm.intervalValue}
+                                            onChange={(e) => setEditForm({ ...editForm, intervalValue: e.target.value })}
+                                        />
+                                        <select
+                                            value={editForm.intervalUnit}
+                                            onChange={(e) => setEditForm({ ...editForm, intervalUnit: e.target.value as IntervalUnit })}
+                                        >
+                                            <option value="HOURS">Hours</option>
+                                            <option value="DAYS">Days</option>
+                                            <option value="WEEKS">Weeks</option>
+                                            <option value="MONTHS">Months</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div className="model-actions">
+                                    <button type="button" onClick={handleEditSave}>Save</button>
+                                    <button type="button" onClick={() => setEditForm(null)}>Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                     <div className="logs-container">
+                        <div className="config-header">
+                            <h3>Maintenance Logs</h3>
+                            {canManageEquipment && (
+                                <Link to={`/addMaintenanceLog/${eq.id}`}>
+                                    <button type="button" className="add-config-button" title="Add Maintenance Log" aria-label="Add Maintenance Log">+</button>
+                                </Link>
+                            )}
+                        </div>
                         <table className="full-width-table">
-                            <thead>
-                                <tr>
-                                    <th>Maintenance Logs</th>
-                                    <th style={{ textAlign: 'right' }}>{canManageEquipment && <Link to={`/addMaintenanceLog/${eq.id}`}>Add Maintenance Log</Link>}</th>
-                                </tr>
-                            </thead>
                             <tbody>
                                 {!eq.logs || eq.logs.length === 0 ? (
                                     <tr>
-                                        <td colSpan={2}>
+                                        <td colSpan={canManageEquipment ? 4 : 2}>
                                             No maintenance logs recorded for this equipment.
                                         </td>
                                     </tr>
@@ -216,7 +424,13 @@ function EquipmentPage() {
                                             <td className="label-col">
                                                 {new Date(log.createdAt).toLocaleDateString()}
                                             </td>
-                                            <td>{log.title}</td>
+                                            <td><Link to={`/logInfo/${log.id}`}>{log.title}</Link></td>
+                                            {canManageEquipment && (
+                                                <>
+                                                    <td><button type="button" onClick={() => setEditLog({ id: log.id, title: log.title })}>Edit</button></td>
+                                                    <td><button type="button" className="delete-config-button" onClick={() => handleDeleteLog(log.id)}>Delete</button></td>
+                                                </>
+                                            )}
                                         </tr>
                                     ))
                                 )}
@@ -224,18 +438,41 @@ function EquipmentPage() {
                         </table>
                     </div>
 
+                    {editLog && (
+                        <div className="model-overlay">
+                            <div className="model-content">
+                                <div className="model-header">
+                                    <h3>Edit Maintenance Log</h3>
+                                    <button type="button" className="model-close-button" onClick={() => setEditLog(null)}>×</button>
+                                </div>
+                                <div className="model-field">
+                                    <label>Title</label>
+                                    <input
+                                        type="text"
+                                        value={editLog.title}
+                                        onChange={(e) => setEditLog({ ...editLog, title: e.target.value })}
+                                    />
+                                </div>
+                                <div className="model-actions">
+                                    <button type="button" onClick={handleSaveLogTitle}>Save</button>
+                                    <button type="button" onClick={() => setEditLog(null)}>Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                     <div className="logs-container">
+                        <div className="config-header">
+                            <h3>Incident Reports</h3>
+                            <Link to={`/reportIncident/${eq.id}`}>
+                                <button type="button" className="add-config-button" title="Add Incident Report" aria-label="Add Incident Report">+</button>
+                            </Link>
+                        </div>
                         <table className="full-width-table">
-                            <thead>
-                                <tr>
-                                    <th>Incident Reports</th>
-                                    <th style={{ textAlign: 'right' }}><Link to={`/reportIncident/${eq.id}`}> Add Incident Report</Link></th>
-                                </tr>
-                            </thead>
                             <tbody>
                                 {!eq.incidentReports || eq.incidentReports.length === 0 ? (
                                     <tr>
-                                        <td colSpan={2}>
+                                        <td colSpan={canManageEquipment ? 4 : 2}>
                                             No Incident Reports recorded for this equipment.
                                         </td>
                                     </tr>
@@ -245,15 +482,45 @@ function EquipmentPage() {
                                             <td className="label-col">
                                                 {new Date(incidentReport.createdAt).toLocaleDateString()}
                                             </td>
-                                            <td>{incidentReport.title}</td>
+                                            <td><Link to={`/incidentInfo/${incidentReport.id}`}>{incidentReport.title}</Link></td>
+                                            {canManageEquipment && (
+                                                <>
+                                                    <td><button type="button" onClick={() => setEditIncident({ id: incidentReport.id, title: incidentReport.title })}>Edit</button></td>
+                                                    <td><button type="button" className="delete-config-button" onClick={() => handleDeleteIncident(incidentReport.id)}>Delete</button></td>
+                                                </>
+                                            )}
                                         </tr>
                                     ))
                                 )}
                             </tbody>
                         </table>
                     </div>
+
+                    {editIncident && (
+                        <div className="model-overlay">
+                            <div className="model-content">
+                                <div className="model-header">
+                                    <h3>Edit Incident Report</h3>
+                                    <button type="button" className="model-close-button" onClick={() => setEditIncident(null)}>×</button>
+                                </div>
+                                <div className="model-field">
+                                    <label>Title</label>
+                                    <input
+                                        type="text"
+                                        value={editIncident.title}
+                                        onChange={(e) => setEditIncident({ ...editIncident, title: e.target.value })}
+                                    />
+                                </div>
+                                <div className="model-actions">
+                                    <button type="button" onClick={handleSaveIncidentTitle}>Save</button>
+                                    <button type="button" onClick={() => setEditIncident(null)}>Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
+            <Toaster position='bottom-center' />
         </div>
     );
 }

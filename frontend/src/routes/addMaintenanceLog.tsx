@@ -60,16 +60,19 @@ function AddMaintenanceLog() {
     const [isSTSelected, setIsSTSelected] = useState<Boolean>(false);
     const { user } = useAuth();
 
-    useEffect(() => {
-        if (!equipmentId) return;
-        axios.get<EquipmentDetails>(`http://localhost:3000/api/addMaintenanceLog/${equipmentId}`)
+    const loadEquipment = () => {
+        if (!equipmentId) return Promise.resolve();
+        return axios.get<EquipmentDetails>(`http://localhost:3000/api/addMaintenanceLog/${equipmentId}`)
             .then(res => {
                 setEq(res.data);
                 setLab(res.data.lab);
                 document.title = `${res.data.name || 'Equipment'} - Details`;
             })
-            .catch(err => console.error(err))
-            .finally(() => setLoading(false));
+            .catch(err => console.error(err));
+    };
+
+    useEffect(() => {
+        loadEquipment().finally(() => setLoading(false));
     }, [equipmentId]);
 
     if (loading) return <div className="loading">Loading details...</div>;
@@ -91,11 +94,13 @@ function AddMaintenanceLog() {
 
     const handleSubmit = () => {
         try {
-            const logName = (document.getElementById(`lname`) as HTMLInputElement).value.trim();
+            const lnameInput = document.getElementById(`lname`) as HTMLInputElement;
+            const logName = lnameInput.value.trim();
 
             const eStatus = (document.getElementById(`eStatus`) as HTMLInputElement).value.trim();
 
             const dataFields: Record<string, string> = {};
+            const dataFieldInputs: HTMLInputElement[] = [];
             for (let i = 0; i < dataFieldCount; i++) {
                 const key = document.getElementById(`key${i}`) as HTMLInputElement;
                 const dataField = document.getElementById(`dataField${i}`) as HTMLInputElement;
@@ -105,8 +110,17 @@ function AddMaintenanceLog() {
                     const trimmedDataField = dataField.value.trim();
 
                     dataFields[trimmedKey] = trimmedDataField;
+                    dataFieldInputs.push(key, dataField);
                 }
             }
+
+            const onSuccess = () => {
+                lnameInput.value = '';
+                dataFieldInputs.forEach(input => input.value = '');
+                setSelectedConfig(null);
+                setIsSTSelected(false);
+                loadEquipment();
+            };
 
             if (isSTSelected) {
                 const scheduledTaskId = (document.getElementById(`scheduledTask`) as HTMLInputElement).value.trim();
@@ -132,7 +146,7 @@ function AddMaintenanceLog() {
                         success: 'Successfully Created Log',
                         error: (err) => err?.response?.data?.message ?? 'Failed to create log',
                     }
-                );
+                ).then(onSuccess).catch(() => { });
             }
             else {
                 const payload = {
@@ -153,7 +167,7 @@ function AddMaintenanceLog() {
                         success: 'Successfully Created Log',
                         error: (err) => err?.response?.data?.message ?? 'Failed to create log',
                     }
-                );
+                ).then(onSuccess).catch(() => { });
             }
         } catch (err) {
             toast.error(err instanceof Error ? err.message : 'Name Required');

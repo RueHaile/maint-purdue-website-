@@ -30,22 +30,23 @@ function Add() {
     const [labDataFields, setLabDataFields] = useState<DataField[]>([]);
     const [equipmentList, setEquipmentList] = useState<EquipmentDraft[]>([]);
 
-    useEffect(() => {
-        const fetchApi = async () => {
-            try {
-                setLoading(true);
-                const response = await axios.get<ApiData>("http://localhost:3000/api");
-                setLabs(response.data.labs || []);
-                setError(null);
-            } catch (err) {
-                console.error(err);
-                setError("Failed to load dashboard data.");
-            } finally {
-                setLoading(false);
-            }
-        };
+    const loadLabs = async () => {
+        try {
+            const response = await axios.get<ApiData>("http://localhost:3000/api");
+            setLabs(response.data.labs || []);
+            setError(null);
+        } catch (err) {
+            console.error(err);
+            setError("Failed to load dashboard data.");
+        }
+    };
 
-        fetchApi();
+    useEffect(() => {
+        (async () => {
+            setLoading(true);
+            await loadLabs();
+            setLoading(false);
+        })();
         document.title = 'Dashboard';
     }, []);
 
@@ -120,7 +121,8 @@ function Add() {
 
     const handleAddLabSubmit = () => {
 
-        const labName = (document.getElementById(`lname`) as HTMLInputElement).value.trim();
+        const lnameInput = document.getElementById(`lname`) as HTMLInputElement;
+        const labName = lnameInput.value.trim();
 
         if (!labName) {
             toast.error('Lab Name is required');
@@ -143,12 +145,18 @@ function Add() {
                 success: 'Successfully Created Lab',
                 error: (err) => err?.response?.data?.message ?? 'Failed to create lab',
             }
-        );
+        ).then(() => {
+            lnameInput.value = '';
+            setLabDataFields([]);
+            setEquipmentList([]);
+            loadLabs();
+        }).catch(() => { });
     };
 
     const handleAddEquipmentSubmit = () => {
 
-        const equipmentName = (document.getElementById(`ename`) as HTMLInputElement).value.trim();
+        const enameInput = document.getElementById(`ename`) as HTMLInputElement;
+        const equipmentName = enameInput.value.trim();
 
         if (!equipmentName) {
             toast.error('Equipment Name is required');
@@ -156,6 +164,7 @@ function Add() {
         }
 
         const dataFields: Record<string, string> = {};
+        const dataFieldInputs: HTMLInputElement[] = [];
         for (let i = 0; i < dataFieldCount; i++) {
             const key = document.getElementById(`key${i}`) as HTMLInputElement;
             const dataField = document.getElementById(`dataField${i}`) as HTMLInputElement;
@@ -165,6 +174,7 @@ function Add() {
                 const trimmedDataField = dataField.value.trim();
 
                 dataFields[trimmedKey] = trimmedDataField;
+                dataFieldInputs.push(key, dataField);
             }
         }
 
@@ -177,7 +187,11 @@ function Add() {
                 success: 'Successfully Created Equipment',
                 error: (err) => err?.response?.data?.message ?? 'Failed to create equipment',
             }
-        );
+        ).then(() => {
+            enameInput.value = '';
+            dataFieldInputs.forEach(input => input.value = '');
+            loadLabs();
+        }).catch(() => { });
     };
 
     if (loading) return <div className="loading">Loading...</div>;
@@ -220,6 +234,21 @@ function Add() {
                                 </tr>
                             ))}
                         </tbody>
+                    </table>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>
+                                    <Link to="/users">Users</Link>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th>
+                                    <Link to="/applications">Applications</Link>
+                                </th>
+                            </tr>
+                        </thead>
                     </table>
                 </div>
 

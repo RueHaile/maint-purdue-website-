@@ -16,10 +16,23 @@ interface MaintenanceLog {
     createdAt: string;
 }
 
+type IntervalUnit = 'HOURS' | 'DAYS' | 'WEEKS' | 'MONTHS';
+
+interface ScheduledTaskSummary {
+    id: string;
+    taskName: string;
+    dueDate: string;
+    status: string;
+}
+
 interface Configuration {
     id: string;
     name: string;
     userDefinedDataFields: JSON;
+    startDate: string | null;
+    intervalValue: number | null;
+    intervalUnit: IntervalUnit | null;
+    tasks: ScheduledTaskSummary[];
     equipment: EquipmentDetails;
     logs: MaintenanceLog[]
 }
@@ -120,12 +133,18 @@ function ConfigInfoPage() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {/* {config.map((row, idx) => (
-                            <tr key={`confiq-${idx}`}>
-                                <td className="label-col">{row.label}</td>
-                                <td>{row.value}</td>
-                            </tr>
-                        ))} */}
+                                    <tr>
+                                        <td className="label-col">Start Date</td>
+                                        <td>{config.startDate ? new Date(config.startDate).toLocaleDateString() : 'Not set'}</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="label-col">Recurring Interval</td>
+                                        <td>
+                                            {config.intervalValue && config.intervalUnit
+                                                ? `Every ${config.intervalValue} ${config.intervalUnit.toLowerCase()}`
+                                                : 'No recurring schedule'}
+                                        </td>
+                                    </tr>
 
                                     {config && Object.entries(config.userDefinedDataFields).map(([key, value]) => (
                                         <tr key={key}>
@@ -137,6 +156,38 @@ function ConfigInfoPage() {
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+
+                    <div className="logs-container">
+                        <table className="full-width-table">
+                            <thead>
+                                <tr>
+                                    <th colSpan={2}>Scheduled Tasks</th>
+                                </tr>
+                                <tr>
+                                    <th>Task Name</th>
+                                    <th>Due Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {!config.tasks || config.tasks.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={2} className="no-logs">No scheduled tasks for this configuration.</td>
+                                    </tr>
+                                ) : (
+                                    config.tasks.map((task) => (
+                                        <tr key={task.id}>
+                                            <td>{task.taskName}</td>
+                                            <td>
+                                                {new Date(task.dueDate).toLocaleDateString()}
+                                                {' '}
+                                                <span className={`status-badge ${task.status.toLowerCase()}`}>{task.status}</span>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
                     </div>
                     <div className="logs-container">
                         <table className="full-width-table">
