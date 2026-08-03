@@ -45,10 +45,14 @@ export async function escalateIfOverdue(prisma, equipmentId, currentStatus) {
         return currentStatus;
     }
 
+    const escalatedStatus = currentStatus === 'LIMITED'
+        ? 'MAINTENANCE_REQUIRED_LIMITED'
+        : 'MAINTENANCE_REQUIRED_OPERATIONAL';
+
     await prisma.equipment.update({
         where: { id: equipmentId },
-        data: { operationStatus: 'MAINTENANCE_REQUIRED' },
+        data: { operationStatus: escalatedStatus },
     });
 
-    return 'MAINTENANCE_REQUIRED';
+    return escalatedStatus;
 }

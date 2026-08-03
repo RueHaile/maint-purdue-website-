@@ -1,6 +1,8 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { OperationStatus, PrismaClient } from '@prisma/client';
 import { escalateIfOverdue } from '../utils/scheduling.js';
+import { authMiddleware } from '../middleware/authMiddleware.js';
+import { requireRole } from '../middleware/requireRole.js';
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -68,6 +70,27 @@ router.get('/:equipmentId', async (req, res) => {
         return res.status(200).json(equipment);
     } catch (error) {
         console.error('Error fetching equipment details:', error);
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+});
+
+router.patch('/:equipmentId', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req, res) => {
+    try {
+        const { equipmentId } = req.params;
+        const { operationStatus } = req.body;
+
+        if (!Object.values(OperationStatus).includes(operationStatus)) {
+            return res.status(400).json({ error: 'Invalid operation status' });
+        }
+
+        const equipment = await prisma.equipment.update({
+            where: { id: equipmentId },
+            data: { operationStatus },
+        });
+
+        return res.status(200).json({ equipment });
+    } catch (error) {
+        console.error('Error updating equipment status:', error);
         return res.status(500).json({ error: 'Internal Server Error' });
     }
 });

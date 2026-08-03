@@ -6,6 +6,7 @@ import '../App.css';
 import AppBanner from '../components/AppBanner';
 import apiClient from '../api/client';
 import { useAuth } from '../context/authContext';
+import { EQUIPMENT_STATUS_OPTIONS, STATUS_LABELS, type OperationStatus } from '../types/equipment';
 
 interface LabDetails {
     id: string;
@@ -45,7 +46,7 @@ interface EquipmentDetails {
     id: string;
     name: string;
     userDefinedDataFields: JSON;
-    operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
+    operationStatus: OperationStatus;
     createdAt: string;
     labId: string;
     lab: LabDetails;
@@ -76,6 +77,7 @@ function EquipmentPage() {
     const [editForm, setEditForm] = useState<EditFormState | null>(null);
     const [editLog, setEditLog] = useState<TitleEditState | null>(null);
     const [editIncident, setEditIncident] = useState<TitleEditState | null>(null);
+    const [statusModalOpen, setStatusModalOpen] = useState(false);
     const { user } = useAuth();
     const canManageEquipment = user?.role === 'ADMIN' || user?.role === 'PEER_MENTOR';
 
@@ -197,6 +199,22 @@ function EquipmentPage() {
         }
     };
 
+    const handleStatusChange = async (newStatus: OperationStatus) => {
+        if (newStatus === eq.operationStatus) {
+            setStatusModalOpen(false);
+            return;
+        }
+        try {
+            await apiClient.patch(`/api/equipment/${eq.id}`, { operationStatus: newStatus });
+            toast.success('Equipment status updated');
+            setStatusModalOpen(false);
+            loadEquipment();
+        } catch (err) {
+            console.error(err);
+            toast.error('Failed to update equipment status');
+        }
+    };
+
     const equipmentDetails = [
         { label: 'Equipment ID', value: eq.id },
         { label: 'System Registration', value: new Date(eq.createdAt).toLocaleString() }
@@ -239,9 +257,37 @@ function EquipmentPage() {
                         <h2>{eq.name || 'Unnamed Equipment'}</h2>
                         <p>&nbsp;&nbsp;&nbsp;&nbsp;</p>
                         <span className={`status-badge ${eq.operationStatus.toLowerCase()}`}>
-                            {eq.operationStatus}
+                            {STATUS_LABELS[eq.operationStatus]}
                         </span>
+                        {canManageEquipment && (
+                            <button type="button" className="change-status-button" onClick={() => setStatusModalOpen(true)}>
+                                Change Status
+                            </button>
+                        )}
                     </div>
+
+                    {statusModalOpen && (
+                        <div className="model-overlay">
+                            <div className="model-content">
+                                <div className="model-header">
+                                    <h3>Change Equipment Status</h3>
+                                    <button type="button" className="model-close-button" onClick={() => setStatusModalOpen(false)}>×</button>
+                                </div>
+                                <div className="status-choice-list">
+                                    {EQUIPMENT_STATUS_OPTIONS.map((opt) => (
+                                        <button
+                                            key={opt.value}
+                                            type="button"
+                                            className={`status-choice-button ${opt.value.toLowerCase()} ${eq.operationStatus === opt.value ? 'selected' : ''}`}
+                                            onClick={() => handleStatusChange(opt.value)}
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                     <div className="details-grid-container">
                         <div className="details-card">

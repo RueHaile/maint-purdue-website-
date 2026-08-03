@@ -5,6 +5,7 @@ import axios from 'axios';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
 import apiClient from '../api/client';
+import { STATUS_LABELS, type OperationStatus } from '../types/equipment';
 
 interface LabDetails {
     id: string;
@@ -27,7 +28,7 @@ interface EquipmentDetails {
     id: string;
     equipmentName: string;
     userDefinedDataFields: JSON;
-    operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
+    operationStatus: OperationStatus;
     createdAt: string;
     labId: string;
     lab: LabDetails;
@@ -175,7 +176,7 @@ function AddConfig() {
                         <h2>{eq.equipmentName || 'Unnamed Equipment'}</h2>
                         <p>&nbsp;&nbsp;&nbsp;&nbsp;</p>
                         <span className={`status-badge ${eq.operationStatus.toLowerCase()}`}>
-                            {eq.operationStatus}
+                            {STATUS_LABELS[eq.operationStatus]}
                         </span>
                     </div>
 

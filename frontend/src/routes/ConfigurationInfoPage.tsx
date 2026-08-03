@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
+import type { OperationStatus } from '../types/equipment';
 
 interface LabDetails {
     id: string;
@@ -41,7 +42,7 @@ interface EquipmentDetails {
     id: string;
     name: string;
     userDefinedDataFields: JSON;
-    operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
+    operationStatus: OperationStatus;
     createdAt: string;
     labId: string;
     lab: LabDetails;

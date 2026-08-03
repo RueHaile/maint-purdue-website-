@@ -7,6 +7,7 @@ import apiClient from '../api/client';
 import { useAuth } from '../context/authContext';
 import EquipmentPage from './Equipment';
 import AppBanner from '../components/AppBanner';
+import type { OperationStatus } from '../types/equipment';
 
 interface LabDetails {
     id: string;
@@ -36,7 +37,7 @@ interface EquipmentDetails {
     id: string;
     name: string;
     userDefinedDataFields: JSON;
-    operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
+    operationStatus: OperationStatus;
     createdAt: string;
     labId: string;
     lab?: LabDetails;
@@ -235,7 +236,7 @@ function AddMaintenanceLog() {
                                     <select id='eStatus' defaultValue={eq.operationStatus} >
                                         <option value="" disabled>Select Status</option>
                                         <option value="OPERATIONAL">Operational</option>
-                                        <option value="MAINTENANCE_REQUIRED">Maintenance Required</option>
+                                        <option value="MAINTENANCE_REQUIRED_OPERATIONAL">Maintenance Required</option>
                                         <option value="DOWN">Down</option>
                                         <option value="LOCKED_OUT">Locked Out</option>
                                     </select>

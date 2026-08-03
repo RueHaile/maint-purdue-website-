@@ -5,11 +5,12 @@ import MaintenanceCalendar from '../components/MaintenanceCalendar';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
 import { useAuth } from '../context/authContext';
+import { STATUS_LABELS, type OperationStatus } from '../types/equipment';
 
 interface EquipmentData {
     id: string;
     name: string;
-    operationStatus: 'OPERATIONAL' | 'LIMITED' | 'MAINTENANCE_REQUIRED' | 'DOWN';
+    operationStatus: OperationStatus;
 }
 
 interface LabData {
@@ -23,11 +24,14 @@ interface ApiData {
     labs: LabData[];
 }
 
-const STATUS_PRIORITY: Record<EquipmentData['operationStatus'], number> = {
-    'DOWN': 1,
-    'MAINTENANCE_REQUIRED': 2,
-    'LIMITED': 3,
-    'OPERATIONAL': 4
+const STATUS_PRIORITY: Record<OperationStatus, number> = {
+    'LOCKED_OUT': 1,
+    'DOWN': 2,
+    'MAINTENANCE_REQUIRED_DOWN': 3,
+    'MAINTENANCE_REQUIRED_LIMITED': 4,
+    'LIMITED': 5,
+    'MAINTENANCE_REQUIRED_OPERATIONAL': 6,
+    'OPERATIONAL': 7
 };
 
 type ViewMode = 'table' | 'calendar';
@@ -176,7 +180,7 @@ function Dashboard() {
                                         </td>
                                         <td>
                                             <span className={`status-badge ${item.operationStatus.toLowerCase()}`}>
-                                                {item.operationStatus}
+                                                {STATUS_LABELS[item.operationStatus]}
                                             </span>
                                         </td>
                                     </tr>

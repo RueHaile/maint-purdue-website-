@@ -30,6 +30,8 @@ services:
     volumes:
       - /usr/src/node_modules
       - /usr/src/prisma
+    env_file:
+      - .env
     environment:
       - PORT=${PORT}
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres_db:5432/${POSTGRES_DB}?schema=public
