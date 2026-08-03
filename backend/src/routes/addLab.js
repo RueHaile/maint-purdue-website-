@@ -13,7 +13,7 @@ router.use(express.json());
 router.post('/', authMiddleware, requireRole('ADMIN'), async (req, res) => {
     try {
 
-        const { labName, userDefinedDataFields, equipment } = req.body;
+        const { labName, labOwner, labOwnerDiscordWebhookUrl, discordGroupWebhookUrl, userDefinedDataFields, equipment } = req.body;
 
         // Each nested equipment item may optionally carry its own maintenance
         // configurations, created together with the lab in one request.
@@ -49,6 +49,9 @@ router.post('/', authMiddleware, requireRole('ADMIN'), async (req, res) => {
         await prisma.lab.create({
             data: {
                 name: labName,
+                labOwner: labOwner || undefined,
+                labOwnerDiscordWebhookUrl: labOwnerDiscordWebhookUrl || undefined,
+                discordGroupWebhookUrl: discordGroupWebhookUrl || undefined,
                 userDefinedDataFields: userDefinedDataFields,
                 equipment: {
                     create: equipmentToCreate

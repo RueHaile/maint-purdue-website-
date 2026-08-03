@@ -213,6 +213,13 @@ function Add() {
             return;
         }
 
+        const labOwnerInput = document.getElementById(`labOwner`) as HTMLInputElement;
+        const labOwnerDiscordWebhookInput = document.getElementById(`labOwnerDiscordWebhookUrl`) as HTMLInputElement;
+        const discordGroupWebhookInput = document.getElementById(`discordGroupWebhookUrl`) as HTMLInputElement;
+        const labOwner = labOwnerInput.value.trim();
+        const labOwnerDiscordWebhookUrl = labOwnerDiscordWebhookInput.value.trim();
+        const discordGroupWebhookUrl = discordGroupWebhookInput.value.trim();
+
         for (const eq of equipmentList) {
             for (const draft of eq.configDrafts) {
                 if (!draft.name.trim()) {
@@ -229,6 +236,9 @@ function Add() {
 
         const payload = {
             labName: labName,
+            labOwner: labOwner || undefined,
+            labOwnerDiscordWebhookUrl: labOwnerDiscordWebhookUrl || undefined,
+            discordGroupWebhookUrl: discordGroupWebhookUrl || undefined,
             userDefinedDataFields: toDataObject(labDataFields),
             equipment: equipmentList.map(eq => ({
                 name: eq.name.trim(),
@@ -252,6 +262,9 @@ function Add() {
             }
         ).then(() => {
             lnameInput.value = '';
+            labOwnerInput.value = '';
+            labOwnerDiscordWebhookInput.value = '';
+            discordGroupWebhookInput.value = '';
             setLabDataFields([]);
             setEquipmentList([]);
             loadLabs();
@@ -416,6 +429,18 @@ function Add() {
                                 <div className="form-field">
                                     <label htmlFor="lname">Lab Name <span className="required-asterisk">*</span></label>
                                     <input type="text" id="lname" placeholder="e.g. Robotics Lab" />
+                                </div>
+                                <div className="form-field">
+                                    <label htmlFor="labOwner">Lab Owner</label>
+                                    <input type="text" id="labOwner" placeholder="e.g. Jane Smith" />
+                                </div>
+                                <div className="form-field">
+                                    <label htmlFor="labOwnerDiscordWebhookUrl">Lab Owner Discord Webhook</label>
+                                    <input type="text" id="labOwnerDiscordWebhookUrl" placeholder="https://discord.com/api/webhooks/..." />
+                                </div>
+                                <div className="form-field">
+                                    <label htmlFor="discordGroupWebhookUrl">Discord Group Webhook</label>
+                                    <input type="text" id="discordGroupWebhookUrl" placeholder="https://discord.com/api/webhooks/..." />
                                 </div>
                             </div>
 

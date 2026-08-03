@@ -65,12 +65,15 @@ model User {
 }
 
 model Lab {
-  id                    String        @id @default(uuid())
-  name                  String        @unique
-  userDefinedDataFields Json?         @default("{}")
-  createdAt             DateTime      @default(now())
-  updatedAt             DateTime      @updatedAt
-  archiveStatus         ArchiveStatus @default(ACTIVE)
+  id                        String        @id @default(uuid())
+  name                      String        @unique
+  labOwner                  String?
+  labOwnerDiscordWebhookUrl String?
+  discordGroupWebhookUrl    String?
+  userDefinedDataFields     Json?         @default("{}")
+  createdAt                 DateTime      @default(now())
+  updatedAt                 DateTime      @updatedAt
+  archiveStatus             ArchiveStatus @default(ACTIVE)
 
   equipment              Equipment[]
   peerMentorApplications PeerMentorApplication[]
