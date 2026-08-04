@@ -21,6 +21,7 @@ import logAPI from './routes/logAPI.js';
 import incidentReportAPI from './routes/incidentReportAPI.js';
 import exportAPI from './routes/exportAPI.js';
 import qrCodeAPI from './routes/qrCodeAPI.js';
+import labAPI from './routes/labAPI.js';
 
 import authRoutes from './routes/authRoutes.js';
 import cookieParser from "cookie-parser";
@@ -56,6 +57,7 @@ app.use('/api/log', logAPI);
 app.use('/api/incidentReport', incidentReportAPI);
 app.use('/api/export', exportAPI);
 app.use('/api/qrcode', qrCodeAPI);
+app.use('/api/lab', labAPI);
 app.use('/addConfig', addConfig); //used to add/post config
 app.use('/addLog', addLog);
 app.use('/addLab', addLab);

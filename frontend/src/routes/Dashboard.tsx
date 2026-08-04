@@ -99,6 +99,11 @@ function Dashboard() {
                                         <Link to="/add"> Add </Link>
                                     </th>
                                 </tr>
+                                <tr>
+                                    <th>
+                                        <Link to="/edit"> Edit </Link>
+                                    </th>
+                                </tr>
                             </thead>
                         </table>
                     )}

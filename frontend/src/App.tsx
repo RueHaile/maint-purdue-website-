@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Dashboard from './routes/Dashboard';
 import EquipmentPage from './routes/Equipment';
 import Add from './routes/Add';
+import Edit from './routes/Edit';
 import AddConfigPage from "./routes/addConfig"
 import AddMaintenanceLog from './routes/addMaintenanceLog';
 import ReportIncidentPage from './routes/ReportIncident';
@@ -49,6 +50,14 @@ function App() {
             element={
               <AdminRoute>
                 <Add />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/edit"
+            element={
+              <AdminRoute>
+                <Edit />
               </AdminRoute>
             }
           />

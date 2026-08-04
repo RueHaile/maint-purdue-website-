@@ -73,6 +73,16 @@ interface IncidentReport {
     createdAt: string;
 }
 
+interface DataField { key: string; value: string }
+
+const objectToFields = (obj: Record<string, unknown>): DataField[] =>
+    Object.entries(obj || {}).map(([key, value]) => ({ key, value: String(value) }));
+
+const fieldsToObject = (fields: DataField[]) =>
+    Object.fromEntries(
+        fields.map(f => [f.key.trim(), f.value.trim()]).filter(([key]) => key)
+    );
+
 function ConfigInfoPage() {
     const { configId } = useParams<{ configId: string }>();
     const [config, setConfig] = useState<Configuration | null>(null);
@@ -89,6 +99,7 @@ function ConfigInfoPage() {
     const [editStartDate, setEditStartDate] = useState('');
     const [editIntervalValue, setEditIntervalValue] = useState('');
     const [editIntervalUnit, setEditIntervalUnit] = useState<IntervalUnit>('DAYS');
+    const [editDataFields, setEditDataFields] = useState<DataField[]>([]);
 
     const loadConfig = () => {
         if (!configId) return Promise.resolve();
@@ -116,8 +127,14 @@ function ConfigInfoPage() {
         setEditStartDate(config.startDate ? config.startDate.slice(0, 10) : '');
         setEditIntervalValue(config.intervalValue ? String(config.intervalValue) : '');
         setEditIntervalUnit(config.intervalUnit || 'DAYS');
+        setEditDataFields(objectToFields(config.userDefinedDataFields));
         setEditing(true);
     };
+
+    const addEditDataField = () => setEditDataFields([...editDataFields, { key: '', value: '' }]);
+    const removeEditDataField = (i: number) => setEditDataFields(editDataFields.filter((_, idx) => idx !== i));
+    const updateEditDataField = (i: number, field: 'key' | 'value', value: string) =>
+        setEditDataFields(editDataFields.map((df, idx) => idx === i ? { ...df, [field]: value } : df));
 
     const handleSave = () => {
         if (!editName.trim()) {
@@ -140,6 +157,7 @@ function ConfigInfoPage() {
             startDate: editStartDate || null,
             intervalValue: editIntervalValue ? Number(editIntervalValue) : null,
             intervalUnit: editIntervalValue ? editIntervalUnit : null,
+            userDefinedDataFields: fieldsToObject(editDataFields),
         };
 
         toast.promise(
@@ -250,6 +268,22 @@ function ConfigInfoPage() {
                                         {' '}Notify the lab's Discord webhook when a task from this config becomes due
                                     </label>
                                 </div>
+                            </div>
+
+                            <div className="add-form-section">
+                                <span className="add-form-section-title">Data Field(s)</span>
+                                {editDataFields.map((df, i) => (
+                                    <div key={i} className="data-field-row">
+                                        <input type="text" placeholder="key" value={df.key}
+                                            onChange={e => updateEditDataField(i, 'key', e.target.value)} />
+                                        <input type="text" placeholder="value" value={df.value}
+                                            onChange={e => updateEditDataField(i, 'value', e.target.value)} />
+                                        <button type="button" className="add-remove-button" onClick={() => removeEditDataField(i)}>Remove</button>
+                                    </div>
+                                ))}
+                                <button type="button" className="add-secondary-button" onClick={addEditDataField}>
+                                    + Add Data Field
+                                </button>
                             </div>
 
                             <div className="add-form-section-actions">

@@ -86,15 +86,19 @@ router.get('/:equipmentId', authMiddleware, async (req, res) => {
 router.patch('/:equipmentId', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req, res) => {
     try {
         const { equipmentId } = req.params;
-        const { operationStatus } = req.body;
+        const { operationStatus, name, userDefinedDataFields } = req.body;
 
-        if (!Object.values(OperationStatus).includes(operationStatus)) {
+        if (operationStatus !== undefined && !Object.values(OperationStatus).includes(operationStatus)) {
             return res.status(400).json({ error: 'Invalid operation status' });
         }
 
         const equipment = await prisma.equipment.update({
             where: { id: equipmentId },
-            data: { operationStatus },
+            data: {
+                ...(operationStatus !== undefined && { operationStatus }),
+                ...(name !== undefined && { name }),
+                ...(userDefinedDataFields !== undefined && { userDefinedDataFields }),
+            },
         });
 
         return res.status(200).json({ equipment });
