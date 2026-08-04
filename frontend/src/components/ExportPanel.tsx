@@ -29,9 +29,6 @@ interface PersonRef {
 interface LogRow {
     title: string;
     description: string | null;
-    timeSpentMinutes: number | null;
-    partsUsed: string | null;
-    cost: number | null;
     userDefinedDataFields: Record<string, unknown>;
     createdAt: string;
     user: PersonRef;
@@ -43,15 +40,10 @@ interface LogRow {
 interface IncidentRow {
     title: string;
     description: string | null;
-    severity: string;
-    status: string;
-    resolutionNotes: string | null;
-    resolvedAt: string | null;
     userDefinedDataFields: Record<string, unknown>;
     createdAt: string;
     user: PersonRef;
     equipment: { name: string; lab: { name: string } };
-    resolvedBy: PersonRef | null;
 }
 
 const formatDataFields = (fields: Record<string, unknown>) =>
@@ -95,13 +87,8 @@ function ExportPanel({ labs, defaultLabId }: ExportPanelProps) {
             { header: 'Equipment', key: 'equipment', width: 25 },
             { header: 'Title', key: 'title', width: 30 },
             { header: 'Description', key: 'description', width: 40 },
-            { header: 'Severity', key: 'severity', width: 12 },
-            { header: 'Status', key: 'status', width: 14 },
             { header: 'Reported By', key: 'reportedBy', width: 25 },
             { header: 'Reported Date', key: 'createdAt', width: 20 },
-            { header: 'Resolved By', key: 'resolvedBy', width: 25 },
-            { header: 'Resolved Date', key: 'resolvedAt', width: 20 },
-            { header: 'Resolution Notes', key: 'resolutionNotes', width: 40 },
             { header: 'Additional Fields', key: 'extra', width: 40 },
         ];
         sheet.getRow(1).font = { bold: true };
@@ -112,13 +99,8 @@ function ExportPanel({ labs, defaultLabId }: ExportPanelProps) {
                 equipment: row.equipment.name,
                 title: row.title,
                 description: row.description || '',
-                severity: row.severity,
-                status: row.status,
                 reportedBy: personLabel(row.user),
                 createdAt: new Date(row.createdAt).toLocaleString(),
-                resolvedBy: row.resolvedBy ? personLabel(row.resolvedBy) : '',
-                resolvedAt: row.resolvedAt ? new Date(row.resolvedAt).toLocaleString() : '',
-                resolutionNotes: row.resolutionNotes || '',
                 extra: formatDataFields(row.userDefinedDataFields),
             });
         });
@@ -137,9 +119,6 @@ function ExportPanel({ labs, defaultLabId }: ExportPanelProps) {
             { header: 'Configuration', key: 'configuration', width: 25 },
             { header: 'Scheduled Task', key: 'scheduledTask', width: 25 },
             { header: 'Task Status', key: 'taskStatus', width: 15 },
-            { header: 'Time Spent (min)', key: 'timeSpent', width: 16 },
-            { header: 'Parts Used', key: 'partsUsed', width: 25 },
-            { header: 'Cost', key: 'cost', width: 12 },
             { header: 'Logged By', key: 'loggedBy', width: 25 },
             { header: 'Date', key: 'createdAt', width: 20 },
             { header: 'Additional Fields', key: 'extra', width: 40 },
@@ -155,9 +134,6 @@ function ExportPanel({ labs, defaultLabId }: ExportPanelProps) {
                 configuration: row.configuration?.name || '',
                 scheduledTask: row.scheduledTask?.taskName || '',
                 taskStatus: row.scheduledTask?.status || '',
-                timeSpent: row.timeSpentMinutes ?? '',
-                partsUsed: row.partsUsed || '',
-                cost: row.cost ?? '',
                 loggedBy: personLabel(row.user),
                 createdAt: new Date(row.createdAt).toLocaleString(),
                 extra: formatDataFields(row.userDefinedDataFields),

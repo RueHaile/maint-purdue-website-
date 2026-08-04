@@ -3,6 +3,10 @@ import { useParams, Link } from 'react-router-dom';
 import toast, { Toaster } from 'react-hot-toast';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
+import Modal from '../components/Modal';
+import AddConfigForm from '../components/AddConfigForm';
+import AddMaintenanceLogForm from '../components/AddMaintenanceLogForm';
+import ReportIncidentForm from '../components/ReportIncidentForm';
 import apiClient from '../api/client';
 import { useAuth } from '../context/authContext';
 import { EQUIPMENT_STATUS_OPTIONS, STATUS_LABELS, type OperationStatus } from '../types/equipment';
@@ -77,6 +81,7 @@ function EquipmentPage() {
     const [editLog, setEditLog] = useState<TitleEditState | null>(null);
     const [editIncident, setEditIncident] = useState<TitleEditState | null>(null);
     const [statusModalOpen, setStatusModalOpen] = useState(false);
+    const [activeModal, setActiveModal] = useState<'task' | 'log' | 'incident' | null>(null);
     const { user } = useAuth();
     const canManageEquipment = user?.role === 'ADMIN' || user?.role === 'PEER_MENTOR';
     // Students get equipment + lab detail only — no maintenance history or
@@ -269,6 +274,24 @@ function EquipmentPage() {
                         )}
                     </div>
 
+                    {!isStudent && (
+                        <div className="equipment-actions">
+                            {canManageEquipment && (
+                                <button type="button" onClick={() => setActiveModal('task')}>
+                                    Add Maintenance Task
+                                </button>
+                            )}
+                            {canManageEquipment && (
+                                <button type="button" onClick={() => setActiveModal('log')}>
+                                    Log Maintenance
+                                </button>
+                            )}
+                            <button type="button" onClick={() => setActiveModal('incident')}>
+                                Report Incident
+                            </button>
+                        </div>
+                    )}
+
                     {statusModalOpen && (
                         <div className="model-overlay">
                             <div className="model-content">
@@ -349,27 +372,19 @@ function EquipmentPage() {
                     {!isStudent && (
                     <>
                     <div className="config-container">
-                        <div className="config-header">
-                            <h3>Maintenance Configurations</h3>
-                            {canManageEquipment && (
-                                <Link to={`/addConfig/${eq.id}`}>
-                                    <button type="button" className="add-config-button" title="Add Configuration" aria-label="Add Configuration">+</button>
-                                </Link>
-                            )}
-                        </div>
                         <table>
                             <thead>
                                 <tr>
                                     <th>Maintenance Task</th>
                                     <th>Maintenance Due Date</th>
-                                    {canManageEquipment && <th colSpan={2}>Actions</th>}
+                                    {canManageEquipment && <th>Actions</th>}
                                 </tr>
 
                             </thead>
                             <tbody>
                                 {!eq.configs || eq.configs.length === 0 ? (
                                     <tr>
-                                        <td colSpan={canManageEquipment ? 4 : 2}>No configurations have been made</td>
+                                        <td colSpan={canManageEquipment ? 3 : 2}>No configurations have been made</td>
                                     </tr>
                                 ) : (
                                     eq.configs?.map((config) => {
@@ -377,12 +392,14 @@ function EquipmentPage() {
                                         return (
                                             <tr key={config.id}>
                                                 <td><Link to={`/configInfo/${config.id}`}>{config.name}</Link></td>
-                                                <td>{nextDue ? new Date(nextDue.dueDate).toLocaleDateString() : 'No schedule'}</td>
+                                                <td className="label-col">{nextDue ? new Date(nextDue.dueDate).toLocaleDateString() : 'No schedule'}</td>
                                                 {canManageEquipment && (
-                                                    <>
-                                                        <td><button type="button" onClick={() => openEditModal(config)}>Edit</button></td>
-                                                        <td><button type="button" className="delete-config-button" onClick={() => handleDeleteConfig(config.id)}>Delete</button></td>
-                                                    </>
+                                                    <td>
+                                                        <div className="config-actions">
+                                                            <button type="button" onClick={() => openEditModal(config)}>Edit</button>
+                                                            <button type="button" className="delete-config-button" onClick={() => handleDeleteConfig(config.id)}>Delete</button>
+                                                        </div>
+                                                    </td>
                                                 )}
                                             </tr>
                                         );
@@ -453,34 +470,35 @@ function EquipmentPage() {
                     )}
 
                     <div className="logs-container">
-                        <div className="config-header">
-                            <h3>Maintenance Logs</h3>
-                            {canManageEquipment && (
-                                <Link to={`/addMaintenanceLog/${eq.id}`}>
-                                    <button type="button" className="add-config-button" title="Add Maintenance Log" aria-label="Add Maintenance Log">+</button>
-                                </Link>
-                            )}
-                        </div>
-                        <table className="full-width-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Maintenance Log</th>
+                                    <th>Date Logged</th>
+                                    {canManageEquipment && <th>Actions</th>}
+                                </tr>
+                            </thead>
                             <tbody>
                                 {!eq.logs || eq.logs.length === 0 ? (
                                     <tr>
-                                        <td colSpan={canManageEquipment ? 4 : 2}>
+                                        <td colSpan={canManageEquipment ? 3 : 2}>
                                             No maintenance logs recorded for this equipment.
                                         </td>
                                     </tr>
                                 ) : (
                                     eq.logs.map((log) => (
                                         <tr key={log.id}>
+                                            <td><Link to={`/logInfo/${log.id}`}>{log.title}</Link></td>
                                             <td className="label-col">
                                                 {new Date(log.createdAt).toLocaleDateString()}
                                             </td>
-                                            <td><Link to={`/logInfo/${log.id}`}>{log.title}</Link></td>
                                             {canManageEquipment && (
-                                                <>
-                                                    <td><button type="button" onClick={() => setEditLog({ id: log.id, title: log.title })}>Edit</button></td>
-                                                    <td><button type="button" className="delete-config-button" onClick={() => handleDeleteLog(log.id)}>Delete</button></td>
-                                                </>
+                                                <td>
+                                                    <div className="config-actions">
+                                                        <button type="button" onClick={() => setEditLog({ id: log.id, title: log.title })}>Edit</button>
+                                                        <button type="button" className="delete-config-button" onClick={() => handleDeleteLog(log.id)}>Delete</button>
+                                                    </div>
+                                                </td>
                                             )}
                                         </tr>
                                     ))
@@ -513,32 +531,35 @@ function EquipmentPage() {
                     )}
 
                     <div className="logs-container">
-                        <div className="config-header">
-                            <h3>Incident Reports</h3>
-                            <Link to={`/reportIncident/${eq.id}`}>
-                                <button type="button" className="add-config-button" title="Add Incident Report" aria-label="Add Incident Report">+</button>
-                            </Link>
-                        </div>
-                        <table className="full-width-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Incident Report</th>
+                                    <th>Date Reported</th>
+                                    {canManageEquipment && <th>Actions</th>}
+                                </tr>
+                            </thead>
                             <tbody>
                                 {!eq.incidentReports || eq.incidentReports.length === 0 ? (
                                     <tr>
-                                        <td colSpan={canManageEquipment ? 4 : 2}>
+                                        <td colSpan={canManageEquipment ? 3 : 2}>
                                             No Incident Reports recorded for this equipment.
                                         </td>
                                     </tr>
                                 ) : (
                                     eq.incidentReports.map((incidentReport) => (
                                         <tr key={incidentReport.id}>
+                                            <td><Link to={`/incidentInfo/${incidentReport.id}`}>{incidentReport.title}</Link></td>
                                             <td className="label-col">
                                                 {new Date(incidentReport.createdAt).toLocaleDateString()}
                                             </td>
-                                            <td><Link to={`/incidentInfo/${incidentReport.id}`}>{incidentReport.title}</Link></td>
                                             {canManageEquipment && (
-                                                <>
-                                                    <td><button type="button" onClick={() => setEditIncident({ id: incidentReport.id, title: incidentReport.title })}>Edit</button></td>
-                                                    <td><button type="button" className="delete-config-button" onClick={() => handleDeleteIncident(incidentReport.id)}>Delete</button></td>
-                                                </>
+                                                <td>
+                                                    <div className="config-actions">
+                                                        <button type="button" onClick={() => setEditIncident({ id: incidentReport.id, title: incidentReport.title })}>Edit</button>
+                                                        <button type="button" className="delete-config-button" onClick={() => handleDeleteIncident(incidentReport.id)}>Delete</button>
+                                                    </div>
+                                                </td>
                                             )}
                                         </tr>
                                     ))
@@ -568,6 +589,22 @@ function EquipmentPage() {
                                 </div>
                             </div>
                         </div>
+                    )}
+
+                    {activeModal === 'task' && (
+                        <Modal title="Add Maintenance Task" onClose={() => setActiveModal(null)}>
+                            <AddConfigForm equipmentId={eq.id} onSuccess={() => { setActiveModal(null); loadEquipment(); }} />
+                        </Modal>
+                    )}
+                    {activeModal === 'log' && (
+                        <Modal title="Log Maintenance" onClose={() => setActiveModal(null)}>
+                            <AddMaintenanceLogForm equipmentId={eq.id} onSuccess={() => { setActiveModal(null); loadEquipment(); }} />
+                        </Modal>
+                    )}
+                    {activeModal === 'incident' && (
+                        <Modal title="Report Incident" onClose={() => setActiveModal(null)}>
+                            <ReportIncidentForm equipmentId={eq.id} onSuccess={() => { setActiveModal(null); loadEquipment(); }} />
+                        </Modal>
                     )}
                     </>
                     )}

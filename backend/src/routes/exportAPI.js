@@ -25,9 +25,6 @@ router.get('/logs', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (
             select: {
                 title: true,
                 description: true,
-                timeSpentMinutes: true,
-                partsUsed: true,
-                cost: true,
                 userDefinedDataFields: true,
                 createdAt: true,
                 user: { select: { email: true, fullName: true } },
@@ -57,15 +54,10 @@ router.get('/incidents', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), as
             select: {
                 title: true,
                 description: true,
-                severity: true,
-                status: true,
-                resolutionNotes: true,
-                resolvedAt: true,
                 userDefinedDataFields: true,
                 createdAt: true,
                 user: { select: { email: true, fullName: true } },
                 equipment: { select: { name: true, lab: { select: { name: true } } } },
-                resolvedBy: { select: { email: true, fullName: true } },
             },
             orderBy: { createdAt: 'desc' },
         });

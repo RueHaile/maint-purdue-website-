@@ -47,24 +47,19 @@ enum IntervalUnit {
   MONTHS
 }
 
-enum ConfigCategory {
-  PREVENTIVE
-  INSPECTION
-  CALIBRATION
-  CONSUMABLE_REPLACEMENT
-  OTHER
+// Which fill-out form a TemplateField belongs to.
+enum FormType {
+  TASK
+  LOG
+  INCIDENT
 }
 
-enum IncidentSeverity {
-  LOW
-  MEDIUM
-  HIGH
-}
-
-enum IncidentStatus {
-  OPEN
-  IN_PROGRESS
-  RESOLVED
+enum TemplateFieldType {
+  TEXT
+  TEXTAREA
+  NUMBER
+  DATE
+  SELECT
 }
 
 model User {
@@ -79,7 +74,6 @@ model User {
 
   logs            MaintenanceLog[]
   incidentReports IncidentReport[]
-  resolvedIncidentReports IncidentReport[] @relation("ResolvedIncidents")
 
   peerMentorApplications PeerMentorApplication[] @relation("Applicant")
   reviewedApplications   PeerMentorApplication[] @relation("ReviewingAdmin")
@@ -115,21 +109,41 @@ model Equipment {
   configs         Configuration[]
   logs            MaintenanceLog[]
   incidentReports IncidentReport[]
+  templateFields  TemplateField[]
 
   @@index([labId])
   @@index([upcomingScheduledTaskId])
 }
 
+// A field an admin has defined, per equipment and per form type, so the
+// Log/Incident/Task fill-out forms on the Equipment page know what to ask
+// for on this specific machine. Defined from the Add tab; nothing here holds
+// an actual answer — TemplateField is the question, not the response.
+model TemplateField {
+  id        String            @id @default(uuid())
+  formType  FormType
+  label     String
+  fieldType TemplateFieldType @default(TEXT)
+  required  Boolean           @default(false)
+  options   String? // comma-separated choices, only meaningful when fieldType = SELECT
+  order     Int               @default(0)
+  createdAt DateTime          @default(now())
+
+  equipmentId String
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  @@index([equipmentId, formType])
+}
+
 model Configuration {
-  id                    String         @id @default(uuid())
+  id                    String        @id @default(uuid())
   name                  String
   description           String?
-  category              ConfigCategory @default(OTHER)
-  active                Boolean        @default(true)
-  notifyLabOnDue        Boolean        @default(false)
-  createdAt             DateTime       @default(now())
-  userDefinedDataFields Json?          @default("{}")
-  archiveStatus         ArchiveStatus  @default(ACTIVE)
+  active                Boolean       @default(true)
+  notifyLabOnDue        Boolean       @default(false)
+  createdAt             DateTime      @default(now())
+  userDefinedDataFields Json?         @default("{}")
+  archiveStatus         ArchiveStatus @default(ACTIVE)
 
   // Recurrence rule for this configuration's maintenance schedule. Optional —
   // configs that aren't on a recurring schedule (e.g. one-off query configs)
@@ -168,9 +182,6 @@ model MaintenanceLog {
   id                    String        @id @default(uuid())
   title                 String
   description           String?
-  timeSpentMinutes      Int?
-  partsUsed             String?
-  cost                  Float?
   userDefinedDataFields Json?         @default("{}")
   createdAt             DateTime      @default(now())
   archiveStatus         ArchiveStatus @default(ACTIVE)
@@ -214,15 +225,11 @@ model PeerMentorApplication {
 }
 
 model IncidentReport {
-  id                    String           @id @default(uuid())
+  id                    String        @id @default(uuid())
   title                 String
   description           String?
-  severity              IncidentSeverity @default(MEDIUM)
-  status                IncidentStatus   @default(OPEN)
-  resolutionNotes       String?
-  resolvedAt            DateTime?
-  userDefinedDataFields Json?            @default("{}")
-  archiveStatus         ArchiveStatus    @default(ACTIVE)
+  userDefinedDataFields Json?         @default("{}")
+  archiveStatus         ArchiveStatus @default(ACTIVE)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -233,11 +240,6 @@ model IncidentReport {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
 
-  resolvedById String?
-  resolvedBy   User?   @relation("ResolvedIncidents", fields: [resolvedById], references: [id], onDelete: SetNull)
-
   @@index([equipmentId])
   @@index([userId])
-  @@index([resolvedById])
-  @@index([status])
 }

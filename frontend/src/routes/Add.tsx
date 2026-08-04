@@ -5,15 +5,24 @@ import axios from 'axios';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
 import apiClient from '../api/client';
+import TemplateEditor, { type FormType } from '../components/TemplateEditor';
+
+interface EquipmentOption {
+    id: string;
+    name: string;
+}
 
 interface Lab {
     id: string;
     name: string;
+    equipment?: EquipmentOption[];
 }
 
 interface ApiData {
     labs: Lab[];
 }
+
+type RecordType = 'task' | 'log' | 'incident';
 
 type IntervalUnit = 'HOURS' | 'DAYS' | 'WEEKS' | 'MONTHS';
 
@@ -39,6 +48,22 @@ function Add() {
     const [labDataFields, setLabDataFields] = useState<DataField[]>([]);
     const [equipmentList, setEquipmentList] = useState<EquipmentDraft[]>([]);
     const [configDrafts, setConfigDrafts] = useState<ConfigDraft[]>([]);
+
+    // "Records" tab — pick Lab + Equipment + which form, then edit that
+    // equipment's custom field template for it. This tab only ever defines
+    // templates; the actual Task/Log/Incident forms are filled out from the
+    // Equipment page, which renders the schema fields plus whatever template
+    // fields (if any) are defined here for that specific machine.
+    const [recordLabId, setRecordLabId] = useState<string>('');
+    const [recordEquipmentId, setRecordEquipmentId] = useState<string>('');
+    const [recordType, setRecordType] = useState<RecordType>('task');
+    const recordEquipmentOptions = labs.find(l => l.id === recordLabId)?.equipment || [];
+    const RECORD_TYPE_TO_FORM_TYPE: Record<RecordType, FormType> = { task: 'TASK', log: 'LOG', incident: 'INCIDENT' };
+
+    const handleRecordLabChange = (id: string) => {
+        setRecordLabId(id);
+        setRecordEquipmentId('');
+    };
 
     const loadLabs = async () => {
         try {
@@ -417,6 +442,14 @@ function Add() {
                         >
                             Equipment
                         </button>
+                        <button
+                            type="button"
+                            className={selectedValue === 'records' ? 'active' : ''}
+                            aria-pressed={selectedValue === 'records'}
+                            onClick={() => handleSelectType('records')}
+                        >
+                            Records
+                        </button>
                     </div>
 
                     {!selectedValue && (
@@ -645,6 +678,61 @@ function Add() {
                                 </>
                             )}
                         </form>
+                    )}
+
+                    {selectedValue === 'records' && (
+                        <>
+                            <div className="add-form-card">
+                                <div className="add-form-section">
+                                    <span className="add-form-section-title">Which form?</span>
+                                    <p className="add-form-section-hint">
+                                        Define custom fields for a specific piece of equipment. These are added on top of
+                                        the standard fields already built into each form — if you don't add anything here,
+                                        the form just asks the standard questions.
+                                    </p>
+                                    <div className="item-type-toggle view-toggle">
+                                        <button type="button" className={recordType === 'task' ? 'active' : ''} onClick={() => setRecordType('task')}>
+                                            Maintenance Task
+                                        </button>
+                                        <button type="button" className={recordType === 'log' ? 'active' : ''} onClick={() => setRecordType('log')}>
+                                            Maintenance Log
+                                        </button>
+                                        <button type="button" className={recordType === 'incident' ? 'active' : ''} onClick={() => setRecordType('incident')}>
+                                            Incident Report
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="add-form-section">
+                                    <div className="form-field">
+                                        <label htmlFor="recordLab">Lab</label>
+                                        <select id="recordLab" value={recordLabId} onChange={e => handleRecordLabChange(e.target.value)}>
+                                            <option value="" disabled>Choose a lab</option>
+                                            {labs.map(lab => (
+                                                <option key={lab.id} value={lab.id}>{lab.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div className="form-field">
+                                        <label htmlFor="recordEquipment">Equipment</label>
+                                        <select id="recordEquipment" value={recordEquipmentId} onChange={e => setRecordEquipmentId(e.target.value)} disabled={!recordLabId}>
+                                            <option value="" disabled>{recordLabId ? 'Choose equipment' : 'Choose a lab first'}</option>
+                                            {recordEquipmentOptions.map(eq => (
+                                                <option key={eq.id} value={eq.id}>{eq.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {recordEquipmentId && (
+                                <TemplateEditor
+                                    key={`${recordEquipmentId}-${recordType}`}
+                                    equipmentId={recordEquipmentId}
+                                    formType={RECORD_TYPE_TO_FORM_TYPE[recordType]}
+                                />
+                            )}
+                        </>
                     )}
 
                     <Toaster position='bottom-center' />

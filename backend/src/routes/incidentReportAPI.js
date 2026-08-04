@@ -6,38 +6,20 @@ import { requireRole } from '../middleware/requireRole.js';
 const router = Router();
 const prisma = new PrismaClient();
 
-const SEVERITY_RANK = { HIGH: 0, MEDIUM: 1, LOW: 2 };
-const STATUS_RANK = { OPEN: 0, IN_PROGRESS: 1, RESOLVED: 2 };
-
-// Incident queue for maintainers/admins — every open/in-progress/resolved
-// report across all labs, sorted so the most urgent, least-handled incidents
-// surface first.
+// Incident list for maintainers/admins — every report across all labs,
+// most recent first.
 router.get('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req, res) => {
     try {
-        const { status } = req.query;
-
         const incidentReports = await prisma.incidentReport.findMany({
-            where: {
-                archiveStatus: 'ACTIVE',
-                ...(status && { status }),
-            },
+            where: { archiveStatus: 'ACTIVE' },
             select: {
                 id: true,
                 title: true,
-                severity: true,
-                status: true,
                 createdAt: true,
                 equipment: { select: { id: true, name: true, labId: true, lab: { select: { name: true } } } },
                 user: { select: { id: true, email: true, fullName: true } },
             },
-        });
-
-        incidentReports.sort((a, b) => {
-            const statusDiff = STATUS_RANK[a.status] - STATUS_RANK[b.status];
-            if (statusDiff !== 0) return statusDiff;
-            const severityDiff = SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity];
-            if (severityDiff !== 0) return severityDiff;
-            return new Date(b.createdAt) - new Date(a.createdAt);
+            orderBy: { createdAt: 'desc' },
         });
 
         return res.status(200).json(incidentReports);
@@ -57,16 +39,11 @@ router.get('/:incidentId', async (req, res) => {
                 id: true,
                 title: true,
                 description: true,
-                severity: true,
-                status: true,
-                resolutionNotes: true,
-                resolvedAt: true,
                 userDefinedDataFields: true,
                 createdAt: true,
                 updatedAt: true,
                 user: { select: { id: true, email: true, fullName: true } },
                 equipment: { select: { id: true, name: true, labId: true } },
-                resolvedBy: { select: { id: true, email: true, fullName: true } },
             },
         });
 
@@ -84,30 +61,15 @@ router.get('/:incidentId', async (req, res) => {
 router.patch('/:incidentId', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req, res) => {
     try {
         const { incidentId } = req.params;
-        const { title, description, severity, status, resolutionNotes, userDefinedDataFields } = req.body;
-
-        const data = {
-            ...(title !== undefined && { title }),
-            ...(description !== undefined && { description }),
-            ...(severity !== undefined && { severity }),
-            ...(resolutionNotes !== undefined && { resolutionNotes }),
-            ...(userDefinedDataFields !== undefined && { userDefinedDataFields }),
-        };
-
-        if (status !== undefined) {
-            data.status = status;
-            if (status === 'RESOLVED') {
-                data.resolvedAt = new Date();
-                data.resolvedById = req.user.id;
-            } else {
-                data.resolvedAt = null;
-                data.resolvedById = null;
-            }
-        }
+        const { title, description, userDefinedDataFields } = req.body;
 
         const incidentReport = await prisma.incidentReport.update({
             where: { id: incidentId },
-            data,
+            data: {
+                ...(title !== undefined && { title }),
+                ...(description !== undefined && { description }),
+                ...(userDefinedDataFields !== undefined && { userDefinedDataFields }),
+            },
         });
 
         return res.status(200).json({ incidentReport });

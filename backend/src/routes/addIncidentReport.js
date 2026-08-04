@@ -12,7 +12,6 @@ router.post('/', authMiddleware, async (req, res) => {
             equipmentId,
             title,
             description,
-            severity,
             eStatus,
             userDefinedDataFields,
         } = req.body;
@@ -27,7 +26,6 @@ router.post('/', authMiddleware, async (req, res) => {
                     id: id,
                     title: title,
                     description: description || undefined,
-                    severity: severity || undefined,
                     userDefinedDataFields: userDefinedDataFields,
                     user: {
                         connect: { id: userId }

@@ -21,15 +21,6 @@ interface MaintenanceLog {
 }
 
 type IntervalUnit = 'HOURS' | 'DAYS' | 'WEEKS' | 'MONTHS';
-type ConfigCategory = 'PREVENTIVE' | 'INSPECTION' | 'CALIBRATION' | 'CONSUMABLE_REPLACEMENT' | 'OTHER';
-
-const CATEGORY_LABELS: Record<ConfigCategory, string> = {
-    PREVENTIVE: 'Preventive',
-    INSPECTION: 'Inspection',
-    CALIBRATION: 'Calibration',
-    CONSUMABLE_REPLACEMENT: 'Consumable Replacement',
-    OTHER: 'Other',
-};
 
 interface ScheduledTaskSummary {
     id: string;
@@ -42,7 +33,6 @@ interface Configuration {
     id: string;
     name: string;
     description: string | null;
-    category: ConfigCategory;
     active: boolean;
     notifyLabOnDue: boolean;
     userDefinedDataFields: JSON;
@@ -93,7 +83,6 @@ function ConfigInfoPage() {
 
     const [editName, setEditName] = useState('');
     const [editDescription, setEditDescription] = useState('');
-    const [editCategory, setEditCategory] = useState<ConfigCategory>('OTHER');
     const [editActive, setEditActive] = useState(true);
     const [editNotify, setEditNotify] = useState(false);
     const [editStartDate, setEditStartDate] = useState('');
@@ -121,7 +110,6 @@ function ConfigInfoPage() {
     const startEditing = () => {
         setEditName(config.name);
         setEditDescription(config.description || '');
-        setEditCategory(config.category || 'OTHER');
         setEditActive(config.active);
         setEditNotify(config.notifyLabOnDue);
         setEditStartDate(config.startDate ? config.startDate.slice(0, 10) : '');
@@ -151,7 +139,6 @@ function ConfigInfoPage() {
         const payload = {
             name: editName.trim(),
             description: editDescription.trim() || null,
-            category: editCategory,
             active: editActive,
             notifyLabOnDue: editNotify,
             startDate: editStartDate || null,
@@ -221,14 +208,6 @@ function ConfigInfoPage() {
                                 <div className="form-field">
                                     <label htmlFor="editDescription">Description</label>
                                     <textarea id="editDescription" value={editDescription} onChange={e => setEditDescription(e.target.value)} />
-                                </div>
-                                <div className="form-field">
-                                    <label htmlFor="editCategory">Category</label>
-                                    <select id="editCategory" value={editCategory} onChange={e => setEditCategory(e.target.value as ConfigCategory)}>
-                                        {(Object.keys(CATEGORY_LABELS) as ConfigCategory[]).map(key => (
-                                            <option key={key} value={key}>{CATEGORY_LABELS[key]}</option>
-                                        ))}
-                                    </select>
                                 </div>
                             </div>
 
@@ -303,10 +282,6 @@ function ConfigInfoPage() {
                                         <tr>
                                             <td className="label-col">Description</td>
                                             <td>{config.description || 'Not set'}</td>
-                                        </tr>
-                                        <tr>
-                                            <td className="label-col">Category</td>
-                                            <td>{CATEGORY_LABELS[config.category] || 'Other'}</td>
                                         </tr>
                                         <tr>
                                             <td className="label-col">Start Date</td>

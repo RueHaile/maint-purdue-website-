@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
@@ -23,7 +23,16 @@ interface ApiData {
 
 interface DataField { key: string; value: string }
 
-type ItemType = 'lab' | 'equipment';
+type ItemType = 'lab' | 'equipment' | 'records';
+type RecordType = 'task' | 'incident';
+
+interface RecordOption { id: string; label: string }
+
+interface EquipmentWithRecords {
+    id: string;
+    configs?: { id: string; name: string }[];
+    incidentReports?: { id: string; title: string }[];
+}
 
 interface LabDetail {
     id: string;
@@ -55,6 +64,22 @@ function Edit() {
     const [itemType, setItemType] = useState<ItemType>('lab');
     const [selectedLabId, setSelectedLabId] = useState('');
     const [selectedEquipmentId, setSelectedEquipmentId] = useState('');
+    const navigate = useNavigate();
+
+    // "Records" tab — pick Lab + Equipment + which kind of record (Maintenance
+    // Task or Incident Report; Logs are append-only and have no edit form),
+    // then which existing one, then hand off to its existing edit page.
+    const [recordLabId, setRecordLabId] = useState('');
+    const [recordEquipmentId, setRecordEquipmentId] = useState('');
+    const [recordType, setRecordType] = useState<RecordType>('task');
+    const [equipmentConfigs, setEquipmentConfigs] = useState<{ id: string; name: string }[]>([]);
+    const [equipmentIncidents, setEquipmentIncidents] = useState<{ id: string; title: string }[]>([]);
+    const [selectedRecordId, setSelectedRecordId] = useState('');
+    const [loadingRecords, setLoadingRecords] = useState(false);
+    const recordEquipmentOptions = labs.find(l => l.id === recordLabId)?.equipment || [];
+    const recordOptions: RecordOption[] = recordType === 'task'
+        ? equipmentConfigs.map(c => ({ id: c.id, label: c.name }))
+        : equipmentIncidents.map(i => ({ id: i.id, label: i.title }));
 
     const [labName, setLabName] = useState('');
     const [labOwner, setLabOwner] = useState('');
@@ -128,6 +153,42 @@ function Edit() {
         } finally {
             setLoadingItem(false);
         }
+    };
+
+    const handleRecordLabChange = (labId: string) => {
+        setRecordLabId(labId);
+        setRecordEquipmentId('');
+        setEquipmentConfigs([]);
+        setEquipmentIncidents([]);
+        setSelectedRecordId('');
+    };
+
+    const handleRecordEquipmentChange = async (equipmentId: string) => {
+        setRecordEquipmentId(equipmentId);
+        setSelectedRecordId('');
+        if (!equipmentId) return;
+
+        setLoadingRecords(true);
+        try {
+            const res = await apiClient.get<EquipmentWithRecords>(`/api/equipment/${equipmentId}`);
+            setEquipmentConfigs(res.data.configs || []);
+            setEquipmentIncidents(res.data.incidentReports || []);
+        } catch (err) {
+            console.error(err);
+            toast.error('Failed to load records for this equipment');
+        } finally {
+            setLoadingRecords(false);
+        }
+    };
+
+    const handleRecordTypeChange = (type: RecordType) => {
+        setRecordType(type);
+        setSelectedRecordId('');
+    };
+
+    const handleRecordContinue = () => {
+        if (!selectedRecordId) return;
+        navigate(recordType === 'task' ? `/configInfo/${selectedRecordId}` : `/incidentInfo/${selectedRecordId}`);
     };
 
     const addLabDataField = () => setLabDataFields([...labDataFields, { key: '', value: '' }]);
@@ -211,6 +272,9 @@ function Edit() {
                         </button>
                         <button type="button" className={itemType === 'equipment' ? 'active' : ''} onClick={() => handleItemTypeChange('equipment')}>
                             Equipment
+                        </button>
+                        <button type="button" className={itemType === 'records' ? 'active' : ''} onClick={() => handleItemTypeChange('records')}>
+                            Records
                         </button>
                     </div>
 
@@ -320,6 +384,66 @@ function Edit() {
                             </div>
 
                             <button type="button" className="add-submit-button" onClick={handleSaveEquipment}>Save Changes</button>
+                        </form>
+                    )}
+
+                    {itemType === 'records' && (
+                        <form className="add-form-card" onSubmit={(e) => e.preventDefault()}>
+                            <div className="add-form-section">
+                                <span className="add-form-section-title">What kind of record?</span>
+                                <p className="add-form-section-hint">
+                                    Maintenance Logs are append-only and don't have an edit form — add a new log instead if something needs correcting.
+                                </p>
+                                <div className="item-type-toggle view-toggle">
+                                    <button type="button" className={recordType === 'task' ? 'active' : ''} onClick={() => handleRecordTypeChange('task')}>
+                                        Maintenance Task
+                                    </button>
+                                    <button type="button" className={recordType === 'incident' ? 'active' : ''} onClick={() => handleRecordTypeChange('incident')}>
+                                        Incident Report
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="add-form-section">
+                                <div className="form-field">
+                                    <label htmlFor="recordLab">Lab</label>
+                                    <select id="recordLab" value={recordLabId} onChange={e => handleRecordLabChange(e.target.value)}>
+                                        <option value="" disabled>Choose a lab</option>
+                                        {labs.map(lab => (
+                                            <option key={lab.id} value={lab.id}>{lab.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className="form-field">
+                                    <label htmlFor="recordEquipment">Equipment</label>
+                                    <select id="recordEquipment" value={recordEquipmentId} onChange={e => handleRecordEquipmentChange(e.target.value)} disabled={!recordLabId}>
+                                        <option value="" disabled>{recordLabId ? 'Choose equipment' : 'Choose a lab first'}</option>
+                                        {recordEquipmentOptions.map(eq => (
+                                            <option key={eq.id} value={eq.id}>{eq.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                {recordEquipmentId && !loadingRecords && (
+                                    <div className="form-field">
+                                        <label htmlFor="recordSelect">{recordType === 'task' ? 'Configuration' : 'Incident Report'}</label>
+                                        <select id="recordSelect" value={selectedRecordId} onChange={e => setSelectedRecordId(e.target.value)}>
+                                            <option value="" disabled>
+                                                {recordOptions.length === 0 ? 'None exist for this equipment yet' : 'Choose one'}
+                                            </option>
+                                            {recordOptions.map(opt => (
+                                                <option key={opt.id} value={opt.id}>{opt.label}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                )}
+                            </div>
+
+                            {loadingRecords && <div className="loading">Loading records...</div>}
+
+                            <button type="button" className="add-submit-button" onClick={handleRecordContinue} disabled={!selectedRecordId}>
+                                Continue
+                            </button>
                         </form>
                     )}
 

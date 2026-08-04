@@ -16,7 +16,6 @@ router.get('/:configId', async (req, res) => {
                 id: true,
                 name: true,
                 description: true,
-                category: true,
                 active: true,
                 notifyLabOnDue: true,
                 userDefinedDataFields: true,
@@ -45,14 +44,13 @@ router.get('/:configId', async (req, res) => {
 router.patch('/:configId', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req, res) => {
     try {
         const { configId } = req.params;
-        const { name, description, category, active, notifyLabOnDue, startDate, intervalValue, intervalUnit, userDefinedDataFields } = req.body;
+        const { name, description, active, notifyLabOnDue, startDate, intervalValue, intervalUnit, userDefinedDataFields } = req.body;
 
         const config = await prisma.configuration.update({
             where: { id: configId },
             data: {
                 ...(name !== undefined && { name }),
                 ...(description !== undefined && { description }),
-                ...(category !== undefined && { category }),
                 ...(active !== undefined && { active: Boolean(active) }),
                 ...(notifyLabOnDue !== undefined && { notifyLabOnDue: Boolean(notifyLabOnDue) }),
                 ...(startDate !== undefined && { startDate: startDate ? new Date(startDate) : null }),
