@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
 import MaintenanceCalendar from '../components/MaintenanceCalendar';
 import ExportPanel from '../components/ExportPanel';
+import QRCodePanel from '../components/QRCodePanel';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
 import { useAuth } from '../context/authContext';
@@ -35,7 +36,7 @@ const STATUS_PRIORITY: Record<OperationStatus, number> = {
     'OPERATIONAL': 7
 };
 
-type ViewMode = 'table' | 'calendar' | 'export';
+type ViewMode = 'table' | 'calendar' | 'export' | 'qrcode';
 
 function Dashboard() {
     const [labs, setLabs] = useState<LabData[]>([]);
@@ -162,6 +163,7 @@ function Dashboard() {
                                 <button type="button" className={view === 'table' ? 'active' : ''} onClick={() => setView('table')}>Table</button>
                                 <button type="button" className={view === 'calendar' ? 'active' : ''} onClick={() => setView('calendar')}>Calendar</button>
                                 <button type="button" className={view === 'export' ? 'active' : ''} onClick={() => setView('export')}>Excel</button>
+                                <button type="button" className={view === 'qrcode' ? 'active' : ''} onClick={() => setView('qrcode')}>QR Code</button>
                             </div>
                         </div>
                     )}
@@ -195,6 +197,10 @@ function Dashboard() {
 
                     {view === 'export' && user?.role !== 'STUDENT' && (
                         <ExportPanel labs={labs} defaultLabId={labId} />
+                    )}
+
+                    {view === 'qrcode' && user?.role !== 'STUDENT' && (
+                        <QRCodePanel labs={labs} defaultLabId={labId} />
                     )}
                 </div>
             </div>
