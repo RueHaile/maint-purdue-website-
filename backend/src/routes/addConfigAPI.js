@@ -32,6 +32,9 @@ router.get('/:equipmentId', async (req, res) => {
                     select: {
                         id: true,
                         name: true,
+                        description: true,
+                        category: true,
+                        active: true,
                     },
                     orderBy: {
                         name: 'desc'
@@ -47,38 +50,6 @@ router.get('/:equipmentId', async (req, res) => {
         return res.status(200).json(equipment);
     } catch (error) {
         console.error('Error fetching equipment details:', error);
-        return res.status(500).json({ error: 'Internal Server Error' });
-    }
-});
-
-router.post('/', async (req, res) => {
-    try {
-
-
-        const { configName, equipmentId, maintenanceInterval, userDefinedDataFields } = req.body;
-
-        const equipmentUpdate = await prisma.Equipment.update({
-            where: {
-                id: equipmentId
-            },
-            data: {
-                maintenanceConfigs: {
-
-                    create: {
-                        name: configName,
-                        userDefinedDataFields: userDefinedDataFields,
-                    }
-
-                }
-            }
-        });
-
-        return res.status(200).json({
-            a: "success"
-        });
-
-    } catch (error) {
-        console.error('Error in /addEquipment route:', error);
         return res.status(500).json({ error: 'Internal Server Error' });
     }
 });

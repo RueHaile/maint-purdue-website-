@@ -8,6 +8,7 @@ import ReportIncidentPage from './routes/ReportIncident';
 import ConfigInfoPage from './routes/ConfigurationInfoPage';
 import MaintenanceLogInfoPage from './routes/MaintenanceLogInfoPage';
 import IncidentReportInfoPage from './routes/IncidentReportInfoPage';
+import IncidentQueue from './routes/IncidentQueue';
 import UsersList from './routes/UsersList';
 import UserProfile from './routes/UserProfile';
 import ApplyPeerMentor from './routes/ApplyPeerMentor';
@@ -83,14 +84,6 @@ function App() {
             }
           />
           <Route
-            path="/configInfo/:configId"
-            element={
-              <RoleRoute allow={["ADMIN", "PEER_MENTOR"]}>
-                <AddConfigPage />
-              </RoleRoute>
-            }
-          />
-          <Route
             path="/logInfo/:logId"
             element={
               <ProtectedRoute>
@@ -104,6 +97,14 @@ function App() {
               <ProtectedRoute>
                 <IncidentReportInfoPage />
               </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/incidents"
+            element={
+              <RoleRoute allow={["ADMIN", "PEER_MENTOR"]}>
+                <IncidentQueue />
+              </RoleRoute>
             }
           />
           <Route

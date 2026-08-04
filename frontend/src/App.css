@@ -192,6 +192,31 @@ a:hover {
   color: #ffffff;
 }
 
+.status-badge.paused {
+  background-color: #757575;
+  color: #ffffff;
+}
+
+.status-badge.in_progress {
+  background-color: #fbc02d;
+  color: #000000;
+}
+
+.status-badge.low {
+  background-color: #2e7d32;
+  color: #ffffff;
+}
+
+.status-badge.medium {
+  background-color: #fbc02d;
+  color: #000000;
+}
+
+.status-badge.high {
+  background-color: #c62828;
+  color: #ffffff;
+}
+
 /* Color dots (Green/Yellow/Red) for cards/calendar/legend */
 .color-dot {
   display: inline-block;

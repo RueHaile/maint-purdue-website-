@@ -2,6 +2,7 @@ import { useState, useEffect, Component } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
 import MaintenanceCalendar from '../components/MaintenanceCalendar';
+import ExportPanel from '../components/ExportPanel';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
 import { useAuth } from '../context/authContext';
@@ -34,7 +35,7 @@ const STATUS_PRIORITY: Record<OperationStatus, number> = {
     'OPERATIONAL': 7
 };
 
-type ViewMode = 'table' | 'calendar';
+type ViewMode = 'table' | 'calendar' | 'export';
 
 function Dashboard() {
     const [labs, setLabs] = useState<LabData[]>([]);
@@ -160,6 +161,7 @@ function Dashboard() {
                             <div className="view-toggle">
                                 <button type="button" className={view === 'table' ? 'active' : ''} onClick={() => setView('table')}>Table</button>
                                 <button type="button" className={view === 'calendar' ? 'active' : ''} onClick={() => setView('calendar')}>Calendar</button>
+                                <button type="button" className={view === 'export' ? 'active' : ''} onClick={() => setView('export')}>Excel</button>
                             </div>
                         </div>
                     )}
@@ -190,6 +192,10 @@ function Dashboard() {
                     )}
 
                     {view === 'calendar' && <MaintenanceCalendar labId={labId} />}
+
+                    {view === 'export' && user?.role !== 'STUDENT' && (
+                        <ExportPanel labs={labs} defaultLabId={labId} />
+                    )}
                 </div>
             </div>
         </div >

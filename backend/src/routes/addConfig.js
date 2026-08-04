@@ -9,7 +9,7 @@ const prisma = new PrismaClient();
 router.post('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req, res) => {
     try {
 
-        const { configName, equipmentId, startDate, intervalValue, intervalUnit, userDefinedDataFields } = req.body;
+        const { configName, description, category, notifyLabOnDue, equipmentId, startDate, intervalValue, intervalUnit, userDefinedDataFields } = req.body;
 
         // A recurring schedule is optional — a config can be added without one.
         const hasSchedule = Boolean(startDate && intervalValue && intervalUnit);
@@ -22,6 +22,9 @@ router.post('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req
                 configs: {
                     create: {
                         name: configName,
+                        description: description || undefined,
+                        category: category || undefined,
+                        notifyLabOnDue: Boolean(notifyLabOnDue),
                         userDefinedDataFields: userDefinedDataFields,
                         ...(hasSchedule && {
                             startDate: new Date(startDate),

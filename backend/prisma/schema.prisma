@@ -47,6 +47,26 @@ enum IntervalUnit {
   MONTHS
 }
 
+enum ConfigCategory {
+  PREVENTIVE
+  INSPECTION
+  CALIBRATION
+  CONSUMABLE_REPLACEMENT
+  OTHER
+}
+
+enum IncidentSeverity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum IncidentStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
 model User {
   id            String        @id @default(uuid())
   email         String        @unique
@@ -59,6 +79,7 @@ model User {
 
   logs            MaintenanceLog[]
   incidentReports IncidentReport[]
+  resolvedIncidentReports IncidentReport[] @relation("ResolvedIncidents")
 
   peerMentorApplications PeerMentorApplication[] @relation("Applicant")
   reviewedApplications   PeerMentorApplication[] @relation("ReviewingAdmin")
@@ -100,11 +121,15 @@ model Equipment {
 }
 
 model Configuration {
-  id                    String        @id @default(uuid())
+  id                    String         @id @default(uuid())
   name                  String
-  createdAt             DateTime      @default(now())
-  userDefinedDataFields Json?         @default("{}")
-  archiveStatus         ArchiveStatus @default(ACTIVE)
+  description           String?
+  category              ConfigCategory @default(OTHER)
+  active                Boolean        @default(true)
+  notifyLabOnDue        Boolean        @default(false)
+  createdAt             DateTime       @default(now())
+  userDefinedDataFields Json?          @default("{}")
+  archiveStatus         ArchiveStatus  @default(ACTIVE)
 
   // Recurrence rule for this configuration's maintenance schedule. Optional —
   // configs that aren't on a recurring schedule (e.g. one-off query configs)
@@ -142,6 +167,10 @@ model ScheduledTask {
 model MaintenanceLog {
   id                    String        @id @default(uuid())
   title                 String
+  description           String?
+  timeSpentMinutes      Int?
+  partsUsed             String?
+  cost                  Float?
   userDefinedDataFields Json?         @default("{}")
   createdAt             DateTime      @default(now())
   archiveStatus         ArchiveStatus @default(ACTIVE)
@@ -185,10 +214,15 @@ model PeerMentorApplication {
 }
 
 model IncidentReport {
-  id                    String        @id @default(uuid())
+  id                    String           @id @default(uuid())
   title                 String
-  userDefinedDataFields Json?         @default("{}")
-  archiveStatus         ArchiveStatus @default(ACTIVE)
+  description           String?
+  severity              IncidentSeverity @default(MEDIUM)
+  status                IncidentStatus   @default(OPEN)
+  resolutionNotes       String?
+  resolvedAt            DateTime?
+  userDefinedDataFields Json?            @default("{}")
+  archiveStatus         ArchiveStatus    @default(ACTIVE)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -199,6 +233,11 @@ model IncidentReport {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
 
+  resolvedById String?
+  resolvedBy   User?   @relation("ResolvedIncidents", fields: [resolvedById], references: [id], onDelete: SetNull)
+
   @@index([equipmentId])
   @@index([userId])
+  @@index([resolvedById])
+  @@index([status])
 }

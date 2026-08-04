@@ -1,35 +1,26 @@
-import { useState, useEffect, useCallback, type JSXElementConstructor, type ReactElement, type ReactNode, type ReactPortal } from 'react';
+import { useState, useEffect } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
+import apiClient from '../api/client';
 import { useAuth } from '../context/authContext';
-import EquipmentPage from './Equipment';
 import AppBanner from '../components/AppBanner';
-import type { OperationStatus } from '../types/equipment';
+import { EQUIPMENT_STATUS_OPTIONS, type OperationStatus } from '../types/equipment';
+
+type IncidentSeverity = 'LOW' | 'MEDIUM' | 'HIGH';
+
+const SEVERITY_LABELS: Record<IncidentSeverity, string> = {
+    LOW: 'Low — cosmetic or minor issue',
+    MEDIUM: 'Medium — affects normal use',
+    HIGH: 'High — equipment unsafe or unusable',
+};
 
 interface LabDetails {
     id: string;
     name: string;
     equipment: EquipmentDetails[];
     userDefinedDataFields: JSON;
-}
-
-interface MaintenanceLog {
-    id: string;
-    title: string;
-    createdAt: string;
-}
-
-interface Configuration {
-    id: string;
-    name: string;
-    tasks: ScheduledTask[];
-}
-
-interface ScheduledTask {
-    id: string;
-    taskName: string;
 }
 
 interface EquipmentDetails {
@@ -40,49 +31,25 @@ interface EquipmentDetails {
     createdAt: string;
     labId: string;
     lab?: LabDetails;
-    logs?: MaintenanceLog[];
-    configs?: Configuration[];
-}
-
-interface Configuration {
-    id: string;
-    name: string;
-    userDefinedDataFields: JSON;
-}
-
-interface UserDetails {
-    id: string;
-    email: string;
 }
 
 function ReportIncidentPage() {
     const { equipmentId } = useParams<{ equipmentId: string }>();
     const [eq, setEq] = useState<EquipmentDetails | null>();
-    const [lab, setLab] = useState<LabDetails | null>();
     const [loading, setLoading] = useState(true);
-    const [incidentReportConfig, setIncidentReportConfig] = useState<Configuration | null>();
-    const [dataFields, setDataFields] = useState<Record<string, any>>({
-        Prompt1: "Describe what occured:",
-        Prompt2: "Described damages/ damaged parts:"
-    });
-    const [dataFieldCount, setDataFieldCount] = useState<number>(Object.entries(dataFields).length);
+    const [title, setTitle] = useState('');
+    const [description, setDescription] = useState('');
+    const [damagedParts, setDamagedParts] = useState('');
+    const [severity, setSeverity] = useState<IncidentSeverity>('MEDIUM');
     const { user } = useAuth();
+    const canChangeStatus = user && user.role !== 'STUDENT';
 
     useEffect(() => {
         if (!equipmentId) return;
         axios.get<EquipmentDetails>(`http://localhost:3000/api/addMaintenanceLog/${equipmentId}`)
             .then(res => {
                 setEq(res.data);
-                setLab(res.data.lab);
                 document.title = `${res.data.name || 'Incident Report'} - Details`;
-
-                if (eq) {
-                    setIncidentReportConfig(eq.configs?.find((config) => config.name === "Incident Report Query"));
-                    if (incidentReportConfig && incidentReportConfig?.userDefinedDataFields) {
-                        setDataFields((incidentReportConfig?.userDefinedDataFields))
-                        setDataFieldCount(dataFields.keys.length)
-                    }
-                }
             })
             .catch(err => console.error(err))
             .finally(() => setLoading(false));
@@ -93,39 +60,35 @@ function ReportIncidentPage() {
 
     const handleSubmit = () => {
         try {
-            const title = (document.getElementById(`title`) as HTMLInputElement).value.trim();
+            if (!title.trim()) throw new Error('Title Required');
 
-            const responses: Record<string, string> = {};
-            for (let i = 0; i < dataFieldCount; i++) {
-                const key = Object.values(dataFields)[i];
-                const response = document.getElementById(`response${i}`) as HTMLInputElement;
-
-                if (key && response) {
-                    const prompt = key;
-                    const trimmedResponse = response.value.trim();
-
-                    responses[prompt] = trimmedResponse;
-                }
-            }
+            const eStatus = canChangeStatus
+                ? (document.getElementById(`eStatus`) as HTMLSelectElement).value
+                : undefined;
 
             const payload = {
-                userId: user?.id,
                 equipmentId: equipmentId,
-                title: title,
-                userDefinedDataFields: responses,
-            }
-
+                title: title.trim(),
+                description: description.trim() || undefined,
+                severity: severity,
+                eStatus: eStatus || undefined,
+                userDefinedDataFields: damagedParts.trim() ? { 'Damaged Parts': damagedParts.trim() } : {},
+            };
 
             console.log(payload);
-            if (title.localeCompare("") === 0) throw new Error("Name Required");
             toast.promise(
-                axios.post("http://localhost:3000/addIncidentReport/", payload),
+                apiClient.post("/addIncidentReport/", payload),
                 {
-                    loading: 'Creating log...',
+                    loading: 'Creating incident report...',
                     success: 'Successfully Created Incident Report',
-                    error: (err) => err?.response?.data?.message ?? 'Failed to create incident report',
+                    error: (err) => err?.response?.data?.error ?? 'Failed to create incident report',
                 }
-            );
+            ).then(() => {
+                setTitle('');
+                setDescription('');
+                setDamagedParts('');
+                setSeverity('MEDIUM');
+            }).catch(() => { });
 
         } catch (err) {
             toast.error(err instanceof Error ? err.message : 'Title Required');
@@ -139,45 +102,51 @@ function ReportIncidentPage() {
 
             <div>
                 <div className="addLog">
-                    <>
-                        <h2><Link to={`/equipment/${equipmentId}`}>⬅{eq.name}</Link></h2>
-                        <label>{eq.name} Incident Report</label>
+                    <h2><Link to={`/equipment/${equipmentId}`}>⬅{eq.name}</Link></h2>
+                    <label>{eq.name} Incident Report</label>
 
-                        <form>
-                            <br></br>
-                            <>
-                                <label> Incident Report Title: </label>
-                                <input type="text" id="title"></input>
-                                <br></br><br></br>
+                    <form className="add-form-card" onSubmit={(e) => e.preventDefault()}>
+                        <div className="add-form-section">
+                            <div className="form-field">
+                                <label htmlFor="title">Incident Report Title <span className="required-asterisk">*</span></label>
+                                <input type="text" id="title" placeholder="e.g. Blade guard cracked" value={title}
+                                    onChange={e => setTitle(e.target.value)} />
+                            </div>
+                            <div className="form-field">
+                                <label htmlFor="description">Describe what occurred</label>
+                                <textarea id="description" placeholder="What happened?" value={description}
+                                    onChange={e => setDescription(e.target.value)} />
+                            </div>
+                            <div className="form-field">
+                                <label htmlFor="damagedParts">Damaged Parts (optional)</label>
+                                <input type="text" id="damagedParts" placeholder="e.g. Blade guard, safety switch" value={damagedParts}
+                                    onChange={e => setDamagedParts(e.target.value)} />
+                            </div>
+                            <div className="form-field">
+                                <label htmlFor="severity">Severity</label>
+                                <select id="severity" value={severity} onChange={e => setSeverity(e.target.value as IncidentSeverity)}>
+                                    {(Object.keys(SEVERITY_LABELS) as IncidentSeverity[]).map(key => (
+                                        <option key={key} value={key}>{SEVERITY_LABELS[key]}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
 
-                                <label>Please Respond to The Following:</label>
-                                <br></br>
-                                {dataFields && Array.from({ length: dataFieldCount }).map((_, i) => (
-                                    <>
-                                        <label>{Object.values(dataFields)[i]}</label>
-                                        <input type="text" id={`response${i}`} placeholder="value"></input>
-                                        <br></br>
-                                    </>
-                                ))}
+                        {canChangeStatus && (
+                            <div className="add-form-section">
+                                <span className="add-form-section-title">Equipment Status Change</span>
+                                <div className="form-field">
+                                    <select id='eStatus' defaultValue={eq.operationStatus}>
+                                        {EQUIPMENT_STATUS_OPTIONS.map((opt) => (
+                                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+                        )}
 
-                                {(user) && (user.role !== "STUDENT") &&
-                                    <div>
-                                        <label>Select Equipment Status Change: </label>
-                                        <br></br>
-                                        <select id='eStatus' defaultValue={eq.operationStatus} >
-                                            <option value="" disabled>Select Status</option>
-                                            <option value="OPERATIONAL">Operational</option>
-                                            <option value="MAINTENANCE_REQUIRED_OPERATIONAL">Maintenance Required</option>
-                                            <option value="DOWN">Down</option>
-                                            <option value="LOCKED_OUT">Locked Out</option>
-                                        </select>
-                                    </div>}
-
-                                <button type="button" onClick={handleSubmit}> Post Incident Report </button>
-
-                            </>
-                        </form>
-                    </>
+                        <button type="button" className="add-submit-button" onClick={handleSubmit}>Post Incident Report</button>
+                    </form>
                 </div>
             </div>
             <Toaster position='bottom-center' />

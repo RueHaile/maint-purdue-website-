@@ -19,9 +19,22 @@ interface MaintenanceLog {
     createdAt: string;
 }
 
+type ConfigCategory = 'PREVENTIVE' | 'INSPECTION' | 'CALIBRATION' | 'CONSUMABLE_REPLACEMENT' | 'OTHER';
+
+const CATEGORY_LABELS: Record<ConfigCategory, string> = {
+    PREVENTIVE: 'Preventive',
+    INSPECTION: 'Inspection',
+    CALIBRATION: 'Calibration',
+    CONSUMABLE_REPLACEMENT: 'Consumable Replacement',
+    OTHER: 'Other',
+};
+
 interface Configuration {
     id: string;
     name: string;
+    description?: string | null;
+    category?: ConfigCategory;
+    active?: boolean;
 }
 
 interface EquipmentDetails {
@@ -40,8 +53,11 @@ function AddConfig() {
     const { equipmentId } = useParams<{ equipmentId: string }>();
     const [eq, setEq] = useState<EquipmentDetails | null>(null);
     const [loading, setLoading] = useState(true);
-    const [dataFieldCount, setDataFieldCount] = useState<number>(1);
-    const [reccomendedKeys, setReccomendedKeys] = useState<string[]>(["Description"]);
+    const [dataFieldCount, setDataFieldCount] = useState<number>(0);
+    const [reccomendedKeys, setReccomendedKeys] = useState<string[]>([]);
+    const [description, setDescription] = useState('');
+    const [category, setCategory] = useState<ConfigCategory>('OTHER');
+    const [notifyLabOnDue, setNotifyLabOnDue] = useState(false);
 
     const loadEquipment = () => {
         if (!equipmentId) return Promise.resolve();
@@ -121,6 +137,9 @@ function AddConfig() {
 
         const payload = {
             configName: configName,
+            description: description.trim() || undefined,
+            category: category,
+            notifyLabOnDue: notifyLabOnDue,
             equipmentId: equipmentId,
             userDefinedDataFields: dataFields,
             startDate: startDateInput.value || undefined,
@@ -140,6 +159,9 @@ function AddConfig() {
             startDateInput.value = '';
             intervalValueInput.value = '';
             dataFieldInputs.forEach(input => input.value = '');
+            setDescription('');
+            setCategory('OTHER');
+            setNotifyLabOnDue(false);
             loadEquipment();
         }).catch(() => { });
     };
@@ -294,47 +316,81 @@ function AddConfig() {
                         </table>
                     </div>
                 </div>
-                <div className="addConfig" >
-                    <>
-                        <p><Link to={`/equipment/${eq.id}`}>Minimize ➡</Link></p>
-                        <form>
-                            <br></br>
-                            <>
-                                <label> Config Name: </label>
-                                <input type="text" id="cname"></input>
-                                <br></br><br></br>
-                                <label> Start Date: (optional — set together with an interval to put this config on a recurring schedule) </label>
-                                <input type="date" id="startDate"></input>
-                                <br></br><br></br>
-                                <label> Recurs Every: </label>
-                                <input type="number" id="intervalValue" min={1} placeholder="e.g. 30"></input>
-                                <select id="intervalUnit" defaultValue="DAYS">
-                                    <option value="HOURS">Hours</option>
-                                    <option value="DAYS">Days</option>
-                                    <option value="WEEKS">Weeks</option>
-                                    <option value="MONTHS">Months</option>
+                <div className="addConfig">
+                    <p><Link to={`/equipment/${eq.id}`}>Minimize ➡</Link></p>
+                    <form className="add-form-card" onSubmit={(e) => e.preventDefault()}>
+                        <div className="add-form-section">
+                            <div className="form-field">
+                                <label htmlFor="cname">Config Name <span className="required-asterisk">*</span></label>
+                                <input type="text" id="cname" placeholder="e.g. Filter Replacement" />
+                            </div>
+                            <div className="form-field">
+                                <label htmlFor="cdescription">Description</label>
+                                <textarea id="cdescription" placeholder="What does this configuration cover?" value={description}
+                                    onChange={e => setDescription(e.target.value)} />
+                            </div>
+                            <div className="form-field">
+                                <label htmlFor="ccategory">Category</label>
+                                <select id="ccategory" value={category} onChange={e => setCategory(e.target.value as ConfigCategory)}>
+                                    {(Object.keys(CATEGORY_LABELS) as ConfigCategory[]).map(key => (
+                                        <option key={key} value={key}>{CATEGORY_LABELS[key]}</option>
+                                    ))}
                                 </select>
-                                <br></br><br></br>
-                                <label>Data Field(s):</label>
-                                <br></br>
-                                <button type="button" onClick={addDataField}>
-                                    Add Data Field
-                                </button><button type="button" onClick={removeDataField}>
-                                    Remove Data Field
-                                </button><br></br>
-                                {Array.from({ length: dataFieldCount }).map((_, i) => (
-                                    <>
-                                        <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]}></input>
-                                        <input type="text" id={`dataField${i}`} placeholder="value"></input>
-                                        <br></br>
-                                    </>
-                                ))}
+                            </div>
+                        </div>
 
-                                <button type="button" onClick={handleSubmit}> Add Configuration </button>
+                        <div className="add-form-section">
+                            <span className="add-form-section-title">Schedule</span>
+                            <p className="add-form-section-hint">Optional — set together for a recurring schedule, or leave both blank for a one-off configuration.</p>
+                            <div className="form-field">
+                                <label htmlFor="startDate">Start Date</label>
+                                <input type="date" id="startDate" />
+                            </div>
+                            <div className="form-field">
+                                <label htmlFor="intervalValue">Recurs Every</label>
+                                <div className="schedule-row">
+                                    <input type="number" id="intervalValue" min={1} placeholder="e.g. 30" />
+                                    <select id="intervalUnit" defaultValue="DAYS">
+                                        <option value="HOURS">Hours</option>
+                                        <option value="DAYS">Days</option>
+                                        <option value="WEEKS">Weeks</option>
+                                        <option value="MONTHS">Months</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
 
-                            </>
-                        </form>
-                    </>
+                        <div className="add-form-section">
+                            <span className="add-form-section-title">Notifications</span>
+                            <div className="form-field">
+                                <label>
+                                    <input type="checkbox" checked={notifyLabOnDue}
+                                        onChange={e => setNotifyLabOnDue(e.target.checked)} />
+                                    {' '}Notify the lab's Discord webhook when a task from this config becomes due
+                                </label>
+                            </div>
+                        </div>
+
+                        <div className="add-form-section">
+                            <span className="add-form-section-title">Data Field(s)</span>
+                            {Array.from({ length: dataFieldCount }).map((_, i) => (
+                                <div key={i} className="data-field-row">
+                                    <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]} />
+                                    <input type="text" id={`dataField${i}`} placeholder="value" />
+                                </div>
+                            ))}
+                            <div className="add-form-section-actions">
+                                <button type="button" className="add-secondary-button" onClick={addDataField}>
+                                    + Add Data Field
+                                </button>
+                                <button type="button" className="add-secondary-button" onClick={removeDataField}>
+                                    − Remove Data Field
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="button" className="add-submit-button" onClick={handleSubmit}>Add Configuration</button>
+                    </form>
                 </div>
             </div>
             <Toaster position='bottom-center' />

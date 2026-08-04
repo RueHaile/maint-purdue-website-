@@ -15,6 +15,10 @@ router.get('/:logId', async (req, res) => {
             select: {
                 id: true,
                 title: true,
+                description: true,
+                timeSpentMinutes: true,
+                partsUsed: true,
+                cost: true,
                 userDefinedDataFields: true,
                 createdAt: true,
                 user: { select: { id: true, email: true, fullName: true } },
@@ -35,26 +39,9 @@ router.get('/:logId', async (req, res) => {
     }
 });
 
-router.patch('/:logId', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req, res) => {
-    try {
-        const { logId } = req.params;
-        const { title, userDefinedDataFields } = req.body;
-
-        const log = await prisma.maintenanceLog.update({
-            where: { id: logId },
-            data: {
-                ...(title !== undefined && { title }),
-                ...(userDefinedDataFields !== undefined && { userDefinedDataFields }),
-            },
-        });
-
-        return res.status(200).json({ log });
-    } catch (error) {
-        console.error('Error updating log:', error);
-        return res.status(500).json({ error: 'Internal Server Error' });
-    }
-});
-
+// Maintenance logs are an append-only audit trail — corrections happen by
+// adding a new log, not by editing history. There is deliberately no PATCH
+// route here; archiving (below) only hides a log, it never rewrites content.
 router.delete('/:logId', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req, res) => {
     try {
         const { logId } = req.params;

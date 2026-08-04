@@ -12,6 +12,10 @@ router.post('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req
     try {
         const {
             logName,
+            description,
+            timeSpentMinutes,
+            partsUsed,
+            cost,
             equipmentId,
             configId,
             scheduledTaskId,
@@ -30,6 +34,10 @@ router.post('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req
                 data: {
                     id: id,
                     title: logName,
+                    description: description || undefined,
+                    timeSpentMinutes: timeSpentMinutes ? Number(timeSpentMinutes) : undefined,
+                    partsUsed: partsUsed || undefined,
+                    cost: cost !== undefined && cost !== '' ? Number(cost) : undefined,
                     userDefinedDataFields: userDefinedDataFields,
                     user: {
                         connect: { id: userId }
