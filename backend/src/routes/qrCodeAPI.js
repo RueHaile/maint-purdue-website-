@@ -7,9 +7,8 @@ import { requireRole } from '../middleware/requireRole.js';
 const router = Router();
 const prisma = new PrismaClient();
 
-// Encodes a link to the equipment's page — the existing hub that already
-// links out to "Add Maintenance Log" / "Report Incident". A later change can
-// point this at a more specific flow without touching how the QR is generated.
+// Encodes a link to the QR landing flow: students go straight to Report
+// Incident, staff get a pick between Add Maintenance Log and Report Incident.
 router.get('/:equipmentId', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req, res) => {
     try {
         const { equipmentId } = req.params;
@@ -24,7 +23,7 @@ router.get('/:equipmentId', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'),
         }
 
         const baseUrl = process.env.FRONTEND_BASE_URL || 'http://localhost:5173';
-        const targetUrl = `${baseUrl}/equipment/${equipment.id}`;
+        const targetUrl = `${baseUrl}/qr/${equipment.id}`;
 
         const pngBuffer = await QRCode.toBuffer(targetUrl, {
             type: 'png',
@@ -35,6 +34,7 @@ router.get('/:equipmentId', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'),
         const safeName = equipment.name.replace(/[^a-z0-9]+/gi, '_');
         res.set('Content-Type', 'image/png');
         res.set('Content-Disposition', `inline; filename="${safeName}-qr.png"`);
+        res.set('X-QR-Target-Url', targetUrl);
         return res.send(pngBuffer);
     } catch (error) {
         console.error('Error generating QR code:', error);

@@ -23,6 +23,7 @@ function QRCodePanel({ labs, defaultLabId }: QRCodePanelProps) {
     const [selectedEquipmentId, setSelectedEquipmentId] = useState<string>('');
     const [isGenerating, setIsGenerating] = useState(false);
     const [qrImageUrl, setQrImageUrl] = useState<string | null>(null);
+    const [qrTargetUrl, setQrTargetUrl] = useState<string | null>(null);
     const objectUrlRef = useRef<string | null>(null);
 
     const equipmentOptions = useMemo(() => {
@@ -45,11 +46,13 @@ function QRCodePanel({ labs, defaultLabId }: QRCodePanelProps) {
         setSelectedLabId(labId);
         setSelectedEquipmentId('');
         setQrImageUrl(null);
+        setQrTargetUrl(null);
     };
 
     const handleEquipmentChange = (equipmentId: string) => {
         setSelectedEquipmentId(equipmentId);
         setQrImageUrl(null);
+        setQrTargetUrl(null);
     };
 
     const handleGenerate = async () => {
@@ -63,12 +66,20 @@ function QRCodePanel({ labs, defaultLabId }: QRCodePanelProps) {
             const url = URL.createObjectURL(res.data);
             objectUrlRef.current = url;
             setQrImageUrl(url);
+            setQrTargetUrl(res.headers['x-qr-target-url'] ?? null);
         } catch (err) {
             console.error(err);
             toast.error('Failed to generate QR code');
         } finally {
             setIsGenerating(false);
         }
+    };
+
+    const handleCopyLink = () => {
+        if (!qrTargetUrl) return;
+        navigator.clipboard.writeText(qrTargetUrl)
+            .then(() => toast.success('Link copied'))
+            .catch(() => toast.error('Failed to copy link'));
     };
 
     const handleDownload = () => {
@@ -114,6 +125,23 @@ function QRCodePanel({ labs, defaultLabId }: QRCodePanelProps) {
                     <button type="button" className="add-secondary-button" onClick={handleDownload}>
                         Download PNG
                     </button>
+
+                    {qrTargetUrl && (
+                        <div className="qr-link-row">
+                            <p className="add-form-section-hint">
+                                Testing without a phone? Use this link — it's exactly what the QR code encodes.
+                            </p>
+                            <div className="qr-link-copy">
+                                <input type="text" readOnly value={qrTargetUrl} onFocus={e => e.target.select()} />
+                                <button type="button" className="add-secondary-button" onClick={handleCopyLink}>
+                                    Copy Link
+                                </button>
+                            </div>
+                            <a href={qrTargetUrl} target="_blank" rel="noopener noreferrer">
+                                Open link in a new tab ↗
+                            </a>
+                        </div>
+                    )}
                 </div>
             )}
         </div>

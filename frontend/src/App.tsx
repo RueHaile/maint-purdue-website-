@@ -9,6 +9,7 @@ import ConfigInfoPage from './routes/ConfigurationInfoPage';
 import MaintenanceLogInfoPage from './routes/MaintenanceLogInfoPage';
 import IncidentReportInfoPage from './routes/IncidentReportInfoPage';
 import IncidentQueue from './routes/IncidentQueue';
+import QRLanding from './routes/QRLanding';
 import UsersList from './routes/UsersList';
 import UserProfile from './routes/UserProfile';
 import ApplyPeerMentor from './routes/ApplyPeerMentor';
@@ -128,6 +129,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <ReportIncidentPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/qr/:equipmentId"
+            element={
+              <ProtectedRoute>
+                <QRLanding />
               </ProtectedRoute>
             }
           />

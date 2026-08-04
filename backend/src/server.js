@@ -32,7 +32,8 @@ const app = express();
 
 const corsOptions = {
     origin: ["http://localhost:5173", "http://127.0.0.1:5173"],
-    credentials: true
+    credentials: true,
+    exposedHeaders: ["X-QR-Target-Url"]
 };
 
 app.use(cors(corsOptions));
