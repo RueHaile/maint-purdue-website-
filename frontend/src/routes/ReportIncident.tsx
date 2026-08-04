@@ -112,7 +112,6 @@ function ReportIncidentPage() {
 
             <div>
                 <div className="addLog">
-                    <h2><Link to={`/equipment/${equipmentId}`}>⬅{eq.name}</Link></h2>
                     <label>{eq.name} Incident Report</label>
 
                     <div className="details-grid-container">

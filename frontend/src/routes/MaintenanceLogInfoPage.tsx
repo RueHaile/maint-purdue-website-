@@ -86,7 +86,6 @@ function MaintenanceLogInfoPage() {
                 </div>
 
                 <div className="equipment">
-                    <h2 style={{ textAlign: 'left' }}><Link to={`/equipment/${log.equipment.id}`}>⬅{log.equipment.name}</Link></h2>
                     <div className="equipment-header">
                         <h2>{log.title || 'Unnamed Maintenance Log'}</h2>
                     </div>

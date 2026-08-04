@@ -128,7 +128,6 @@ function IncidentReportInfoPage() {
                 </div>
 
                 <div className="equipment">
-                    <h2 style={{ textAlign: 'left' }}><Link to={`/equipment/${report.equipment.id}`}>⬅{report.equipment.name}</Link></h2>
                     <div className="equipment-header">
                         <h2>{report.title || 'Unnamed Incident Report'}</h2>
                         <span className={`status-badge ${report.severity.toLowerCase()}`}>{SEVERITY_LABELS[report.severity]}</span>

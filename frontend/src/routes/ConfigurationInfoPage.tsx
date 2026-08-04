@@ -189,7 +189,7 @@ function ConfigInfoPage() {
                         <tbody>
                             <tr>
                                 <td>
-                                    <Link to={`/labs/${config.equipment.labId}`}>← Back to Lab</Link>
+                                    <Link to={`/equipment/${config.equipment.id}`}>← Back to Equipment</Link>
                                 </td>
                             </tr>
                             <tr>
@@ -203,7 +203,6 @@ function ConfigInfoPage() {
 
 
                 <div className="equipment">
-                    <h2 style={{ textAlign: 'left' }}><Link to={`/equipment/${config.equipment.id}`}>⬅{config.equipment.name}</Link></h2>
                     <div className="equipment-header">
                         <h2>{config.name || 'Unnamed Configuration'}</h2>
                         {!config.active && <span className="status-badge paused">Paused</span>}
