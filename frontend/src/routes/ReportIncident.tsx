@@ -58,6 +58,16 @@ function ReportIncidentPage() {
     if (loading) return <div className="loading">Loading details...</div>;
     if (!eq) return <div className="error-msg">Equipment not found.</div>;
 
+    const equipmentDetails = [
+        { label: 'Equipment ID', value: eq.id },
+        { label: 'System Registration', value: new Date(eq.createdAt).toLocaleString() },
+    ];
+
+    const labDetails = [
+        { label: 'Lab Facility Name', value: eq.lab?.name || 'Loading facility metadata...' },
+        { label: 'Associated Lab ID', value: eq.labId },
+    ];
+
     const handleSubmit = () => {
         try {
             if (!title.trim()) throw new Error('Title Required');
@@ -104,6 +114,56 @@ function ReportIncidentPage() {
                 <div className="addLog">
                     <h2><Link to={`/equipment/${equipmentId}`}>⬅{eq.name}</Link></h2>
                     <label>{eq.name} Incident Report</label>
+
+                    <div className="details-grid-container">
+                        <div className="details-card">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th colSpan={2}>Equipment Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {equipmentDetails.map((row, idx) => (
+                                        <tr key={`eq-${idx}`}>
+                                            <td className="label-col">{row.label}</td>
+                                            <td>{row.value}</td>
+                                        </tr>
+                                    ))}
+                                    {Object.entries(eq.userDefinedDataFields).map(([key, value]) => (
+                                        <tr key={key}>
+                                            <td className="label-col">{key}</td>
+                                            <td>{value}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className="details-card">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th colSpan={2}>Lab Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {labDetails.map((row, idx) => (
+                                        <tr key={`lab-${idx}`}>
+                                            <td className="label-col">{row.label}</td>
+                                            <td>{row.value}</td>
+                                        </tr>
+                                    ))}
+                                    {Object.entries(eq.lab?.userDefinedDataFields || {}).map(([key, value]) => (
+                                        <tr key={key}>
+                                            <td className="label-col">{key}</td>
+                                            <td>{value}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
 
                     <form className="add-form-card" onSubmit={(e) => e.preventDefault()}>
                         <div className="add-form-section">

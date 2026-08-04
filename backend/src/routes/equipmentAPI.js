@@ -7,9 +7,10 @@ import { requireRole } from '../middleware/requireRole.js';
 const router = Router();
 const prisma = new PrismaClient();
 
-router.get('/:equipmentId', async (req, res) => {
+router.get('/:equipmentId', authMiddleware, async (req, res) => {
     try {
         const { equipmentId } = req.params;
+        const isStudent = req.user.role === 'STUDENT';
 
         const equipment = await prisma.equipment.findUnique({
             where: { id: equipmentId },
@@ -66,6 +67,14 @@ router.get('/:equipmentId', async (req, res) => {
         }
 
         equipment.operationStatus = await escalateIfOverdue(prisma, equipment.id, equipment.operationStatus);
+
+        // Students get equipment + lab detail only — maintenance history and
+        // incident reports are staff-only, both here and in the UI.
+        if (isStudent) {
+            delete equipment.configs;
+            delete equipment.logs;
+            delete equipment.incidentReports;
+        }
 
         return res.status(200).json(equipment);
     } catch (error) {

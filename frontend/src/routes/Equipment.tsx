@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import axios from 'axios';
 import toast, { Toaster } from 'react-hot-toast';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
@@ -80,10 +79,14 @@ function EquipmentPage() {
     const [statusModalOpen, setStatusModalOpen] = useState(false);
     const { user } = useAuth();
     const canManageEquipment = user?.role === 'ADMIN' || user?.role === 'PEER_MENTOR';
+    // Students get equipment + lab detail only — no maintenance history or
+    // incident reports here. They can only file an incident report by
+    // scanning the equipment's QR code (see QRLanding / ReportIncident).
+    const isStudent = user?.role === 'STUDENT';
 
     const loadEquipment = () => {
         if (!equipmentId) return Promise.resolve();
-        return axios.get<EquipmentDetails>(`http://localhost:3000/api/equipment/${equipmentId}`)
+        return apiClient.get<EquipmentDetails>(`/api/equipment/${equipmentId}`)
             .then(res => {
                 setEq(res.data);
                 document.title = `${res.data.name || 'Equipment'} - Details`;
@@ -343,6 +346,8 @@ function EquipmentPage() {
                         </div>
                     </div>
 
+                    {!isStudent && (
+                    <>
                     <div className="config-container">
                         <div className="config-header">
                             <h3>Maintenance Configurations</h3>
@@ -563,6 +568,8 @@ function EquipmentPage() {
                                 </div>
                             </div>
                         </div>
+                    )}
+                    </>
                     )}
                 </div>
             </div>
