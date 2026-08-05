@@ -81,9 +81,67 @@ async function main() {
         },
     });
 
+    const peerMentorUser2 = await prisma.user.create({
+        data: {
+            email: 'peermentor2@purdue.edu',
+            password: hashedPassword,
+            fullName: 'Jamie Peer',
+            studentId: 'A00000007',
+            role: 'PEER_MENTOR',
+            archiveStatus: 'ACTIVE',
+        },
+    });
+
+    const peerMentorUser3 = await prisma.user.create({
+        data: {
+            email: 'peermentor3@purdue.edu',
+            password: hashedPassword,
+            fullName: 'Casey Guide',
+            studentId: 'A00000008',
+            role: 'PEER_MENTOR',
+            archiveStatus: 'ACTIVE',
+        },
+    });
+
+    const studentUser4 = await prisma.user.create({
+        data: {
+            email: 'student4@purdue.edu',
+            password: hashedPassword,
+            fullName: 'Taylor Fixit',
+            studentId: 'A00000009',
+            role: 'STUDENT',
+            archiveStatus: 'ACTIVE',
+        },
+    });
+
+    const studentUser5 = await prisma.user.create({
+        data: {
+            email: 'student5@purdue.edu',
+            password: hashedPassword,
+            fullName: 'Morgan Pupil',
+            studentId: 'A00000010',
+            role: 'STUDENT',
+            archiveStatus: 'ACTIVE',
+        },
+    });
+
+    const studentUser6 = await prisma.user.create({
+        data: {
+            email: 'student6@purdue.edu',
+            password: hashedPassword,
+            fullName: 'Drew Freshman',
+            studentId: 'A00000011',
+            role: 'STUDENT',
+            archiveStatus: 'ACTIVE',
+        },
+    });
+
     // Pool of users whose activity gets spread across the seeded maintenance logs
     // so the admin "Users" view has more than two people to browse.
-    const allUsers = [adminUser, studentUser, peerMentorUser, studentUser2, studentUser3, adminUser2];
+    const allUsers = [
+        adminUser, studentUser, peerMentorUser, studentUser2, studentUser3, adminUser2,
+        peerMentorUser2, peerMentorUser3, studentUser4, studentUser5, studentUser6,
+    ];
 
     const rapidPrototypingLab = await prisma.lab.create({
         data: {
@@ -159,7 +217,7 @@ async function main() {
             data: {
                 name: 'Jet Edge Sander',
                 labId: woodshopLab.id,
-                operationStatus: 'MAINTENANCE_REQUIRED',
+                operationStatus: 'MAINTENANCE_REQUIRED_LIMITED',
                 archiveStatus: 'ACTIVE',
                 userDefinedDataFields: { manufacturer: 'Jet', beltSize: '6x48in', discSize: '12in' },
             },
@@ -254,28 +312,31 @@ async function main() {
             data: { upcomingScheduledTaskId: tasks[1].id },
         });
 
-        for (let i = 0; i < 3; i++) {
+        // 4 logs per equipment: the first 3 tie back to a scheduled task/config
+        // (one per config, matching scheduleSpecs), the 4th is general
+        // maintenance not tied to anything, since that's a real usage pattern.
+        const severities = ['Low', 'Medium', 'High'];
+        for (let i = 0; i < 4; i++) {
             await prisma.maintenanceLog.create({
                 data: {
                     title: `${eq.name} - Maintenance Log ${i + 1}`,
                     equipmentId: eq.id,
                     userId: allUsers[logUserCursor++ % allUsers.length].id,
-                    scheduledTaskId: tasks[i].id,
-                    configId: configs[i].id,
+                    ...(i < 3 && { scheduledTaskId: tasks[i].id, configId: configs[i].id }),
                     archiveStatus: 'ACTIVE',
                     userDefinedDataFields: { logNumber: i + 1, statusChecked: 'Passed', durationMinutes: (i + 1) * 15 },
                 },
             });
         }
 
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < 4; i++) {
             await prisma.incidentReport.create({
                 data: {
                     title: `${eq.name} - Incident Report ${i + 1}`,
                     equipmentId: eq.id,
                     userId: allUsers[incidentUserCursor++ % allUsers.length].id,
                     archiveStatus: 'ACTIVE',
-                    userDefinedDataFields: { incidentNum: i + 1, severity: i === 2 ? 'High' : 'Low', notes: 'Routine check flag' },
+                    userDefinedDataFields: { incidentNum: i + 1, severity: severities[i % severities.length], notes: 'Routine check flag' },
                 },
             });
         }
@@ -297,6 +358,34 @@ async function main() {
             reviewingAdminId: adminUser2.id,
             status: 'DENIED',
             reviewedAt: new Date(),
+        },
+    });
+
+    await prisma.peerMentorApplication.create({
+        data: {
+            applicantId: studentUser4.id,
+            labId: rapidPrototypingLab.id,
+            reviewingAdminId: adminUser.id,
+            status: 'APPROVED',
+            reviewedAt: new Date(),
+        },
+    });
+
+    await prisma.peerMentorApplication.create({
+        data: {
+            applicantId: studentUser5.id,
+            labId: electronicsLab.id,
+            reviewingAdminId: adminUser2.id,
+            status: 'PENDING',
+        },
+    });
+
+    await prisma.peerMentorApplication.create({
+        data: {
+            applicantId: studentUser6.id,
+            labId: woodshopLab.id,
+            reviewingAdminId: adminUser.id,
+            status: 'PENDING',
         },
     });
 
