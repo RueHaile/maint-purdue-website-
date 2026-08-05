@@ -1,6 +1,8 @@
 import express from 'express';
 import { config } from "dotenv";
-import { connectDB, disconnectDB } from './config/db.js';
+import cron from 'node-cron';
+import { prisma, connectDB, disconnectDB } from './config/db.js';
+import { sendDailyDigests } from './utils/discordNotifier.js';
 import cors from "cors";
 
 import dashboardAPI from './routes/dashboardAPI.js';
@@ -23,6 +25,7 @@ import exportAPI from './routes/exportAPI.js';
 import qrCodeAPI from './routes/qrCodeAPI.js';
 import labAPI from './routes/labAPI.js';
 import templateFieldAPI from './routes/templateFieldAPI.js';
+import settingsAPI from './routes/settingsAPI.js';
 
 import authRoutes from './routes/authRoutes.js';
 import cookieParser from "cookie-parser";
@@ -60,11 +63,17 @@ app.use('/api/export', exportAPI);
 app.use('/api/qrcode', qrCodeAPI);
 app.use('/api/lab', labAPI);
 app.use('/api/template-fields', templateFieldAPI);
+app.use('/api/settings', settingsAPI);
 app.use('/addConfig', addConfig); //used to add/post config
 app.use('/addLog', addLog);
 app.use('/addLab', addLab);
 app.use('/addEquipment', addEquipment);
 app.use('/addIncidentReport', addIncidentReport);
+
+// Daily Discord status digest — 8:00 AM UTC, every day.
+cron.schedule('0 8 * * *', () => {
+    sendDailyDigests(prisma).catch((err) => console.error('Daily Discord digest failed:', err));
+}, { timezone: 'UTC' });
 
 const PORT = 3000;
 const server = app.listen(PORT, () => {

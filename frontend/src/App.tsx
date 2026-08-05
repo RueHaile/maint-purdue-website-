@@ -4,6 +4,7 @@ import Dashboard from './routes/Dashboard';
 import EquipmentPage from './routes/Equipment';
 import Add from './routes/Add';
 import Edit from './routes/Edit';
+import Settings from './routes/Settings';
 import AddConfigPage from "./routes/addConfig"
 import AddMaintenanceLog from './routes/addMaintenanceLog';
 import ReportIncidentPage from './routes/ReportIncident';
@@ -62,6 +63,14 @@ function AppRoutes() {
           element={
             <AdminRoute>
               <Edit />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <AdminRoute>
+              <Settings />
             </AdminRoute>
           }
         />

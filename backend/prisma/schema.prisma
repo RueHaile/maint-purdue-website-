@@ -62,6 +62,13 @@ enum TemplateFieldType {
   SELECT
 }
 
+// Singleton row (fixed id "global") holding app-wide settings that aren't
+// scoped to any one lab — currently just the all-labs Discord webhook.
+model AppSettings {
+  id                     String  @id @default("global")
+  globalStatusWebhookUrl String?
+}
+
 model User {
   id            String        @id @default(uuid())
   email         String        @unique

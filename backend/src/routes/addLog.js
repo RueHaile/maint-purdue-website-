@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { computeNextDueDate, configHasSchedule } from '../utils/scheduling.js';
+import { notifyMaintenanceLog } from '../utils/discordNotifier.js';
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -24,6 +25,11 @@ router.post('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req
 
         const id = uuidv4();
         const now = new Date();
+
+        const equipmentBefore = await prisma.equipment.findUnique({
+            where: { id: equipmentId },
+            include: { lab: true },
+        });
 
         // The log must be added to user.logs and equipment.logs in a single transaction
         const result = await prisma.$transaction(async (tx) => {
@@ -103,6 +109,18 @@ router.post('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req
 
             return newLog;
         });
+
+        if (equipmentBefore?.lab) {
+            const statusChanged = Boolean(eStatus) && eStatus !== equipmentBefore.operationStatus;
+            notifyMaintenanceLog(prisma, {
+                lab: equipmentBefore.lab,
+                equipmentName: equipmentBefore.name,
+                logTitle: logName,
+                userName: req.user.fullName || req.user.email,
+                newStatus: statusChanged ? eStatus : undefined,
+                userDefinedDataFields,
+            }).catch((err) => console.error('Discord maintenance log notification failed:', err));
+        }
 
         return res.status(201).json({
             message: 'Log successfully created and task updated.',

@@ -33,6 +33,11 @@ function Sidebar({ labs, selectedLabId }: SidebarProps) {
                                 <Link to="/edit"> Edit </Link>
                             </th>
                         </tr>
+                        <tr>
+                            <th>
+                                <Link to="/settings"> Settings </Link>
+                            </th>
+                        </tr>
                     </thead>
                 </table>
             )}

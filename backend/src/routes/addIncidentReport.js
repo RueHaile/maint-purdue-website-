@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
 import { authMiddleware } from '../middleware/authMiddleware.js';
+import { notifyIncidentReport } from '../utils/discordNotifier.js';
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -18,6 +19,11 @@ router.post('/', authMiddleware, async (req, res) => {
         const userId = req.user.id;
 
         const id = uuidv4();
+
+        const equipmentBefore = await prisma.equipment.findUnique({
+            where: { id: equipmentId },
+            include: { lab: true },
+        });
 
         // The incident report must be added to user.incidentReports and equipment.incidentReports in a single transaction
         const result = await prisma.$transaction(async (tx) => {
@@ -48,6 +54,18 @@ router.post('/', authMiddleware, async (req, res) => {
 
             return newIncidentReport;
         });
+
+        if (equipmentBefore?.lab) {
+            const statusChanged = Boolean(eStatus) && req.user.role !== 'STUDENT' && eStatus !== equipmentBefore.operationStatus;
+            notifyIncidentReport(prisma, {
+                lab: equipmentBefore.lab,
+                equipmentName: equipmentBefore.name,
+                incidentTitle: title,
+                userName: req.user.fullName || req.user.email,
+                newStatus: statusChanged ? eStatus : undefined,
+                userDefinedDataFields,
+            }).catch((err) => console.error('Discord incident notification failed:', err));
+        }
 
         return res.status(201).json({
             message: 'Incident report successfully created.',

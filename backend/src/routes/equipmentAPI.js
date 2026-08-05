@@ -3,6 +3,7 @@ import { OperationStatus, PrismaClient } from '@prisma/client';
 import { escalateIfOverdue } from '../utils/scheduling.js';
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/requireRole.js';
+import { notifyStatusChange } from '../utils/discordNotifier.js';
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -92,6 +93,11 @@ router.patch('/:equipmentId', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'
             return res.status(400).json({ error: 'Invalid operation status' });
         }
 
+        const before = await prisma.equipment.findUnique({
+            where: { id: equipmentId },
+            select: { operationStatus: true },
+        });
+
         const equipment = await prisma.equipment.update({
             where: { id: equipmentId },
             data: {
@@ -99,7 +105,17 @@ router.patch('/:equipmentId', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'
                 ...(name !== undefined && { name }),
                 ...(userDefinedDataFields !== undefined && { userDefinedDataFields }),
             },
+            include: { lab: true },
         });
+
+        if (operationStatus !== undefined && operationStatus !== before?.operationStatus) {
+            notifyStatusChange(prisma, {
+                lab: equipment.lab,
+                equipmentName: equipment.name,
+                newStatus: equipment.operationStatus,
+                userName: req.user.fullName || req.user.email,
+            }).catch((err) => console.error('Discord status notification failed:', err));
+        }
 
         return res.status(200).json({ equipment });
     } catch (error) {
