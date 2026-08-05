@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
+import Sidebar from '../components/Sidebar';
 import apiClient from '../api/client';
 
 interface EquipmentOption {
@@ -247,15 +248,7 @@ function Edit() {
             <AppBanner></AppBanner>
 
             <div className="dashboard-body">
-                <div className="sidebar-left">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th><Link to="/add">Add</Link></th>
-                            </tr>
-                        </thead>
-                    </table>
-                </div>
+                <Sidebar labs={labs} />
 
                 <div className="add">
                     <div className="add-header">

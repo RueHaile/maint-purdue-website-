@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
 import '../App.css';
 import AppBanner from '../components/AppBanner';
+import Sidebar from '../components/Sidebar';
 import apiClient from '../api/client';
 import TemplateEditor, { type FormType } from '../components/TemplateEditor';
 
@@ -369,55 +370,7 @@ function Add() {
             <AppBanner></AppBanner>
 
             <div className="dashboard-body">
-                <div className="sidebar-left">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>
-                                    <Link to="/add"> Add </Link>
-                                </th>
-                            </tr>
-                        </thead>
-                    </table>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>
-                                    Labs
-                                    {labId && (
-                                        <Link to="/" style={{ marginLeft: '10px', fontSize: '0.8rem', fontWeight: 'normal' }}>
-                                            (View All)
-                                        </Link>
-                                    )}
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {labs.map((lab) => (
-                                <tr key={lab.id} className={lab.id === labId ? 'selected-lab-row' : ''}>
-                                    <td>
-                                        <Link to={`/labs/${lab.id}`}>{lab.name}</Link>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>
-                                    <Link to="/users">Users</Link>
-                                </th>
-                            </tr>
-                            <tr>
-                                <th>
-                                    <Link to="/applications">Applications</Link>
-                                </th>
-                            </tr>
-                        </thead>
-                    </table>
-                </div>
+                <Sidebar labs={labs} selectedLabId={labId} />
 
                 <div className="add">
                     <div className="add-header">
