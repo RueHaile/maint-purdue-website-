@@ -4,6 +4,7 @@ import { PrismaClient } from '@prisma/client';
 import cors from 'cors';
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/requireRole.js';
+import { computeNextDueDate, parseLocalDate } from '../utils/scheduling.js';
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -20,17 +21,18 @@ router.post('/', authMiddleware, requireRole('ADMIN'), async (req, res) => {
         const equipmentToCreate = (equipment || []).map((eq) => {
             const configs = (eq.configs || []).map((config) => {
                 const hasSchedule = Boolean(config.startDate && config.intervalValue && config.intervalUnit);
+                const parsedStartDate = hasSchedule ? parseLocalDate(config.startDate) : undefined;
                 return {
                     name: config.name,
                     userDefinedDataFields: config.userDefinedDataFields || {},
                     ...(hasSchedule && {
-                        startDate: new Date(config.startDate),
+                        startDate: parsedStartDate,
                         intervalValue: Number(config.intervalValue),
                         intervalUnit: config.intervalUnit,
                         tasks: {
                             create: {
                                 taskName: config.name,
-                                dueDate: new Date(config.startDate),
+                                dueDate: computeNextDueDate(parsedStartDate, Number(config.intervalValue), config.intervalUnit),
                             }
                         }
                     }),

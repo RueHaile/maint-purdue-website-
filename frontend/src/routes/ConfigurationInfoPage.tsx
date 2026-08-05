@@ -7,6 +7,7 @@ import AppBanner from '../components/AppBanner';
 import apiClient from '../api/client';
 import { useAuth } from '../context/authContext';
 import type { OperationStatus } from '../types/equipment';
+import { formatCalendarDate } from '../utils/date';
 
 interface LabDetails {
     id: string;
@@ -285,7 +286,7 @@ function ConfigInfoPage() {
                                         </tr>
                                         <tr>
                                             <td className="label-col">Start Date</td>
-                                            <td>{config.startDate ? new Date(config.startDate).toLocaleDateString() : 'Not set'}</td>
+                                            <td>{config.startDate ? formatCalendarDate(config.startDate) : 'Not set'}</td>
                                         </tr>
                                         <tr>
                                             <td className="label-col">Recurring Interval</td>
@@ -334,7 +335,7 @@ function ConfigInfoPage() {
                                         <tr key={task.id}>
                                             <td>{task.taskName}</td>
                                             <td>
-                                                {new Date(task.dueDate).toLocaleDateString()}
+                                                {formatCalendarDate(task.dueDate)}
                                                 {' '}
                                                 <span className={`status-badge ${task.status.toLowerCase()}`}>{task.status}</span>
                                             </td>

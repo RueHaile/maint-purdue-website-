@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/client';
+import { calendarDateKey } from '../utils/date';
 
 type CalendarEventType =
     | 'MAINTENANCE_COMPLETED'
@@ -91,7 +92,7 @@ function MaintenanceCalendar({ labId }: MaintenanceCalendarProps) {
     const eventsByDay = useMemo(() => {
         const map = new Map<string, CalendarEvent[]>();
         for (const event of events) {
-            const key = toDateKey(new Date(event.date));
+            const key = calendarDateKey(event.date);
             if (!map.has(key)) map.set(key, []);
             map.get(key)!.push(event);
         }

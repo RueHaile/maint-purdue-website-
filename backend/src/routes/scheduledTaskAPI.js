@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/requireRole.js';
+import { parseLocalDate } from '../utils/scheduling.js';
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -17,7 +18,7 @@ router.patch('/:taskId', async (req, res) => {
             where: { id: taskId },
             data: {
                 ...(taskName !== undefined && { taskName }),
-                ...(dueDate !== undefined && { dueDate: new Date(dueDate) }),
+                ...(dueDate !== undefined && { dueDate: parseLocalDate(dueDate) }),
                 ...(status !== undefined && { status, statusUpdatedAt: new Date() }),
             },
         });

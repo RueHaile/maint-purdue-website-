@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/requireRole.js';
+import { computeNextDueDate, parseLocalDate } from '../utils/scheduling.js';
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -13,6 +14,7 @@ router.post('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req
 
         // A recurring schedule is optional — a config can be added without one.
         const hasSchedule = Boolean(startDate && intervalValue && intervalUnit);
+        const parsedStartDate = hasSchedule ? parseLocalDate(startDate) : undefined;
 
         await prisma.equipment.update({
             where: {
@@ -26,13 +28,13 @@ router.post('/', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), async (req
                         notifyLabOnDue: Boolean(notifyLabOnDue),
                         userDefinedDataFields: userDefinedDataFields,
                         ...(hasSchedule && {
-                            startDate: new Date(startDate),
+                            startDate: parsedStartDate,
                             intervalValue: Number(intervalValue),
                             intervalUnit,
                             tasks: {
                                 create: {
                                     taskName: configName,
-                                    dueDate: new Date(startDate),
+                                    dueDate: computeNextDueDate(parsedStartDate, Number(intervalValue), intervalUnit),
                                 }
                             }
                         }),

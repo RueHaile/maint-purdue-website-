@@ -10,6 +10,7 @@ import ReportIncidentForm from '../components/ReportIncidentForm';
 import apiClient from '../api/client';
 import { useAuth } from '../context/authContext';
 import { EQUIPMENT_STATUS_OPTIONS, STATUS_LABELS, type OperationStatus } from '../types/equipment';
+import { formatCalendarDate } from '../utils/date';
 
 interface LabDetails {
     id: string;
@@ -392,7 +393,7 @@ function EquipmentPage() {
                                         return (
                                             <tr key={config.id}>
                                                 <td><Link to={`/configInfo/${config.id}`}>{config.name}</Link></td>
-                                                <td className="label-col">{nextDue ? new Date(nextDue.dueDate).toLocaleDateString() : 'No schedule'}</td>
+                                                <td className="label-col">{nextDue ? formatCalendarDate(nextDue.dueDate) : 'No schedule'}</td>
                                                 {canManageEquipment && (
                                                     <td>
                                                         <div className="config-actions">

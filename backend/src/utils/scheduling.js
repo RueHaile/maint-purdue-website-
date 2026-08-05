@@ -1,5 +1,14 @@
 import { addHours, addDays, addWeeks, addMonths } from 'date-fns';
 
+// HTML <input type="date"> values are plain "YYYY-MM-DD" strings with no
+// timezone. Handing one to `new Date(...)` parses it as UTC midnight, which
+// renders as the previous day in any timezone behind UTC. Parsing the
+// components directly keeps the date on the calendar day the user picked.
+export function parseLocalDate(dateStr) {
+    const [year, month, day] = dateStr.split('-').map(Number);
+    return new Date(year, month - 1, day);
+}
+
 // Computes the next due date for a recurring maintenance task, anchored to
 // whenever the last cycle actually completed (not the original start date),
 // so the schedule rolls forward from real completions.

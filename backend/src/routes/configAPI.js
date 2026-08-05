@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/requireRole.js';
+import { parseLocalDate } from '../utils/scheduling.js';
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -53,7 +54,7 @@ router.patch('/:configId', authMiddleware, requireRole('ADMIN', 'PEER_MENTOR'), 
                 ...(description !== undefined && { description }),
                 ...(active !== undefined && { active: Boolean(active) }),
                 ...(notifyLabOnDue !== undefined && { notifyLabOnDue: Boolean(notifyLabOnDue) }),
-                ...(startDate !== undefined && { startDate: startDate ? new Date(startDate) : null }),
+                ...(startDate !== undefined && { startDate: startDate ? parseLocalDate(startDate) : null }),
                 ...(intervalValue !== undefined && { intervalValue: intervalValue === null ? null : Number(intervalValue) }),
                 ...(intervalUnit !== undefined && { intervalUnit }),
                 ...(userDefinedDataFields !== undefined && { userDefinedDataFields }),
