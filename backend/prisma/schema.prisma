@@ -87,15 +87,21 @@ model User {
 }
 
 model Lab {
-  id                        String        @id @default(uuid())
-  name                      String        @unique
-  labOwner                  String?
-  labOwnerDiscordWebhookUrl String?
-  discordGroupWebhookUrl    String?
-  userDefinedDataFields     Json?         @default("{}")
-  createdAt                 DateTime      @default(now())
-  updatedAt                 DateTime      @updatedAt
-  archiveStatus             ArchiveStatus @default(ACTIVE)
+  id       String  @id @default(uuid())
+  name     String  @unique
+  labOwner String?
+
+  // Two separate Discord channels per lab, each with a different audience.
+  // Every notification goes to both; the lab owner is mentioned in the
+  // maintenance channel, since that's the channel they're actually a member of.
+  labOwnerDiscordUserId        String? // mentioned in the maintenance channel
+  discordPeerMentorWebhookUrl  String? // channel: peer mentors + admins
+  discordMaintenanceWebhookUrl String? // channel: maintenance team + lab owner
+
+  userDefinedDataFields Json?         @default("{}")
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  archiveStatus         ArchiveStatus @default(ACTIVE)
 
   equipment              Equipment[]
   peerMentorApplications PeerMentorApplication[]

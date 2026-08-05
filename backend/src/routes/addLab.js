@@ -14,7 +14,10 @@ router.use(express.json());
 router.post('/', authMiddleware, requireRole('ADMIN'), async (req, res) => {
     try {
 
-        const { labName, labOwner, labOwnerDiscordWebhookUrl, discordGroupWebhookUrl, userDefinedDataFields, equipment } = req.body;
+        const {
+            labName, labOwner, labOwnerDiscordUserId,
+            discordPeerMentorWebhookUrl, discordMaintenanceWebhookUrl, userDefinedDataFields, equipment,
+        } = req.body;
 
         // Each nested equipment item may optionally carry its own maintenance
         // configurations, created together with the lab in one request.
@@ -52,8 +55,9 @@ router.post('/', authMiddleware, requireRole('ADMIN'), async (req, res) => {
             data: {
                 name: labName,
                 labOwner: labOwner || undefined,
-                labOwnerDiscordWebhookUrl: labOwnerDiscordWebhookUrl || undefined,
-                discordGroupWebhookUrl: discordGroupWebhookUrl || undefined,
+                labOwnerDiscordUserId: labOwnerDiscordUserId || undefined,
+                discordPeerMentorWebhookUrl: discordPeerMentorWebhookUrl || undefined,
+                discordMaintenanceWebhookUrl: discordMaintenanceWebhookUrl || undefined,
                 userDefinedDataFields: userDefinedDataFields,
                 equipment: {
                     create: equipmentToCreate

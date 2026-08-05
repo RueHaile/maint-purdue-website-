@@ -243,11 +243,13 @@ function Add() {
         }
 
         const labOwnerInput = document.getElementById(`labOwner`) as HTMLInputElement;
-        const labOwnerDiscordWebhookInput = document.getElementById(`labOwnerDiscordWebhookUrl`) as HTMLInputElement;
-        const discordGroupWebhookInput = document.getElementById(`discordGroupWebhookUrl`) as HTMLInputElement;
+        const labOwnerDiscordUserIdInput = document.getElementById(`labOwnerDiscordUserId`) as HTMLInputElement;
+        const discordPeerMentorWebhookInput = document.getElementById(`discordPeerMentorWebhookUrl`) as HTMLInputElement;
+        const discordMaintenanceWebhookInput = document.getElementById(`discordMaintenanceWebhookUrl`) as HTMLInputElement;
         const labOwner = labOwnerInput.value.trim();
-        const labOwnerDiscordWebhookUrl = labOwnerDiscordWebhookInput.value.trim();
-        const discordGroupWebhookUrl = discordGroupWebhookInput.value.trim();
+        const labOwnerDiscordUserId = labOwnerDiscordUserIdInput.value.trim();
+        const discordPeerMentorWebhookUrl = discordPeerMentorWebhookInput.value.trim();
+        const discordMaintenanceWebhookUrl = discordMaintenanceWebhookInput.value.trim();
 
         for (const eq of equipmentList) {
             for (const draft of eq.configDrafts) {
@@ -266,8 +268,9 @@ function Add() {
         const payload = {
             labName: labName,
             labOwner: labOwner || undefined,
-            labOwnerDiscordWebhookUrl: labOwnerDiscordWebhookUrl || undefined,
-            discordGroupWebhookUrl: discordGroupWebhookUrl || undefined,
+            labOwnerDiscordUserId: labOwnerDiscordUserId || undefined,
+            discordPeerMentorWebhookUrl: discordPeerMentorWebhookUrl || undefined,
+            discordMaintenanceWebhookUrl: discordMaintenanceWebhookUrl || undefined,
             userDefinedDataFields: toDataObject(labDataFields),
             equipment: equipmentList.map(eq => ({
                 name: eq.name.trim(),
@@ -292,8 +295,9 @@ function Add() {
         ).then(() => {
             lnameInput.value = '';
             labOwnerInput.value = '';
-            labOwnerDiscordWebhookInput.value = '';
-            discordGroupWebhookInput.value = '';
+            labOwnerDiscordUserIdInput.value = '';
+            discordPeerMentorWebhookInput.value = '';
+            discordMaintenanceWebhookInput.value = '';
             setLabDataFields([]);
             setEquipmentList([]);
             loadLabs();
@@ -424,12 +428,16 @@ function Add() {
                                     <input type="text" id="labOwner" placeholder="e.g. Jane Smith" className={input} />
                                 </div>
                                 <div>
-                                    <label htmlFor="labOwnerDiscordWebhookUrl" className={lbl}>Lab Owner Discord Webhook</label>
-                                    <input type="text" id="labOwnerDiscordWebhookUrl" placeholder="https://discord.com/api/webhooks/..." className={input} />
+                                    <label htmlFor="labOwnerDiscordUserId" className={lbl}>Lab Owner Discord User ID</label>
+                                    <input type="text" id="labOwnerDiscordUserId" placeholder="e.g. 123456789012345678" className={input} />
                                 </div>
                                 <div>
-                                    <label htmlFor="discordGroupWebhookUrl" className={lbl}>Discord Group Webhook</label>
-                                    <input type="text" id="discordGroupWebhookUrl" placeholder="https://discord.com/api/webhooks/..." className={input} />
+                                    <label htmlFor="discordPeerMentorWebhookUrl" className={lbl}>Discord Webhook: Peer Mentors + Admins</label>
+                                    <input type="text" id="discordPeerMentorWebhookUrl" placeholder="https://discord.com/api/webhooks/..." className={input} />
+                                </div>
+                                <div>
+                                    <label htmlFor="discordMaintenanceWebhookUrl" className={lbl}>Discord Webhook: Maintenance Team + Lab Owner</label>
+                                    <input type="text" id="discordMaintenanceWebhookUrl" placeholder="https://discord.com/api/webhooks/..." className={input} />
                                 </div>
                             </div>
 

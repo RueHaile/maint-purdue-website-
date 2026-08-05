@@ -42,8 +42,9 @@ interface LabDetail {
     id: string;
     name: string;
     labOwner: string | null;
-    labOwnerDiscordWebhookUrl: string | null;
-    discordGroupWebhookUrl: string | null;
+    labOwnerDiscordUserId: string | null;
+    discordPeerMentorWebhookUrl: string | null;
+    discordMaintenanceWebhookUrl: string | null;
     userDefinedDataFields: Record<string, unknown>;
 }
 
@@ -87,8 +88,9 @@ function Edit() {
 
     const [labName, setLabName] = useState('');
     const [labOwner, setLabOwner] = useState('');
-    const [labOwnerWebhook, setLabOwnerWebhook] = useState('');
-    const [groupWebhook, setGroupWebhook] = useState('');
+    const [labOwnerDiscordUserId, setLabOwnerDiscordUserId] = useState('');
+    const [peerMentorWebhook, setPeerMentorWebhook] = useState('');
+    const [maintenanceWebhook, setMaintenanceWebhook] = useState('');
     const [labDataFields, setLabDataFields] = useState<DataField[]>([]);
 
     const [equipmentName, setEquipmentName] = useState('');
@@ -131,8 +133,9 @@ function Edit() {
             const res = await apiClient.get<LabDetail>(`/api/lab/${labId}`);
             setLabName(res.data.name);
             setLabOwner(res.data.labOwner || '');
-            setLabOwnerWebhook(res.data.labOwnerDiscordWebhookUrl || '');
-            setGroupWebhook(res.data.discordGroupWebhookUrl || '');
+            setLabOwnerDiscordUserId(res.data.labOwnerDiscordUserId || '');
+            setPeerMentorWebhook(res.data.discordPeerMentorWebhookUrl || '');
+            setMaintenanceWebhook(res.data.discordMaintenanceWebhookUrl || '');
             setLabDataFields(objectToFields(res.data.userDefinedDataFields));
         } catch (err) {
             console.error(err);
@@ -214,8 +217,9 @@ function Edit() {
             apiClient.patch(`/api/lab/${selectedLabId}`, {
                 name: labName.trim(),
                 labOwner: labOwner.trim() || null,
-                labOwnerDiscordWebhookUrl: labOwnerWebhook.trim() || null,
-                discordGroupWebhookUrl: groupWebhook.trim() || null,
+                labOwnerDiscordUserId: labOwnerDiscordUserId.trim() || null,
+                discordPeerMentorWebhookUrl: peerMentorWebhook.trim() || null,
+                discordMaintenanceWebhookUrl: maintenanceWebhook.trim() || null,
                 userDefinedDataFields: fieldsToObject(labDataFields),
             }),
             {
@@ -323,12 +327,16 @@ function Edit() {
                                     <input type="text" id="editLabOwner" value={labOwner} onChange={e => setLabOwner(e.target.value)} className={input} />
                                 </div>
                                 <div>
-                                    <label htmlFor="editLabOwnerWebhook" className={lbl}>Lab Owner Discord Webhook</label>
-                                    <input type="text" id="editLabOwnerWebhook" value={labOwnerWebhook} onChange={e => setLabOwnerWebhook(e.target.value)} className={input} />
+                                    <label htmlFor="editLabOwnerDiscordUserId" className={lbl}>Lab Owner Discord User ID</label>
+                                    <input type="text" id="editLabOwnerDiscordUserId" placeholder="e.g. 123456789012345678" value={labOwnerDiscordUserId} onChange={e => setLabOwnerDiscordUserId(e.target.value)} className={input} />
                                 </div>
                                 <div>
-                                    <label htmlFor="editGroupWebhook" className={lbl}>Discord Group Webhook</label>
-                                    <input type="text" id="editGroupWebhook" value={groupWebhook} onChange={e => setGroupWebhook(e.target.value)} className={input} />
+                                    <label htmlFor="editPeerMentorWebhook" className={lbl}>Discord Webhook: Peer Mentors + Admins</label>
+                                    <input type="text" id="editPeerMentorWebhook" value={peerMentorWebhook} onChange={e => setPeerMentorWebhook(e.target.value)} className={input} />
+                                </div>
+                                <div>
+                                    <label htmlFor="editMaintenanceWebhook" className={lbl}>Discord Webhook: Maintenance Team + Lab Owner</label>
+                                    <input type="text" id="editMaintenanceWebhook" value={maintenanceWebhook} onChange={e => setMaintenanceWebhook(e.target.value)} className={input} />
                                 </div>
                             </div>
 

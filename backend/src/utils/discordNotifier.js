@@ -46,6 +46,26 @@ async function getGlobalWebhookUrl(prisma) {
     return settings?.globalStatusWebhookUrl || null;
 }
 
+// A Discord webhook can only post into a channel it's configured for — it
+// can never DM a person. Each lab has two channels: peer mentors + admins,
+// and maintenance team + lab owner. The owner is a member of the maintenance
+// channel, so mentioning them there pings them the same way a DM would. This
+// stays current automatically as owners change, since it's just the editable
+// labOwnerDiscordUserId field.
+function mentionPrefix(discordUserId) {
+    return discordUserId ? `<@${discordUserId}>\n` : '';
+}
+
+// Every real-time event goes to both of the lab's channels — same content,
+// with the owner mentioned only in the maintenance channel (that's the one
+// they're actually a member of).
+async function sendToLabChannels(lab, content) {
+    await Promise.all([
+        sendDiscordMessage(lab.discordPeerMentorWebhookUrl, content),
+        sendDiscordMessage(lab.discordMaintenanceWebhookUrl, mentionPrefix(lab.labOwnerDiscordUserId) + content),
+    ]);
+}
+
 function statusChangeMessage({ labName, equipmentName, statusLabel, userName }) {
     return [
         '🔧 Status Update',
@@ -56,9 +76,9 @@ function statusChangeMessage({ labName, equipmentName, statusLabel, userName }) 
     ].join('\n');
 }
 
-// Fires a status-change notification to every recipient that cares about
-// status in real time: the lab's group + owner webhooks, and the global
-// webhook, always all three, regardless of what triggered the change.
+// Fires a status-change notification to both of the lab's channels (owner
+// mentioned in the maintenance one) and the global webhook, always all
+// three, regardless of what triggered the change.
 export async function notifyStatusChange(prisma, { lab, equipmentName, newStatus, userName }) {
     const statusLabel = STATUS_LABELS[newStatus] || newStatus;
     const content = statusChangeMessage({ labName: lab.name, equipmentName, statusLabel, userName });
@@ -66,17 +86,16 @@ export async function notifyStatusChange(prisma, { lab, equipmentName, newStatus
     const globalWebhookUrl = await getGlobalWebhookUrl(prisma);
 
     await Promise.all([
-        sendDiscordMessage(lab.discordGroupWebhookUrl, content),
-        sendDiscordMessage(lab.labOwnerDiscordWebhookUrl, content),
+        sendToLabChannels(lab, content),
         sendDiscordMessage(globalWebhookUrl, content),
     ]);
 }
 
 // Maintenance log message, with an optional status line folded in when the
-// same submission also changed the equipment's status — one message to the
-// lab's channels, not two. The global webhook doesn't get log messages at
-// all, but if status changed it still needs to hear about that in real time,
-// so it gets a plain status-change ping on the side.
+// same submission also changed the equipment's status — one message to each
+// of the lab's channels, not two per channel. The global webhook doesn't get
+// log messages at all, but if status changed it still needs to hear about
+// that in real time, so it gets a plain status-change ping on the side.
 export async function notifyMaintenanceLog(prisma, { lab, equipmentName, logTitle, userName, newStatus, userDefinedDataFields }) {
     const lines = [
         '🛠️ Maintenance Log',
@@ -93,10 +112,7 @@ export async function notifyMaintenanceLog(prisma, { lab, equipmentName, logTitl
 
     const content = lines.join('\n');
 
-    await Promise.all([
-        sendDiscordMessage(lab.discordGroupWebhookUrl, content),
-        sendDiscordMessage(lab.labOwnerDiscordWebhookUrl, content),
-    ]);
+    await sendToLabChannels(lab, content);
 
     if (newStatus) {
         const globalWebhookUrl = await getGlobalWebhookUrl(prisma);
@@ -107,8 +123,9 @@ export async function notifyMaintenanceLog(prisma, { lab, equipmentName, logTitl
     }
 }
 
-// Same pattern as notifyMaintenanceLog: one combined message for the lab's
-// channels, plus a standalone status ping to global if status changed.
+// Same pattern as notifyMaintenanceLog: one message to each of the lab's
+// channels (owner mentioned in the maintenance one), plus a standalone
+// status ping to global if status changed.
 export async function notifyIncidentReport(prisma, { lab, equipmentName, incidentTitle, userName, newStatus, userDefinedDataFields }) {
     const lines = [
         '🚨 Incident Report',
@@ -125,10 +142,7 @@ export async function notifyIncidentReport(prisma, { lab, equipmentName, inciden
 
     const content = lines.join('\n');
 
-    await Promise.all([
-        sendDiscordMessage(lab.discordGroupWebhookUrl, content),
-        sendDiscordMessage(lab.labOwnerDiscordWebhookUrl, content),
-    ]);
+    await sendToLabChannels(lab, content);
 
     if (newStatus) {
         const globalWebhookUrl = await getGlobalWebhookUrl(prisma);
@@ -143,8 +157,9 @@ function formatDigestDate(date) {
     return `${date.getUTCMonth() + 1}/${date.getUTCDate()}/${date.getUTCFullYear()}`;
 }
 
-// Once a day: each lab's group webhook gets a full per-machine status list,
-// and the global webhook gets one message with a per-lab status-count rollup.
+// Once a day: each of the lab's two channels gets the same full per-machine
+// status list (no mentions — a routine digest shouldn't ping anyone), and the
+// global webhook gets one message with a per-lab status-count rollup.
 export async function sendDailyDigests(prisma) {
     const labs = await prisma.lab.findMany({
         where: { archiveStatus: 'ACTIVE' },
@@ -156,16 +171,17 @@ export async function sendDailyDigests(prisma) {
     const rollupLines = [`🌐 Daily Status Rollup — All Labs (${date})`];
 
     for (const lab of labs) {
-        if (lab.discordGroupWebhookUrl) {
-            const digestLines = [`📋 Daily Status Report — ${lab.name} (${date})`];
-            for (const eq of lab.equipment) {
-                digestLines.push(`${eq.name}: ${STATUS_LABELS[eq.operationStatus] || eq.operationStatus}`);
-            }
-            if (lab.equipment.length === 0) {
-                digestLines.push('No equipment registered.');
-            }
-            await sendDiscordMessage(lab.discordGroupWebhookUrl, digestLines.join('\n'));
+        const digestLines = [`📋 Daily Status Report — ${lab.name} (${date})`];
+        for (const eq of lab.equipment) {
+            digestLines.push(`${eq.name}: ${STATUS_LABELS[eq.operationStatus] || eq.operationStatus}`);
         }
+        if (lab.equipment.length === 0) {
+            digestLines.push('No equipment registered.');
+        }
+        await Promise.all([
+            sendDiscordMessage(lab.discordPeerMentorWebhookUrl, digestLines.join('\n')),
+            sendDiscordMessage(lab.discordMaintenanceWebhookUrl, digestLines.join('\n')),
+        ]);
 
         const counts = {};
         for (const eq of lab.equipment) {
