@@ -25,10 +25,12 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
     render() {
         if (this.state.error) {
             return (
-                <div className="error-msg" style={{ margin: '40px auto', maxWidth: '480px', textAlign: 'center' }}>
-                    <p>Something went wrong loading this page.</p>
-                    <p style={{ opacity: 0.7, fontSize: '0.85em' }}>{this.state.error.message}</p>
-                    <a href="/">← Back to Dashboard</a>
+                <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+                    <div className="bg-white shadow rounded-lg p-8 max-w-md text-center flex flex-col gap-2">
+                        <p className="text-gray-900 font-medium">Something went wrong loading this page.</p>
+                        <p className="text-sm text-gray-500">{this.state.error.message}</p>
+                        <a href="/" className="text-indigo-600 hover:text-indigo-700 mt-2">← Back to Dashboard</a>
+                    </div>
                 </div>
             );
         }

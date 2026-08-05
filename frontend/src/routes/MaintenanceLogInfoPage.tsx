@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import '../App.css';
 import AppBanner from '../components/AppBanner';
+import BackNav from '../components/BackNav';
+import { pageShell, pageBody, card, badge, tableWrap, table, thead, thCls, tbodyDivide, tdCls, h2 } from '../styles/ui';
 
 interface EquipmentRef {
     id: string;
@@ -55,84 +56,65 @@ function MaintenanceLogInfoPage() {
             .finally(() => setLoading(false));
     }, [logId]);
 
-    if (loading) return <div className="loading">Loading details...</div>;
-    if (!log) return <div className="error-msg">Log not found.</div>;
+    if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500">Loading details...</div>;
+    if (!log) return <div className="flex-1 flex items-center justify-center text-red-600">Log not found.</div>;
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             <AppBanner></AppBanner>
 
-            <div className="dashboard-body">
-                <div className="sidebar-left">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Navigation</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>
-                                    <Link to={`/equipment/${log.equipment.id}`}>← Back to Equipment</Link>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <Link to="/">← All Labs</Link>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+            <div className={pageBody}>
+                <BackNav links={[
+                    { to: `/equipment/${log.equipment.id}`, label: '← Back to Equipment' },
+                    { to: '/', label: '← All Labs' },
+                ]} />
 
-                <div className="equipment">
-                    <div className="equipment-header">
-                        <h2>{log.title || 'Unnamed Maintenance Log'}</h2>
+                <div className="flex-1 flex flex-col gap-6 min-w-0">
+                    <div className={card}>
+                        <h2 className={h2}>{log.title || 'Unnamed Maintenance Log'}</h2>
                     </div>
 
-                    <div className="details-grid-container">
-                        <div className="details-card">
-                            <table>
-                                <thead>
+                    <div className={`${card} max-w-2xl ${tableWrap}`}>
+                        <table className={table}>
+                            <thead className={thead}>
+                                <tr>
+                                    <th colSpan={2} className={thCls}>Maintenance Log Details</th>
+                                </tr>
+                            </thead>
+                            <tbody className={tbodyDivide}>
+                                <tr>
+                                    <td className={`${tdCls} w-40 text-gray-500`}>Logged By</td>
+                                    <td className={tdCls}>{log.user.fullName || log.user.email}</td>
+                                </tr>
+                                <tr>
+                                    <td className={`${tdCls} w-40 text-gray-500`}>Date</td>
+                                    <td className={tdCls}>{new Date(log.createdAt).toLocaleString()}</td>
+                                </tr>
+                                {log.configuration && (
                                     <tr>
-                                        <th colSpan={2}>Maintenance Log Details</th>
+                                        <td className={`${tdCls} w-40 text-gray-500`}>Configuration</td>
+                                        <td className={tdCls}><Link to={`/configInfo/${log.configuration.id}`} className="text-indigo-600 hover:text-indigo-700 font-medium">{log.configuration.name}</Link></td>
                                     </tr>
-                                </thead>
-                                <tbody>
+                                )}
+                                {log.scheduledTask && (
                                     <tr>
-                                        <td className="label-col">Logged By</td>
-                                        <td>{log.user.fullName || log.user.email}</td>
+                                        <td className={`${tdCls} w-40 text-gray-500`}>Scheduled Task</td>
+                                        <td className={tdCls}>
+                                            {log.scheduledTask.taskName}{' '}
+                                            <span className={badge(log.scheduledTask.status === 'COMPLETED' ? 'green' : log.scheduledTask.status === 'CANCELLED' ? 'red' : 'amber')}>{log.scheduledTask.status}</span>
+                                        </td>
                                     </tr>
-                                    <tr>
-                                        <td className="label-col">Date</td>
-                                        <td>{new Date(log.createdAt).toLocaleString()}</td>
-                                    </tr>
-                                    {log.configuration && (
-                                        <tr>
-                                            <td className="label-col">Configuration</td>
-                                            <td><Link to={`/configInfo/${log.configuration.id}`}>{log.configuration.name}</Link></td>
-                                        </tr>
-                                    )}
-                                    {log.scheduledTask && (
-                                        <tr>
-                                            <td className="label-col">Scheduled Task</td>
-                                            <td>
-                                                {log.scheduledTask.taskName}{' '}
-                                                <span className={`status-badge ${log.scheduledTask.status.toLowerCase()}`}>{log.scheduledTask.status}</span>
-                                            </td>
-                                        </tr>
-                                    )}
+                                )}
 
-                                    {/* Object.entries(...) allows for .map to be used on userDefinedDataFields */}
-                                    {Object.entries(log.userDefinedDataFields || {}).map(([key, value]) => (
-                                        <tr key={key}>
-                                            <td className="label-col">{key}</td>
-                                            <td>{String(value)}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                {/* Object.entries(...) allows for .map to be used on userDefinedDataFields */}
+                                {Object.entries(log.userDefinedDataFields || {}).map(([key, value]) => (
+                                    <tr key={key}>
+                                        <td className={`${tdCls} w-40 text-gray-500`}>{key}</td>
+                                        <td className={tdCls}>{String(value)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>

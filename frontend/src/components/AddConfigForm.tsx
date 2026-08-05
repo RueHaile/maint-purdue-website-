@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import toast from 'react-hot-toast';
 import apiClient from '../api/client';
 import TemplateFieldsSection, { type TemplateFieldsHandle } from './TemplateFieldsSection';
+import { input, label as lbl, btnPrimary, btnSecondarySm, muted } from '../styles/ui';
 
 interface AddConfigFormProps {
     equipmentId: string;
@@ -90,26 +91,24 @@ function AddConfigForm({ equipmentId, onSuccess }: AddConfigFormProps) {
     };
 
     return (
-        <form className="add-form-card" onSubmit={(e) => e.preventDefault()}>
-            <div className="add-form-section">
-                <div className="form-field">
-                    <label htmlFor="cname">Config Name <span className="required-asterisk">*</span></label>
-                    <input type="text" id="cname" placeholder="e.g. Filter Replacement" />
-                </div>
+        <form className="flex flex-col gap-6" onSubmit={(e) => e.preventDefault()}>
+            <div>
+                <label htmlFor="cname" className={lbl}>Config Name <span className="text-red-600">*</span></label>
+                <input type="text" id="cname" placeholder="e.g. Filter Replacement" className={input} />
             </div>
 
-            <div className="add-form-section">
-                <span className="add-form-section-title">Schedule</span>
-                <p className="add-form-section-hint">Optional — set together for a recurring schedule, or leave both blank for a one-off configuration.</p>
-                <div className="form-field">
-                    <label htmlFor="startDate">Start Date</label>
-                    <input type="date" id="startDate" />
+            <div className="flex flex-col gap-3">
+                <span className="text-sm font-semibold text-gray-700">Schedule</span>
+                <p className={muted}>Optional — set together for a recurring schedule, or leave both blank for a one-off configuration.</p>
+                <div>
+                    <label htmlFor="startDate" className={lbl}>Start Date</label>
+                    <input type="date" id="startDate" className={input} />
                 </div>
-                <div className="form-field">
-                    <label htmlFor="intervalValue">Recurs Every</label>
-                    <div className="schedule-row">
-                        <input type="number" id="intervalValue" min={1} placeholder="e.g. 30" />
-                        <select id="intervalUnit" defaultValue="DAYS">
+                <div>
+                    <label htmlFor="intervalValue" className={lbl}>Recurs Every</label>
+                    <div className="flex gap-2">
+                        <input type="number" id="intervalValue" min={1} placeholder="e.g. 30" className={`${input} flex-[2]`} />
+                        <select id="intervalUnit" defaultValue="DAYS" className={`${input} flex-1`}>
                             <option value="HOURS">Hours</option>
                             <option value="DAYS">Days</option>
                             <option value="WEEKS">Weeks</option>
@@ -119,38 +118,36 @@ function AddConfigForm({ equipmentId, onSuccess }: AddConfigFormProps) {
                 </div>
             </div>
 
-            <div className="add-form-section">
-                <span className="add-form-section-title">Notifications</span>
-                <div className="form-field">
-                    <label>
-                        <input type="checkbox" checked={notifyLabOnDue}
-                            onChange={e => setNotifyLabOnDue(e.target.checked)} />
-                        {' '}Notify the lab's Discord webhook when a task from this config becomes due
-                    </label>
-                </div>
+            <div className="flex flex-col gap-2">
+                <span className="text-sm font-semibold text-gray-700">Notifications</span>
+                <label className="flex items-center gap-2 text-sm text-gray-700">
+                    <input type="checkbox" checked={notifyLabOnDue}
+                        onChange={e => setNotifyLabOnDue(e.target.checked)} />
+                    Notify the lab's Discord webhook when a task from this config becomes due
+                </label>
             </div>
 
             <TemplateFieldsSection ref={templateRef} equipmentId={equipmentId} formType="TASK" />
 
-            <div className="add-form-section">
-                <span className="add-form-section-title">Data Field(s)</span>
+            <div className="flex flex-col gap-3">
+                <span className="text-sm font-semibold text-gray-700">Data Field(s)</span>
                 {Array.from({ length: dataFieldCount }).map((_, i) => (
-                    <div key={i} className="data-field-row">
-                        <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]} />
-                        <input type="text" id={`dataField${i}`} placeholder="value" />
+                    <div key={i} className="flex gap-2 items-center">
+                        <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]} className={input} />
+                        <input type="text" id={`dataField${i}`} placeholder="value" className={input} />
                     </div>
                 ))}
-                <div className="add-form-section-actions">
-                    <button type="button" className="add-secondary-button" onClick={addDataField}>
+                <div className="flex gap-2">
+                    <button type="button" className={btnSecondarySm} onClick={addDataField}>
                         + Add Data Field
                     </button>
-                    <button type="button" className="add-secondary-button" onClick={removeDataField}>
+                    <button type="button" className={btnSecondarySm} onClick={removeDataField}>
                         − Remove Data Field
                     </button>
                 </div>
             </div>
 
-            <button type="button" className="add-submit-button" onClick={handleSubmit}>Add Configuration</button>
+            <button type="button" className={`${btnPrimary} self-start`} onClick={handleSubmit}>Add Configuration</button>
         </form>
     );
 }

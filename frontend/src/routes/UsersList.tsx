@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import '../App.css';
 import AppBanner from '../components/AppBanner';
+import BackNav from '../components/BackNav';
 import { apiClient } from '../api/client';
+import { pageShell, pageBody, card, tableWrap, table, thead, thCls, tbodyDivide, tdCls } from '../styles/ui';
 
 interface UserRow {
     id: string;
@@ -29,48 +30,38 @@ function UsersList() {
             .finally(() => setLoading(false));
     }, []);
 
-    if (loading) return <div className="loading">Loading...</div>;
-    if (error) return <div className="error-msg">{error}</div>;
+    if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500">Loading...</div>;
+    if (error) return <div className="flex-1 flex items-center justify-center text-red-600">{error}</div>;
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             <AppBanner></AppBanner>
 
-            <div className="dashboard-body">
-                <div className="sidebar-left">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>
-                                    <Link to="/">← Back to Labs</Link>
-                                </th>
-                            </tr>
-                        </thead>
-                    </table>
-                </div>
+            <div className={pageBody}>
+                <BackNav links={[{ to: '/', label: '← Back to Labs' }]} />
 
-                <div className="equipment">
-                    <table>
-                        <thead>
+                <div className={`${card} flex-1 min-w-0 ${tableWrap}`}>
+                    <table className={table}>
+                        <thead className={thead}>
                             <tr>
-                                <th>Email</th>
-                                <th>Role</th>
-                                <th>Maintenance Logs</th>
+                                <th className={thCls}>Email</th>
+                                <th className={thCls}>Role</th>
+                                <th className={thCls}>Maintenance Logs</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody className={tbodyDivide}>
                             {users.length === 0 ? (
                                 <tr>
-                                    <td colSpan={3}>No users found.</td>
+                                    <td colSpan={3} className={tdCls}>No users found.</td>
                                 </tr>
                             ) : (
                                 users.map((u) => (
                                     <tr key={u.id}>
-                                        <td>
-                                            <Link to={`/users/${u.id}`}>{u.email}</Link>
+                                        <td className={tdCls}>
+                                            <Link to={`/users/${u.id}`} className="text-indigo-600 hover:text-indigo-700 font-medium">{u.email}</Link>
                                         </td>
-                                        <td>{u.role}</td>
-                                        <td>{u._count.logs}</td>
+                                        <td className={tdCls}>{u.role}</td>
+                                        <td className={tdCls}>{u._count.logs}</td>
                                     </tr>
                                 ))
                             )}

@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../context/authContext";
-import "./Auth.css";
+import { input, btnPrimary } from '../styles/ui';
 
 type MessageResponse = {
     data: {
@@ -38,7 +38,9 @@ function fakeResendVerification(email: string): Promise<MessageResponse> {
 }
 
 function Alert({ type, children }: AlertProps) {
-    const styles = type === "error" ? "auth-alert auth-alert-error" : "auth-alert auth-alert-success";
+    const styles = type === "error"
+        ? "rounded-md bg-red-50 text-red-700 text-sm px-3 py-2"
+        : "rounded-md bg-green-50 text-green-700 text-sm px-3 py-2";
 
     return <div className={styles}>{children}</div>;
 }
@@ -118,21 +120,21 @@ function LoginStandalone() {
     };
 
     return (
-        <div className="auth-page">
-            <div className="auth-card">
-                <h2 className="auth-title">Welcome <br /> Sign in to your account</h2>
-                <p className="auth-subtitle">Only use your @purdue.edu email address</p>
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+            <div className="bg-white shadow rounded-lg p-8 w-full max-w-md">
+                <h2 className="text-2xl font-semibold text-gray-900">Welcome <br /> Sign in to your account</h2>
+                <p className="text-sm text-gray-500 mt-1 mb-6">Only use your @purdue.edu email address</p>
 
-                <form className="auth-form" onSubmit={handleSubmit}>
+                <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
                     {error && (
                         <Alert type="error">
                             {error}
                             {needsVerification && (
-                                <div>
+                                <div className="mt-2">
                                     <button
                                         type="button"
                                         onClick={handleResendVerification}
-                                        className="auth-resend-button"
+                                        className="text-red-700 underline text-sm font-medium"
                                     >
                                         Resend verification email
                                     </button>
@@ -143,7 +145,7 @@ function LoginStandalone() {
 
                     {message && <Alert type="success">{message}</Alert>}
 
-                    <div className="auth-fields">
+                    <div className="flex flex-col gap-3">
                         <div>
                             <label htmlFor="email" className="sr-only">
                                 Email address
@@ -157,11 +159,11 @@ function LoginStandalone() {
                                 value={formData.email}
                                 onChange={handleChange}
                                 placeholder="you@purdue.edu"
-                                className="auth-input"
+                                className={input}
                             />
                         </div>
 
-                        <div className="auth-password-field">
+                        <div className="relative">
                             <label htmlFor="password" className="sr-only">
                                 Password
                             </label>
@@ -174,12 +176,12 @@ function LoginStandalone() {
                                 value={formData.password}
                                 onChange={handleChange}
                                 placeholder="Password"
-                                className="auth-input"
+                                className={`${input} pr-10`}
                             />
                             <button
                                 type="button"
                                 onClick={() => setShowPassword((prev) => !prev)}
-                                className="auth-password-toggle"
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                                 aria-label={showPassword ? "Hide password" : "Show password"}
                                 aria-pressed={showPassword}
                             >
@@ -190,8 +192,8 @@ function LoginStandalone() {
                         </div>
                     </div>
 
-                    <div className="auth-row">
-                        <label htmlFor="rememberMe" className="auth-checkbox-label">
+                    <div className="flex items-center justify-between text-sm">
+                        <label htmlFor="rememberMe" className="flex items-center gap-2 text-gray-700">
                             <input
                                 id="rememberMe"
                                 name="rememberMe"
@@ -201,14 +203,12 @@ function LoginStandalone() {
                             />
                             Remember me
                         </label>
-                        <Link to="/register" className="auth-link">Create an account</Link>
+                        <Link to="/register" className="text-indigo-600 hover:text-indigo-700">Create an account</Link>
                     </div>
 
-                    <div>
-                        <button type="submit" disabled={loading} className="auth-button">
-                            {loading ? "Signing in..." : "Sign in"}
-                        </button>
-                    </div>
+                    <button type="submit" disabled={loading} className={`${btnPrimary} w-full`}>
+                        {loading ? "Signing in..." : "Sign in"}
+                    </button>
                 </form>
             </div>
         </div>

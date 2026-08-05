@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import toast, { Toaster } from 'react-hot-toast';
-import '../App.css';
 import AppBanner from '../components/AppBanner';
+import BackNav from '../components/BackNav';
 import apiClient from '../api/client';
+import { pageShell, pageBody, card, input, label as lbl, btnPrimary, h1, muted } from '../styles/ui';
 
 interface Lab {
     id: string;
@@ -79,83 +79,62 @@ function ApplyPeerMentor() {
         }
     };
 
-    if (loading) return <div className="loading">Loading...</div>;
+    if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500">Loading...</div>;
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             <AppBanner></AppBanner>
 
-            <div className="dashboard-body">
-                <div className="sidebar-left">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>
-                                    <Link to="/">← Back to Labs</Link>
-                                </th>
-                            </tr>
-                        </thead>
-                    </table>
-                </div>
+            <div className={pageBody}>
+                <BackNav links={[{ to: '/', label: '← Back to Labs' }]} />
 
-                <div className="equipment">
-                    <h2>Apply to be a Peer Mentor</h2>
+                <div className="flex-1 flex flex-col gap-4 min-w-0">
+                    <h2 className={h1}>Apply to be a Peer Mentor</h2>
 
                     {application && application.status === 'PENDING' && (
-                        <p>
-                            Your application for <strong>{application.lab.name}</strong> (reviewed by{' '}
+                        <p className={muted}>
+                            Your application for <strong className="text-gray-700">{application.lab.name}</strong> (reviewed by{' '}
                             {application.reviewingAdmin.email}) is still pending review.
                         </p>
                     )}
 
                     {application && application.status === 'DENIED' && (
-                        <p>
-                            Your previous application for <strong>{application.lab.name}</strong> was denied.
+                        <p className={muted}>
+                            Your previous application for <strong className="text-gray-700">{application.lab.name}</strong> was denied.
                             You may submit a new application below.
                         </p>
                     )}
 
                     {application && application.status === 'APPROVED' && (
-                        <p>Your application was approved — you're now a Peer Mentor.</p>
+                        <p className={muted}>Your application was approved — you're now a Peer Mentor.</p>
                     )}
 
                     {(!application || application.status !== 'PENDING') && (
-                        <table>
-                            <tbody>
-                                <tr>
-                                    <td className="label-col">Lab</td>
-                                    <td>
-                                        <select value={selectedLabId} onChange={(e) => setSelectedLabId(e.target.value)}>
-                                            <option value="" disabled>Select a lab</option>
-                                            {labs.map((lab) => (
-                                                <option key={lab.id} value={lab.id}>{lab.name}</option>
-                                            ))}
-                                        </select>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td className="label-col">Admin</td>
-                                    <td>
-                                        <select value={selectedAdminId} onChange={(e) => setSelectedAdminId(e.target.value)}>
-                                            <option value="" disabled>Select an admin</option>
-                                            {admins.map((admin) => (
-                                                <option key={admin.id} value={admin.id}>
-                                                    {admin.fullName ? `${admin.fullName} (${admin.email})` : admin.email}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td></td>
-                                    <td>
-                                        <button type="button" onClick={handleSubmit} disabled={submitting}>
-                                            {submitting ? 'Submitting...' : 'Submit Application'}
-                                        </button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <div className={`${card} max-w-md flex flex-col gap-4`}>
+                            <div>
+                                <label className={lbl}>Lab</label>
+                                <select value={selectedLabId} onChange={(e) => setSelectedLabId(e.target.value)} className={input}>
+                                    <option value="" disabled>Select a lab</option>
+                                    {labs.map((lab) => (
+                                        <option key={lab.id} value={lab.id}>{lab.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className={lbl}>Admin</label>
+                                <select value={selectedAdminId} onChange={(e) => setSelectedAdminId(e.target.value)} className={input}>
+                                    <option value="" disabled>Select an admin</option>
+                                    {admins.map((admin) => (
+                                        <option key={admin.id} value={admin.id}>
+                                            {admin.fullName ? `${admin.fullName} (${admin.email})` : admin.email}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <button type="button" className={`${btnPrimary} self-start`} onClick={handleSubmit} disabled={submitting}>
+                                {submitting ? 'Submitting...' : 'Submit Application'}
+                            </button>
+                        </div>
                     )}
                 </div>
             </div>

@@ -2,10 +2,13 @@ import { useState, useEffect } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import '../App.css';
 import AppBanner from '../components/AppBanner';
 import Sidebar from '../components/Sidebar';
 import apiClient from '../api/client';
+import {
+    pageShell, pageBody, card, input, label as lbl, btnPrimary, btnSecondary, btnSecondarySm, btnDangerSm,
+    h1, muted,
+} from '../styles/ui';
 
 interface EquipmentOption {
     id: string;
@@ -241,64 +244,62 @@ function Edit() {
         ).then(() => loadLabs()).catch(() => { });
     };
 
-    if (loading) return <div className="loading">Loading...</div>;
+    if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500">Loading...</div>;
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             <AppBanner></AppBanner>
 
-            <div className="dashboard-body">
+            <div className={pageBody}>
                 <Sidebar labs={labs} />
 
-                <div className="add">
-                    <div className="add-header">
-                        <h2>Edit Existing Items</h2>
-                        <p className="add-subtitle">
+                <div className="flex-1 flex flex-col gap-4 min-w-0">
+                    <div>
+                        <h2 className={h1}>Edit Existing Items</h2>
+                        <p className={`${muted} mt-1`}>
                             Update a lab's or equipment's own details. Nested equipment, maintenance configurations,
                             and logs are edited from their own pages.
                         </p>
                     </div>
 
-                    <div className="item-type-toggle view-toggle">
-                        <button type="button" className={itemType === 'lab' ? 'active' : ''} onClick={() => handleItemTypeChange('lab')}>
+                    <div className="flex gap-2 flex-wrap">
+                        <button type="button" className={itemType === 'lab' ? btnPrimary : btnSecondary} onClick={() => handleItemTypeChange('lab')}>
                             Lab
                         </button>
-                        <button type="button" className={itemType === 'equipment' ? 'active' : ''} onClick={() => handleItemTypeChange('equipment')}>
+                        <button type="button" className={itemType === 'equipment' ? btnPrimary : btnSecondary} onClick={() => handleItemTypeChange('equipment')}>
                             Equipment
                         </button>
-                        <button type="button" className={itemType === 'records' ? 'active' : ''} onClick={() => handleItemTypeChange('records')}>
+                        <button type="button" className={itemType === 'records' ? btnPrimary : btnSecondary} onClick={() => handleItemTypeChange('records')}>
                             Records
                         </button>
                     </div>
 
                     {itemType === 'lab' && (
-                        <div className="add-form-section">
-                            <div className="form-field">
-                                <label htmlFor="editLabSelect">Select a Lab</label>
-                                <select id="editLabSelect" value={selectedLabId} onChange={e => handleLabPick(e.target.value)}>
-                                    <option value="" disabled>Choose a lab</option>
-                                    {labs.map(lab => (
-                                        <option key={lab.id} value={lab.id}>{lab.name}</option>
-                                    ))}
-                                </select>
-                            </div>
+                        <div className="max-w-2xl">
+                            <label htmlFor="editLabSelect" className={lbl}>Select a Lab</label>
+                            <select id="editLabSelect" value={selectedLabId} onChange={e => handleLabPick(e.target.value)} className={input}>
+                                <option value="" disabled>Choose a lab</option>
+                                {labs.map(lab => (
+                                    <option key={lab.id} value={lab.id}>{lab.name}</option>
+                                ))}
+                            </select>
                         </div>
                     )}
 
                     {itemType === 'equipment' && (
-                        <div className="add-form-section">
-                            <div className="form-field">
-                                <label htmlFor="editEqLabSelect">Lab</label>
-                                <select id="editEqLabSelect" value={selectedLabId} onChange={e => handleLabPick(e.target.value)}>
+                        <div className="max-w-2xl flex flex-col gap-3">
+                            <div>
+                                <label htmlFor="editEqLabSelect" className={lbl}>Lab</label>
+                                <select id="editEqLabSelect" value={selectedLabId} onChange={e => handleLabPick(e.target.value)} className={input}>
                                     <option value="" disabled>Choose a lab</option>
                                     {labs.map(lab => (
                                         <option key={lab.id} value={lab.id}>{lab.name}</option>
                                     ))}
                                 </select>
                             </div>
-                            <div className="form-field">
-                                <label htmlFor="editEqSelect">Equipment</label>
-                                <select id="editEqSelect" value={selectedEquipmentId} onChange={e => handleEquipmentPick(e.target.value)} disabled={!selectedLabId}>
+                            <div>
+                                <label htmlFor="editEqSelect" className={lbl}>Equipment</label>
+                                <select id="editEqSelect" value={selectedEquipmentId} onChange={e => handleEquipmentPick(e.target.value)} disabled={!selectedLabId} className={input}>
                                     <option value="" disabled>{selectedLabId ? 'Choose equipment' : 'Choose a lab first'}</option>
                                     {equipmentOptions.map(eq => (
                                         <option key={eq.id} value={eq.id}>{eq.name}</option>
@@ -308,108 +309,106 @@ function Edit() {
                         </div>
                     )}
 
-                    {loadingItem && <div className="loading">Loading details...</div>}
+                    {loadingItem && <div className={muted}>Loading details...</div>}
 
                     {itemType === 'lab' && selectedLabId && !loadingItem && (
-                        <form className="add-form-card" onSubmit={(e) => e.preventDefault()}>
-                            <div className="add-form-section">
-                                <div className="form-field">
-                                    <label htmlFor="editLabName">Lab Name <span className="required-asterisk">*</span></label>
-                                    <input type="text" id="editLabName" value={labName} onChange={e => setLabName(e.target.value)} />
+                        <form className={`${card} max-w-2xl flex flex-col gap-6`} onSubmit={(e) => e.preventDefault()}>
+                            <div className="flex flex-col gap-3">
+                                <div>
+                                    <label htmlFor="editLabName" className={lbl}>Lab Name <span className="text-red-600">*</span></label>
+                                    <input type="text" id="editLabName" value={labName} onChange={e => setLabName(e.target.value)} className={input} />
                                 </div>
-                                <div className="form-field">
-                                    <label htmlFor="editLabOwner">Lab Owner</label>
-                                    <input type="text" id="editLabOwner" value={labOwner} onChange={e => setLabOwner(e.target.value)} />
+                                <div>
+                                    <label htmlFor="editLabOwner" className={lbl}>Lab Owner</label>
+                                    <input type="text" id="editLabOwner" value={labOwner} onChange={e => setLabOwner(e.target.value)} className={input} />
                                 </div>
-                                <div className="form-field">
-                                    <label htmlFor="editLabOwnerWebhook">Lab Owner Discord Webhook</label>
-                                    <input type="text" id="editLabOwnerWebhook" value={labOwnerWebhook} onChange={e => setLabOwnerWebhook(e.target.value)} />
+                                <div>
+                                    <label htmlFor="editLabOwnerWebhook" className={lbl}>Lab Owner Discord Webhook</label>
+                                    <input type="text" id="editLabOwnerWebhook" value={labOwnerWebhook} onChange={e => setLabOwnerWebhook(e.target.value)} className={input} />
                                 </div>
-                                <div className="form-field">
-                                    <label htmlFor="editGroupWebhook">Discord Group Webhook</label>
-                                    <input type="text" id="editGroupWebhook" value={groupWebhook} onChange={e => setGroupWebhook(e.target.value)} />
+                                <div>
+                                    <label htmlFor="editGroupWebhook" className={lbl}>Discord Group Webhook</label>
+                                    <input type="text" id="editGroupWebhook" value={groupWebhook} onChange={e => setGroupWebhook(e.target.value)} className={input} />
                                 </div>
                             </div>
 
-                            <div className="add-form-section">
-                                <span className="add-form-section-title">Data Field(s)</span>
+                            <div className="flex flex-col gap-3">
+                                <span className="text-sm font-semibold text-gray-700">Data Field(s)</span>
                                 {labDataFields.map((df, i) => (
-                                    <div key={i} className="data-field-row">
-                                        <input type="text" placeholder="key" value={df.key}
+                                    <div key={i} className="flex gap-2 items-center">
+                                        <input type="text" placeholder="key" value={df.key} className={input}
                                             onChange={e => updateLabDataField(i, 'key', e.target.value)} />
-                                        <input type="text" placeholder="value" value={df.value}
+                                        <input type="text" placeholder="value" value={df.value} className={input}
                                             onChange={e => updateLabDataField(i, 'value', e.target.value)} />
-                                        <button type="button" className="add-remove-button" onClick={() => removeLabDataField(i)}>Remove</button>
+                                        <button type="button" className={btnDangerSm} onClick={() => removeLabDataField(i)}>Remove</button>
                                     </div>
                                 ))}
-                                <button type="button" className="add-secondary-button" onClick={addLabDataField}>
+                                <button type="button" className={`${btnSecondarySm} self-start`} onClick={addLabDataField}>
                                     + Add Data Field
                                 </button>
                             </div>
 
-                            <button type="button" className="add-submit-button" onClick={handleSaveLab}>Save Changes</button>
+                            <button type="button" className={`${btnPrimary} self-start`} onClick={handleSaveLab}>Save Changes</button>
                         </form>
                     )}
 
                     {itemType === 'equipment' && selectedEquipmentId && !loadingItem && (
-                        <form className="add-form-card" onSubmit={(e) => e.preventDefault()}>
-                            <div className="add-form-section">
-                                <div className="form-field">
-                                    <label htmlFor="editEquipmentName">Equipment Name <span className="required-asterisk">*</span></label>
-                                    <input type="text" id="editEquipmentName" value={equipmentName} onChange={e => setEquipmentName(e.target.value)} />
-                                </div>
+                        <form className={`${card} max-w-2xl flex flex-col gap-6`} onSubmit={(e) => e.preventDefault()}>
+                            <div>
+                                <label htmlFor="editEquipmentName" className={lbl}>Equipment Name <span className="text-red-600">*</span></label>
+                                <input type="text" id="editEquipmentName" value={equipmentName} onChange={e => setEquipmentName(e.target.value)} className={input} />
                             </div>
 
-                            <div className="add-form-section">
-                                <span className="add-form-section-title">Data Field(s)</span>
+                            <div className="flex flex-col gap-3">
+                                <span className="text-sm font-semibold text-gray-700">Data Field(s)</span>
                                 {equipmentDataFields.map((df, i) => (
-                                    <div key={i} className="data-field-row">
-                                        <input type="text" placeholder="key" value={df.key}
+                                    <div key={i} className="flex gap-2 items-center">
+                                        <input type="text" placeholder="key" value={df.key} className={input}
                                             onChange={e => updateEquipmentDataField(i, 'key', e.target.value)} />
-                                        <input type="text" placeholder="value" value={df.value}
+                                        <input type="text" placeholder="value" value={df.value} className={input}
                                             onChange={e => updateEquipmentDataField(i, 'value', e.target.value)} />
-                                        <button type="button" className="add-remove-button" onClick={() => removeEquipmentDataField(i)}>Remove</button>
+                                        <button type="button" className={btnDangerSm} onClick={() => removeEquipmentDataField(i)}>Remove</button>
                                     </div>
                                 ))}
-                                <button type="button" className="add-secondary-button" onClick={addEquipmentDataField}>
+                                <button type="button" className={`${btnSecondarySm} self-start`} onClick={addEquipmentDataField}>
                                     + Add Data Field
                                 </button>
                             </div>
 
-                            <button type="button" className="add-submit-button" onClick={handleSaveEquipment}>Save Changes</button>
+                            <button type="button" className={`${btnPrimary} self-start`} onClick={handleSaveEquipment}>Save Changes</button>
                         </form>
                     )}
 
                     {itemType === 'records' && (
-                        <form className="add-form-card" onSubmit={(e) => e.preventDefault()}>
-                            <div className="add-form-section">
-                                <span className="add-form-section-title">What kind of record?</span>
-                                <p className="add-form-section-hint">
+                        <form className={`${card} max-w-2xl flex flex-col gap-6`} onSubmit={(e) => e.preventDefault()}>
+                            <div className="flex flex-col gap-3">
+                                <span className="text-sm font-semibold text-gray-700">What kind of record?</span>
+                                <p className={`${muted} -mt-2`}>
                                     Maintenance Logs are append-only and don't have an edit form — add a new log instead if something needs correcting.
                                 </p>
-                                <div className="item-type-toggle view-toggle">
-                                    <button type="button" className={recordType === 'task' ? 'active' : ''} onClick={() => handleRecordTypeChange('task')}>
+                                <div className="flex gap-2 flex-wrap">
+                                    <button type="button" className={recordType === 'task' ? btnPrimary : btnSecondary} onClick={() => handleRecordTypeChange('task')}>
                                         Maintenance Task
                                     </button>
-                                    <button type="button" className={recordType === 'incident' ? 'active' : ''} onClick={() => handleRecordTypeChange('incident')}>
+                                    <button type="button" className={recordType === 'incident' ? btnPrimary : btnSecondary} onClick={() => handleRecordTypeChange('incident')}>
                                         Incident Report
                                     </button>
                                 </div>
                             </div>
 
-                            <div className="add-form-section">
-                                <div className="form-field">
-                                    <label htmlFor="recordLab">Lab</label>
-                                    <select id="recordLab" value={recordLabId} onChange={e => handleRecordLabChange(e.target.value)}>
+                            <div className="flex flex-col gap-3">
+                                <div>
+                                    <label htmlFor="recordLab" className={lbl}>Lab</label>
+                                    <select id="recordLab" value={recordLabId} onChange={e => handleRecordLabChange(e.target.value)} className={input}>
                                         <option value="" disabled>Choose a lab</option>
                                         {labs.map(lab => (
                                             <option key={lab.id} value={lab.id}>{lab.name}</option>
                                         ))}
                                     </select>
                                 </div>
-                                <div className="form-field">
-                                    <label htmlFor="recordEquipment">Equipment</label>
-                                    <select id="recordEquipment" value={recordEquipmentId} onChange={e => handleRecordEquipmentChange(e.target.value)} disabled={!recordLabId}>
+                                <div>
+                                    <label htmlFor="recordEquipment" className={lbl}>Equipment</label>
+                                    <select id="recordEquipment" value={recordEquipmentId} onChange={e => handleRecordEquipmentChange(e.target.value)} disabled={!recordLabId} className={input}>
                                         <option value="" disabled>{recordLabId ? 'Choose equipment' : 'Choose a lab first'}</option>
                                         {recordEquipmentOptions.map(eq => (
                                             <option key={eq.id} value={eq.id}>{eq.name}</option>
@@ -418,9 +417,9 @@ function Edit() {
                                 </div>
 
                                 {recordEquipmentId && !loadingRecords && (
-                                    <div className="form-field">
-                                        <label htmlFor="recordSelect">{recordType === 'task' ? 'Configuration' : 'Incident Report'}</label>
-                                        <select id="recordSelect" value={selectedRecordId} onChange={e => setSelectedRecordId(e.target.value)}>
+                                    <div>
+                                        <label htmlFor="recordSelect" className={lbl}>{recordType === 'task' ? 'Configuration' : 'Incident Report'}</label>
+                                        <select id="recordSelect" value={selectedRecordId} onChange={e => setSelectedRecordId(e.target.value)} className={input}>
                                             <option value="" disabled>
                                                 {recordOptions.length === 0 ? 'None exist for this equipment yet' : 'Choose one'}
                                             </option>
@@ -432,9 +431,9 @@ function Edit() {
                                 )}
                             </div>
 
-                            {loadingRecords && <div className="loading">Loading records...</div>}
+                            {loadingRecords && <div className={muted}>Loading records...</div>}
 
-                            <button type="button" className="add-submit-button" onClick={handleRecordContinue} disabled={!selectedRecordId}>
+                            <button type="button" className={`${btnPrimary} self-start`} onClick={handleRecordContinue} disabled={!selectedRecordId}>
                                 Continue
                             </button>
                         </form>

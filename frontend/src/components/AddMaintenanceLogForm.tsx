@@ -5,6 +5,7 @@ import apiClient from '../api/client';
 import { useAuth } from '../context/authContext';
 import { EQUIPMENT_STATUS_OPTIONS, type OperationStatus } from '../types/equipment';
 import TemplateFieldsSection, { type TemplateFieldsHandle } from './TemplateFieldsSection';
+import { input, label as lbl, btnPrimary, btnSecondarySm } from '../styles/ui';
 
 interface ScheduledTask {
     id: string;
@@ -49,8 +50,8 @@ function AddMaintenanceLogForm({ equipmentId, onSuccess }: AddMaintenanceLogForm
         loadEquipment().finally(() => setLoading(false));
     }, [equipmentId]);
 
-    if (loading) return <div className="loading">Loading details...</div>;
-    if (!eq) return <div className="error-msg">Equipment not found.</div>;
+    if (loading) return <div className="text-gray-500">Loading details...</div>;
+    if (!eq) return <div className="text-red-600">Equipment not found.</div>;
 
     const addDataField = () => setDataFieldCount(dataFieldCount + 1);
     const removeDataField = () => {
@@ -125,19 +126,17 @@ function AddMaintenanceLogForm({ equipmentId, onSuccess }: AddMaintenanceLogForm
     };
 
     return (
-        <form className="add-form-card" onSubmit={(e) => e.preventDefault()}>
-            <div className="add-form-section">
-                <div className="form-field">
-                    <label htmlFor="lname">Maintenance Log Name <span className="required-asterisk">*</span></label>
-                    <input type="text" id="lname" placeholder="e.g. Replaced air filter" />
-                </div>
+        <form className="flex flex-col gap-6" onSubmit={(e) => e.preventDefault()}>
+            <div>
+                <label htmlFor="lname" className={lbl}>Maintenance Log Name <span className="text-red-600">*</span></label>
+                <input type="text" id="lname" placeholder="e.g. Replaced air filter" className={input} />
             </div>
 
-            <div className="add-form-section">
-                <span className="add-form-section-title">What were you working on?</span>
-                <div className="form-field">
-                    <label htmlFor="configSelection">Configuration (optional)</label>
-                    <select id='configSelection' defaultValue={""} onChange={handleConfigSelectChange}>
+            <div className="flex flex-col gap-3">
+                <span className="text-sm font-semibold text-gray-700">What were you working on?</span>
+                <div>
+                    <label htmlFor="configSelection" className={lbl}>Configuration (optional)</label>
+                    <select id='configSelection' defaultValue={""} onChange={handleConfigSelectChange} className={input}>
                         <option value="">General maintenance — not tied to a config</option>
                         {eq.configs?.map((config) =>
                             <option key={config.id} value={config.id}>{config.name}</option>
@@ -146,18 +145,18 @@ function AddMaintenanceLogForm({ equipmentId, onSuccess }: AddMaintenanceLogForm
                 </div>
                 {selectedConfig && (
                     <>
-                        <div className="form-field">
-                            <label htmlFor="scheduledTask">Scheduled Task (optional)</label>
-                            <select id='scheduledTask' defaultValue="" onChange={() => { setIsSTSelected(true) }}>
+                        <div>
+                            <label htmlFor="scheduledTask" className={lbl}>Scheduled Task (optional)</label>
+                            <select id='scheduledTask' defaultValue="" onChange={() => { setIsSTSelected(true) }} className={input}>
                                 <option value="">No Selection</option>
                                 {selectedConfig?.tasks?.map((task) => <option key={task.id} value={task.id}>{task.taskName}</option>
                                 )}
                             </select>
                         </div>
                         {isSTSelected && (
-                            <div className="form-field">
-                                <label htmlFor="tStatus">Task Status Change</label>
-                                <select id='tStatus' defaultValue="">
+                            <div>
+                                <label htmlFor="tStatus" className={lbl}>Task Status Change</label>
+                                <select id='tStatus' defaultValue="" className={input}>
                                     <option value="" disabled>Select Status</option>
                                     <option value="COMPLETED">Complete</option>
                                     <option value="CANCELLED">Cancel</option>
@@ -169,38 +168,36 @@ function AddMaintenanceLogForm({ equipmentId, onSuccess }: AddMaintenanceLogForm
                 )}
             </div>
 
-            <div className="add-form-section">
-                <span className="add-form-section-title">Equipment Status After This Work</span>
-                <div className="form-field">
-                    <select id='eStatus' defaultValue={eq.operationStatus}>
-                        {EQUIPMENT_STATUS_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                        ))}
-                    </select>
-                </div>
+            <div>
+                <label htmlFor="eStatus" className={lbl}>Equipment Status After This Work</label>
+                <select id='eStatus' defaultValue={eq.operationStatus} className={input}>
+                    {EQUIPMENT_STATUS_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                </select>
             </div>
 
             <TemplateFieldsSection ref={templateRef} equipmentId={equipmentId} formType="LOG" />
 
-            <div className="add-form-section">
-                <span className="add-form-section-title">Data Field(s)</span>
+            <div className="flex flex-col gap-3">
+                <span className="text-sm font-semibold text-gray-700">Data Field(s)</span>
                 {Array.from({ length: dataFieldCount }).map((_, i) => (
-                    <div key={i} className="data-field-row">
-                        <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]} />
-                        <input type="text" id={`dataField${i}`} placeholder="value" />
+                    <div key={i} className="flex gap-2 items-center">
+                        <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]} className={input} />
+                        <input type="text" id={`dataField${i}`} placeholder="value" className={input} />
                     </div>
                 ))}
-                <div className="add-form-section-actions">
-                    <button type="button" className="add-secondary-button" onClick={addDataField}>
+                <div className="flex gap-2">
+                    <button type="button" className={btnSecondarySm} onClick={addDataField}>
                         + Add Data Field
                     </button>
-                    <button type="button" className="add-secondary-button" onClick={removeDataField}>
+                    <button type="button" className={btnSecondarySm} onClick={removeDataField}>
                         − Remove Data Field
                     </button>
                 </div>
             </div>
 
-            <button type="button" className="add-submit-button" onClick={handleSubmit}>Add Maintenance Log</button>
+            <button type="button" className={`${btnPrimary} self-start`} onClick={handleSubmit}>Add Maintenance Log</button>
         </form>
     );
 }

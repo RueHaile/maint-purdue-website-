@@ -1,14 +1,17 @@
-import { useState, useEffect, Component } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
 import MaintenanceCalendar from '../components/MaintenanceCalendar';
 import ExportPanel from '../components/ExportPanel';
 import QRCodePanel from '../components/QRCodePanel';
-import '../App.css';
 import AppBanner from '../components/AppBanner';
 import Sidebar from '../components/Sidebar';
 import { useAuth } from '../context/authContext';
-import { STATUS_LABELS, type OperationStatus } from '../types/equipment';
+import { STATUS_LABELS, STATUS_BADGE_COLORS, type OperationStatus } from '../types/equipment';
+import {
+    pageShell, pageBody, card, badge, btnPrimary, btnSecondary,
+    tableWrap, table, thead, thCls, tbodyDivide, tdCls,
+} from '../styles/ui';
 
 interface EquipmentData {
     id: string;
@@ -83,51 +86,55 @@ function Dashboard() {
         return a.name.localeCompare(b.name);
     });
 
-    if (loading) return <div className="loading">Loading...</div>;
-    if (error) return <div className="error-msg">{error}</div>;
+    if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500">Loading...</div>;
+    if (error) return <div className="flex-1 flex items-center justify-center text-red-600">{error}</div>;
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             <AppBanner></AppBanner>
 
-            <div className="dashboard-body">
+            <div className={pageBody}>
                 <Sidebar labs={labs} selectedLabId={labId} />
 
-                <div className="equipment">
+                <div className="flex-1 flex flex-col gap-4 min-w-0">
                     {user?.role !== 'STUDENT' && (
-                        <div className="dashboard-toolbar">
-                            <div className="view-toggle">
-                                <button type="button" className={view === 'table' ? 'active' : ''} onClick={() => setView('table')}>Table</button>
-                                <button type="button" className={view === 'calendar' ? 'active' : ''} onClick={() => setView('calendar')}>Calendar</button>
-                                <button type="button" className={view === 'export' ? 'active' : ''} onClick={() => setView('export')}>Excel</button>
-                                <button type="button" className={view === 'qrcode' ? 'active' : ''} onClick={() => setView('qrcode')}>QR Code</button>
+                        <div className="flex items-center justify-between flex-wrap gap-3">
+                            <div className="flex gap-2">
+                                <button type="button" className={view === 'table' ? btnPrimary : btnSecondary} onClick={() => setView('table')}>Table</button>
+                                <button type="button" className={view === 'calendar' ? btnPrimary : btnSecondary} onClick={() => setView('calendar')}>Calendar</button>
+                                <button type="button" className={view === 'export' ? btnPrimary : btnSecondary} onClick={() => setView('export')}>Excel</button>
+                                <button type="button" className={view === 'qrcode' ? btnPrimary : btnSecondary} onClick={() => setView('qrcode')}>QR Code</button>
                             </div>
                         </div>
                     )}
 
                     {(view === 'table' || user?.role === 'STUDENT') && (
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Equipment</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {sortedEquipment.map((item) => (
-                                    <tr key={item.id}>
-                                        <td>
-                                            <Link to={`/equipment/${item.id}`}>{item.name || 'Unnamed Equipment'}</Link>
-                                        </td>
-                                        <td>
-                                            <span className={`status-badge ${item.operationStatus.toLowerCase()}`}>
-                                                {STATUS_LABELS[item.operationStatus]}
-                                            </span>
-                                        </td>
+                        <div className={`${card} ${tableWrap}`}>
+                            <table className={table}>
+                                <thead className={thead}>
+                                    <tr>
+                                        <th className={thCls}>Equipment</th>
+                                        <th className={thCls}>Status</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody className={tbodyDivide}>
+                                    {sortedEquipment.map((item) => (
+                                        <tr key={item.id}>
+                                            <td className={tdCls}>
+                                                <Link to={`/equipment/${item.id}`} className="text-indigo-600 hover:text-indigo-700 font-medium">
+                                                    {item.name || 'Unnamed Equipment'}
+                                                </Link>
+                                            </td>
+                                            <td className={tdCls}>
+                                                <span className={badge(STATUS_BADGE_COLORS[item.operationStatus])}>
+                                                    {STATUS_LABELS[item.operationStatus]}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     )}
 
                     {view === 'calendar' && <MaintenanceCalendar labId={labId} />}
@@ -141,7 +148,7 @@ function Dashboard() {
                     )}
                 </div>
             </div>
-        </div >
+        </div>
     );
 }
 

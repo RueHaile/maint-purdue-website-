@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import ExcelJS from 'exceljs';
 import toast from 'react-hot-toast';
 import apiClient from '../api/client';
+import { card, input, label as lbl, btnPrimary, btnSecondary } from '../styles/ui';
 
 type ReportType = 'incident' | 'log';
 
@@ -169,32 +170,32 @@ function ExportPanel({ labs, defaultLabId }: ExportPanelProps) {
     };
 
     return (
-        <div className="add-form-card">
-            <div className="add-form-section">
-                <span className="add-form-section-title">Report Type</span>
-                <div className="item-type-toggle view-toggle">
-                    <button type="button" className={reportType === 'incident' ? 'active' : ''} onClick={() => setReportType('incident')}>
+        <div className={`${card} max-w-2xl flex flex-col gap-6`}>
+            <div className="flex flex-col gap-3">
+                <span className="text-sm font-semibold text-gray-700">Report Type</span>
+                <div className="flex gap-2">
+                    <button type="button" className={reportType === 'incident' ? btnPrimary : btnSecondary} onClick={() => setReportType('incident')}>
                         Incident Report
                     </button>
-                    <button type="button" className={reportType === 'log' ? 'active' : ''} onClick={() => setReportType('log')}>
+                    <button type="button" className={reportType === 'log' ? btnPrimary : btnSecondary} onClick={() => setReportType('log')}>
                         Maintenance Log
                     </button>
                 </div>
             </div>
 
-            <div className="add-form-section">
-                <div className="form-field">
-                    <label htmlFor="exportLab">Lab</label>
-                    <select id="exportLab" value={selectedLabId} onChange={e => handleLabChange(e.target.value)}>
+            <div className="flex flex-col gap-3">
+                <div>
+                    <label htmlFor="exportLab" className={lbl}>Lab</label>
+                    <select id="exportLab" value={selectedLabId} onChange={e => handleLabChange(e.target.value)} className={input}>
                         <option value="">All Labs</option>
                         {labs.map(lab => (
                             <option key={lab.id} value={lab.id}>{lab.name}</option>
                         ))}
                     </select>
                 </div>
-                <div className="form-field">
-                    <label htmlFor="exportEquipment">Equipment</label>
-                    <select id="exportEquipment" value={selectedEquipmentId} onChange={e => setSelectedEquipmentId(e.target.value)} disabled={!selectedLabId}>
+                <div>
+                    <label htmlFor="exportEquipment" className={lbl}>Equipment</label>
+                    <select id="exportEquipment" value={selectedEquipmentId} onChange={e => setSelectedEquipmentId(e.target.value)} disabled={!selectedLabId} className={input}>
                         <option value="">{selectedLabId ? 'All Equipment in Lab' : 'All Equipment'}</option>
                         {equipmentOptions.map(eq => (
                             <option key={eq.id} value={eq.id}>{eq.name}</option>
@@ -203,7 +204,7 @@ function ExportPanel({ labs, defaultLabId }: ExportPanelProps) {
                 </div>
             </div>
 
-            <button type="button" className="add-submit-button" onClick={handleExport} disabled={isExporting}>
+            <button type="button" className={`${btnPrimary} self-start`} onClick={handleExport} disabled={isExporting}>
                 {isExporting ? 'Generating...' : 'Export to Excel'}
             </button>
         </div>

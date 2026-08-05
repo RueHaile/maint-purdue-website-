@@ -1,16 +1,22 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import toast, { Toaster } from 'react-hot-toast';
-import '../App.css';
 import AppBanner from '../components/AppBanner';
+import BackNav from '../components/BackNav';
 import Modal from '../components/Modal';
 import AddConfigForm from '../components/AddConfigForm';
 import AddMaintenanceLogForm from '../components/AddMaintenanceLogForm';
 import ReportIncidentForm from '../components/ReportIncidentForm';
 import apiClient from '../api/client';
 import { useAuth } from '../context/authContext';
-import { EQUIPMENT_STATUS_OPTIONS, STATUS_LABELS, type OperationStatus } from '../types/equipment';
+import {
+    EQUIPMENT_STATUS_OPTIONS, STATUS_LABELS, STATUS_BADGE_COLORS, STATUS_TILE_COLORS, type OperationStatus,
+} from '../types/equipment';
 import { formatCalendarDate } from '../utils/date';
+import {
+    pageShell, pageBody, card, badge, btnPrimary, btnSecondary, btnSecondarySm, btnDangerSm, input, label as lbl,
+    tableWrap, table, thead, thCls, tbodyDivide, tdCls, modalOverlay, modalContent, h2, h3,
+} from '../styles/ui';
 
 interface LabDetails {
     id: string;
@@ -104,8 +110,8 @@ function EquipmentPage() {
         loadEquipment().finally(() => setLoading(false));
     }, [equipmentId]);
 
-    if (loading) return <div className="loading">Loading details...</div>;
-    if (!eq) return <div className="error-msg">Equipment not found.</div>;
+    if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500">Loading details...</div>;
+    if (!eq) return <div className="flex-1 flex items-center justify-center text-red-600">Equipment not found.</div>;
 
     const openEditModal = (config: Configuration) => {
         const pendingTask = config.tasks?.[0];
@@ -235,77 +241,59 @@ function EquipmentPage() {
     ];
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             <AppBanner></AppBanner>
 
-            <div className="dashboard-body">
-                <div className="sidebar-left">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Navigation</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>
-                                    <Link to={`/labs/${eq.labId}`}>← Back to Lab</Link>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <Link to="/">← All Labs</Link>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+            <div className={pageBody}>
+                <BackNav links={[
+                    { to: `/labs/${eq.labId}`, label: '← Back to Lab' },
+                    { to: '/', label: '← All Labs' },
+                ]} />
 
-                <div className="equipment">
-                    <div className="equipment-header">
-                        <h2>{eq.name || 'Unnamed Equipment'}</h2>
-                        <p>&nbsp;&nbsp;&nbsp;&nbsp;</p>
-                        <span className={`status-badge ${eq.operationStatus.toLowerCase()}`}>
+                <div className="flex-1 flex flex-col gap-6 min-w-0">
+                    <div className={`${card} flex items-center flex-wrap gap-3`}>
+                        <h2 className={h2}>{eq.name || 'Unnamed Equipment'}</h2>
+                        <span className={badge(STATUS_BADGE_COLORS[eq.operationStatus])}>
                             {STATUS_LABELS[eq.operationStatus]}
                         </span>
                         {canManageEquipment && (
-                            <button type="button" className="change-status-button" onClick={() => setStatusModalOpen(true)}>
+                            <button type="button" className={`${btnSecondary} ml-auto`} onClick={() => setStatusModalOpen(true)}>
                                 Change Status
                             </button>
                         )}
                     </div>
 
                     {!isStudent && (
-                        <div className="equipment-actions">
+                        <div className="flex gap-3 flex-wrap">
                             {canManageEquipment && (
-                                <button type="button" onClick={() => setActiveModal('task')}>
+                                <button type="button" className={btnPrimary} onClick={() => setActiveModal('task')}>
                                     Add Maintenance Task
                                 </button>
                             )}
                             {canManageEquipment && (
-                                <button type="button" onClick={() => setActiveModal('log')}>
+                                <button type="button" className={btnPrimary} onClick={() => setActiveModal('log')}>
                                     Log Maintenance
                                 </button>
                             )}
-                            <button type="button" onClick={() => setActiveModal('incident')}>
+                            <button type="button" className={btnPrimary} onClick={() => setActiveModal('incident')}>
                                 Report Incident
                             </button>
                         </div>
                     )}
 
                     {statusModalOpen && (
-                        <div className="model-overlay">
-                            <div className="model-content">
-                                <div className="model-header">
-                                    <h3>Change Equipment Status</h3>
-                                    <button type="button" className="model-close-button" onClick={() => setStatusModalOpen(false)}>×</button>
+                        <div className={modalOverlay}>
+                            <div className={modalContent}>
+                                <div className="flex items-center justify-between gap-3 mb-4">
+                                    <h3 className={h3}>Change Equipment Status</h3>
+                                    <button type="button" className="text-gray-400 hover:text-gray-600 text-xl leading-none" onClick={() => setStatusModalOpen(false)}>×</button>
                                 </div>
-                                <div className="status-choice-list">
+                                <div className="flex flex-col gap-2">
                                     {EQUIPMENT_STATUS_OPTIONS.map((opt) => (
                                         <button
                                             key={opt.value}
                                             type="button"
-                                            className={`status-choice-button ${opt.value.toLowerCase()} ${eq.operationStatus === opt.value ? 'selected' : ''}`}
+                                            className={`rounded-md px-4 py-3 text-sm font-semibold text-left text-white ${STATUS_TILE_COLORS[opt.value]} ${eq.operationStatus === opt.value ? 'ring-2 ring-offset-2 ring-gray-400' : ''}`}
                                             onClick={() => handleStatusChange(opt.value)}
                                         >
                                             {opt.label}
@@ -316,27 +304,27 @@ function EquipmentPage() {
                         </div>
                     )}
 
-                    <div className="details-grid-container">
-                        <div className="details-card">
-                            <table>
-                                <thead>
+                    <div className="flex flex-col md:flex-row gap-4">
+                        <div className={`${card} flex-1 min-w-0 ${tableWrap}`}>
+                            <table className={table}>
+                                <thead className={thead}>
                                     <tr>
-                                        <th colSpan={2}>Equipment Details</th>
+                                        <th colSpan={2} className={thCls}>Equipment Details</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className={tbodyDivide}>
                                     {equipmentDetails.map((row, idx) => (
                                         <tr key={`eq-${idx}`}>
-                                            <td className="label-col">{row.label}</td>
-                                            <td>{row.value}</td>
+                                            <td className={`${tdCls} w-40 text-gray-500`}>{row.label}</td>
+                                            <td className={tdCls}>{row.value}</td>
                                         </tr>
                                     ))}
 
                                     {/* Object.entries(...) allows for .map to be used on userDefinedDataFields */}
                                     {Object.entries(eq.userDefinedDataFields).map(([key, value]) => (
                                         <tr key={key}>
-                                            <td className="label-col">{key}</td>
-                                            <td>{value}</td>
+                                            <td className={`${tdCls} w-40 text-gray-500`}>{key}</td>
+                                            <td className={tdCls}>{value}</td>
                                         </tr>
                                     ))}
 
@@ -344,25 +332,25 @@ function EquipmentPage() {
                             </table>
                         </div>
 
-                        <div className="details-card">
-                            <table>
-                                <thead>
+                        <div className={`${card} flex-1 min-w-0 ${tableWrap}`}>
+                            <table className={table}>
+                                <thead className={thead}>
                                     <tr>
-                                        <th colSpan={2}>Lab Details</th>
+                                        <th colSpan={2} className={thCls}>Lab Details</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className={tbodyDivide}>
                                     {labDetails.map((row, idx) => (
                                         <tr key={`lab-${idx}`}>
-                                            <td className="label-col">{row.label}</td>
-                                            <td>{row.value}</td>
+                                            <td className={`${tdCls} w-40 text-gray-500`}>{row.label}</td>
+                                            <td className={tdCls}>{row.value}</td>
                                         </tr>
                                     ))}
                                     {/* Object.entries(...) allows for .map to be used on userDefinedDataFields */}
                                     {Object.entries(eq.lab.userDefinedDataFields).map(([key, value]) => (
                                         <tr key={key}>
-                                            <td className="label-col">{key}</td>
-                                            <td>{value}</td>
+                                            <td className={`${tdCls} w-40 text-gray-500`}>{key}</td>
+                                            <td className={tdCls}>{value}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -372,33 +360,33 @@ function EquipmentPage() {
 
                     {!isStudent && (
                     <>
-                    <div className="config-container">
-                        <table>
-                            <thead>
+                    <div className={`${card} ${tableWrap}`}>
+                        <table className={table}>
+                            <thead className={thead}>
                                 <tr>
-                                    <th>Maintenance Task</th>
-                                    <th>Maintenance Due Date</th>
-                                    {canManageEquipment && <th>Actions</th>}
+                                    <th className={thCls}>Maintenance Task</th>
+                                    <th className={thCls}>Maintenance Due Date</th>
+                                    {canManageEquipment && <th className={thCls}>Actions</th>}
                                 </tr>
 
                             </thead>
-                            <tbody>
+                            <tbody className={tbodyDivide}>
                                 {!eq.configs || eq.configs.length === 0 ? (
                                     <tr>
-                                        <td colSpan={canManageEquipment ? 3 : 2}>No configurations have been made</td>
+                                        <td colSpan={canManageEquipment ? 3 : 2} className={tdCls}>No configurations have been made</td>
                                     </tr>
                                 ) : (
                                     eq.configs?.map((config) => {
                                         const nextDue = config.tasks?.[0];
                                         return (
                                             <tr key={config.id}>
-                                                <td><Link to={`/configInfo/${config.id}`}>{config.name}</Link></td>
-                                                <td className="label-col">{nextDue ? formatCalendarDate(nextDue.dueDate) : 'No schedule'}</td>
+                                                <td className={tdCls}><Link to={`/configInfo/${config.id}`} className="text-indigo-600 hover:text-indigo-700 font-medium">{config.name}</Link></td>
+                                                <td className={`${tdCls} text-gray-500`}>{nextDue ? formatCalendarDate(nextDue.dueDate) : 'No schedule'}</td>
                                                 {canManageEquipment && (
-                                                    <td>
-                                                        <div className="config-actions">
-                                                            <button type="button" onClick={() => openEditModal(config)}>Edit</button>
-                                                            <button type="button" className="delete-config-button" onClick={() => handleDeleteConfig(config.id)}>Delete</button>
+                                                    <td className={tdCls}>
+                                                        <div className="flex gap-2">
+                                                            <button type="button" className={btnSecondarySm} onClick={() => openEditModal(config)}>Edit</button>
+                                                            <button type="button" className={btnDangerSm} onClick={() => handleDeleteConfig(config.id)}>Delete</button>
                                                         </div>
                                                     </td>
                                                 )}
@@ -412,92 +400,98 @@ function EquipmentPage() {
                     </div>
 
                     {editForm && (
-                        <div className="model-overlay">
-                            <div className="model-content">
-                                <div className="model-header">
-                                    <h3>Edit Maintenance Configuration</h3>
-                                    <button type="button" className="model-close-button" onClick={() => setEditForm(null)}>×</button>
+                        <div className={modalOverlay}>
+                            <div className={modalContent}>
+                                <div className="flex items-center justify-between gap-3 mb-4">
+                                    <h3 className={h3}>Edit Maintenance Configuration</h3>
+                                    <button type="button" className="text-gray-400 hover:text-gray-600 text-xl leading-none" onClick={() => setEditForm(null)}>×</button>
                                 </div>
 
-                                {editForm.taskId && (
-                                    <>
-                                        <div className="model-field">
-                                            <label>Task Name</label>
-                                            <input
-                                                type="text"
-                                                value={editForm.taskName}
-                                                onChange={(e) => setEditForm({ ...editForm, taskName: e.target.value })}
-                                            />
-                                        </div>
-                                        <div className="model-field">
-                                            <label>Due Date</label>
-                                            <input
-                                                type="date"
-                                                value={editForm.dueDate}
-                                                onChange={(e) => setEditForm({ ...editForm, dueDate: e.target.value })}
-                                            />
-                                        </div>
-                                    </>
-                                )}
+                                <div className="flex flex-col gap-3">
+                                    {editForm.taskId && (
+                                        <>
+                                            <div>
+                                                <label className={lbl}>Task Name</label>
+                                                <input
+                                                    type="text"
+                                                    value={editForm.taskName}
+                                                    onChange={(e) => setEditForm({ ...editForm, taskName: e.target.value })}
+                                                    className={input}
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className={lbl}>Due Date</label>
+                                                <input
+                                                    type="date"
+                                                    value={editForm.dueDate}
+                                                    onChange={(e) => setEditForm({ ...editForm, dueDate: e.target.value })}
+                                                    className={input}
+                                                />
+                                            </div>
+                                        </>
+                                    )}
 
-                                <div className="model-field">
-                                    <label>Recurring Interval (governs future due dates)</label>
-                                    <div className="interval-input-row">
-                                        <input
-                                            type="number"
-                                            min={1}
-                                            placeholder="e.g. 30"
-                                            value={editForm.intervalValue}
-                                            onChange={(e) => setEditForm({ ...editForm, intervalValue: e.target.value })}
-                                        />
-                                        <select
-                                            value={editForm.intervalUnit}
-                                            onChange={(e) => setEditForm({ ...editForm, intervalUnit: e.target.value as IntervalUnit })}
-                                        >
-                                            <option value="HOURS">Hours</option>
-                                            <option value="DAYS">Days</option>
-                                            <option value="WEEKS">Weeks</option>
-                                            <option value="MONTHS">Months</option>
-                                        </select>
+                                    <div>
+                                        <label className={lbl}>Recurring Interval (governs future due dates)</label>
+                                        <div className="flex gap-2">
+                                            <input
+                                                type="number"
+                                                min={1}
+                                                placeholder="e.g. 30"
+                                                value={editForm.intervalValue}
+                                                onChange={(e) => setEditForm({ ...editForm, intervalValue: e.target.value })}
+                                                className={`${input} flex-[2]`}
+                                            />
+                                            <select
+                                                value={editForm.intervalUnit}
+                                                onChange={(e) => setEditForm({ ...editForm, intervalUnit: e.target.value as IntervalUnit })}
+                                                className={`${input} flex-1`}
+                                            >
+                                                <option value="HOURS">Hours</option>
+                                                <option value="DAYS">Days</option>
+                                                <option value="WEEKS">Weeks</option>
+                                                <option value="MONTHS">Months</option>
+                                            </select>
+                                        </div>
                                     </div>
-                                </div>
 
-                                <div className="model-actions">
-                                    <button type="button" onClick={handleEditSave}>Save</button>
-                                    <button type="button" onClick={() => setEditForm(null)}>Cancel</button>
+                                    <div className="flex gap-2 mt-2">
+                                        <button type="button" className={btnPrimary} onClick={handleEditSave}>Save</button>
+                                        <button type="button" className={btnSecondary} onClick={() => setEditForm(null)}>Cancel</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     )}
 
-                    <div className="logs-container">
-                        <table>
-                            <thead>
+                    <div className={`${card} ${tableWrap}`}>
+                        <table className={table}>
+                            <thead className={thead}>
                                 <tr>
-                                    <th>Maintenance Log</th>
-                                    <th>Date Logged</th>
-                                    {canManageEquipment && <th>Actions</th>}
+                                    <th className={thCls}>Maintenance Log</th>
+                                    <th className={thCls}>Date Logged</th>
+                                    {canManageEquipment && <th className={thCls}>Actions</th>}
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className={tbodyDivide}>
                                 {!eq.logs || eq.logs.length === 0 ? (
                                     <tr>
-                                        <td colSpan={canManageEquipment ? 3 : 2}>
+                                        <td colSpan={canManageEquipment ? 3 : 2} className={tdCls}>
                                             No maintenance logs recorded for this equipment.
                                         </td>
                                     </tr>
                                 ) : (
                                     eq.logs.map((log) => (
                                         <tr key={log.id}>
-                                            <td><Link to={`/logInfo/${log.id}`}>{log.title}</Link></td>
-                                            <td className="label-col">
+                                            <td className={tdCls}><Link to={`/logInfo/${log.id}`} className="text-indigo-600 hover:text-indigo-700 font-medium">{log.title}</Link></td>
+                                            <td className={`${tdCls} text-gray-500`}>
                                                 {new Date(log.createdAt).toLocaleDateString()}
                                             </td>
                                             {canManageEquipment && (
-                                                <td>
-                                                    <div className="config-actions">
-                                                        <button type="button" onClick={() => setEditLog({ id: log.id, title: log.title })}>Edit</button>
-                                                        <button type="button" className="delete-config-button" onClick={() => handleDeleteLog(log.id)}>Delete</button>
+                                                <td className={tdCls}>
+                                                    <div className="flex gap-2">
+                                                        <button type="button" className={btnSecondarySm} onClick={() => setEditLog({ id: log.id, title: log.title })}>Edit</button>
+                                                        <button type="button" className={btnDangerSm} onClick={() => handleDeleteLog(log.id)}>Delete</button>
                                                     </div>
                                                 </td>
                                             )}
@@ -509,56 +503,57 @@ function EquipmentPage() {
                     </div>
 
                     {editLog && (
-                        <div className="model-overlay">
-                            <div className="model-content">
-                                <div className="model-header">
-                                    <h3>Edit Maintenance Log</h3>
-                                    <button type="button" className="model-close-button" onClick={() => setEditLog(null)}>×</button>
+                        <div className={modalOverlay}>
+                            <div className={modalContent}>
+                                <div className="flex items-center justify-between gap-3 mb-4">
+                                    <h3 className={h3}>Edit Maintenance Log</h3>
+                                    <button type="button" className="text-gray-400 hover:text-gray-600 text-xl leading-none" onClick={() => setEditLog(null)}>×</button>
                                 </div>
-                                <div className="model-field">
-                                    <label>Title</label>
+                                <div className="mb-4">
+                                    <label className={lbl}>Title</label>
                                     <input
                                         type="text"
                                         value={editLog.title}
                                         onChange={(e) => setEditLog({ ...editLog, title: e.target.value })}
+                                        className={input}
                                     />
                                 </div>
-                                <div className="model-actions">
-                                    <button type="button" onClick={handleSaveLogTitle}>Save</button>
-                                    <button type="button" onClick={() => setEditLog(null)}>Cancel</button>
+                                <div className="flex gap-2">
+                                    <button type="button" className={btnPrimary} onClick={handleSaveLogTitle}>Save</button>
+                                    <button type="button" className={btnSecondary} onClick={() => setEditLog(null)}>Cancel</button>
                                 </div>
                             </div>
                         </div>
                     )}
 
-                    <div className="logs-container">
-                        <table>
-                            <thead>
+                    <div className={`${card} ${tableWrap}`}>
+                        <table className={table}>
+                            <thead className={thead}>
                                 <tr>
-                                    <th>Incident Report</th>
-                                    <th>Date Reported</th>
-                                    {canManageEquipment && <th>Actions</th>}
+                                    <th className={thCls}>Incident Report</th>
+                                    <th className={thCls}>Date Reported</th>
+                                    {canManageEquipment && <th className={thCls}>Actions</th>}
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className={tbodyDivide}>
                                 {!eq.incidentReports || eq.incidentReports.length === 0 ? (
                                     <tr>
-                                        <td colSpan={canManageEquipment ? 3 : 2}>
+                                        <td colSpan={canManageEquipment ? 3 : 2} className={tdCls}>
                                             No Incident Reports recorded for this equipment.
                                         </td>
                                     </tr>
                                 ) : (
                                     eq.incidentReports.map((incidentReport) => (
                                         <tr key={incidentReport.id}>
-                                            <td><Link to={`/incidentInfo/${incidentReport.id}`}>{incidentReport.title}</Link></td>
-                                            <td className="label-col">
+                                            <td className={tdCls}><Link to={`/incidentInfo/${incidentReport.id}`} className="text-indigo-600 hover:text-indigo-700 font-medium">{incidentReport.title}</Link></td>
+                                            <td className={`${tdCls} text-gray-500`}>
                                                 {new Date(incidentReport.createdAt).toLocaleDateString()}
                                             </td>
                                             {canManageEquipment && (
-                                                <td>
-                                                    <div className="config-actions">
-                                                        <button type="button" onClick={() => setEditIncident({ id: incidentReport.id, title: incidentReport.title })}>Edit</button>
-                                                        <button type="button" className="delete-config-button" onClick={() => handleDeleteIncident(incidentReport.id)}>Delete</button>
+                                                <td className={tdCls}>
+                                                    <div className="flex gap-2">
+                                                        <button type="button" className={btnSecondarySm} onClick={() => setEditIncident({ id: incidentReport.id, title: incidentReport.title })}>Edit</button>
+                                                        <button type="button" className={btnDangerSm} onClick={() => handleDeleteIncident(incidentReport.id)}>Delete</button>
                                                     </div>
                                                 </td>
                                             )}
@@ -570,23 +565,24 @@ function EquipmentPage() {
                     </div>
 
                     {editIncident && (
-                        <div className="model-overlay">
-                            <div className="model-content">
-                                <div className="model-header">
-                                    <h3>Edit Incident Report</h3>
-                                    <button type="button" className="model-close-button" onClick={() => setEditIncident(null)}>×</button>
+                        <div className={modalOverlay}>
+                            <div className={modalContent}>
+                                <div className="flex items-center justify-between gap-3 mb-4">
+                                    <h3 className={h3}>Edit Incident Report</h3>
+                                    <button type="button" className="text-gray-400 hover:text-gray-600 text-xl leading-none" onClick={() => setEditIncident(null)}>×</button>
                                 </div>
-                                <div className="model-field">
-                                    <label>Title</label>
+                                <div className="mb-4">
+                                    <label className={lbl}>Title</label>
                                     <input
                                         type="text"
                                         value={editIncident.title}
                                         onChange={(e) => setEditIncident({ ...editIncident, title: e.target.value })}
+                                        className={input}
                                     />
                                 </div>
-                                <div className="model-actions">
-                                    <button type="button" onClick={handleSaveIncidentTitle}>Save</button>
-                                    <button type="button" onClick={() => setEditIncident(null)}>Cancel</button>
+                                <div className="flex gap-2">
+                                    <button type="button" className={btnPrimary} onClick={handleSaveIncidentTitle}>Save</button>
+                                    <button type="button" className={btnSecondary} onClick={() => setEditIncident(null)}>Cancel</button>
                                 </div>
                             </div>
                         </div>

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import '../App.css';
 import AppBanner from '../components/AppBanner';
 import apiClient from '../api/client';
+import { pageShell, card, tableWrap, table, thead, thCls, tbodyDivide, tdCls, h2 } from '../styles/ui';
 
 interface IncidentQueueItem {
     id: string;
@@ -33,52 +33,50 @@ function IncidentQueue() {
     }, []);
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             <AppBanner></AppBanner>
 
-            <div className="dashboard-body">
-                <div className="equipment">
-                    <div className="equipment-header">
-                        <h2>Incident Queue</h2>
-                    </div>
-
-                    {loading ? (
-                        <div className="loading">Loading incidents...</div>
-                    ) : error ? (
-                        <div className="error-msg">{error}</div>
-                    ) : (
-                        <div className="logs-container">
-                            <table className="full-width-table">
-                                <thead>
-                                    <tr>
-                                        <th>Title</th>
-                                        <th>Equipment</th>
-                                        <th>Lab</th>
-                                        <th>Reported By</th>
-                                        <th>Reported</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {incidents.length === 0 ? (
-                                        <tr>
-                                            <td colSpan={5} className="no-logs">No incident reports yet.</td>
-                                        </tr>
-                                    ) : (
-                                        incidents.map((incident) => (
-                                            <tr key={incident.id}>
-                                                <td><Link to={`/incidentInfo/${incident.id}`}>{incident.title}</Link></td>
-                                                <td><Link to={`/equipment/${incident.equipment.id}`}>{incident.equipment.name}</Link></td>
-                                                <td><Link to={`/labs/${incident.equipment.labId}`}>{incident.equipment.lab.name}</Link></td>
-                                                <td>{incident.user.fullName || incident.user.email}</td>
-                                                <td>{new Date(incident.createdAt).toLocaleDateString()}</td>
-                                            </tr>
-                                        ))
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
+            <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-4">
+                <div className={card}>
+                    <h2 className={h2}>Incident Queue</h2>
                 </div>
+
+                {loading ? (
+                    <div className="flex items-center justify-center text-gray-500 py-12">Loading incidents...</div>
+                ) : error ? (
+                    <div className="flex items-center justify-center text-red-600 py-12">{error}</div>
+                ) : (
+                    <div className={`${card} ${tableWrap}`}>
+                        <table className={table}>
+                            <thead className={thead}>
+                                <tr>
+                                    <th className={thCls}>Title</th>
+                                    <th className={thCls}>Equipment</th>
+                                    <th className={thCls}>Lab</th>
+                                    <th className={thCls}>Reported By</th>
+                                    <th className={thCls}>Reported</th>
+                                </tr>
+                            </thead>
+                            <tbody className={tbodyDivide}>
+                                {incidents.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={5} className={`${tdCls} italic text-gray-400`}>No incident reports yet.</td>
+                                    </tr>
+                                ) : (
+                                    incidents.map((incident) => (
+                                        <tr key={incident.id}>
+                                            <td className={tdCls}><Link to={`/incidentInfo/${incident.id}`} className="text-indigo-600 hover:text-indigo-700 font-medium">{incident.title}</Link></td>
+                                            <td className={tdCls}><Link to={`/equipment/${incident.equipment.id}`} className="text-indigo-600 hover:text-indigo-700">{incident.equipment.name}</Link></td>
+                                            <td className={tdCls}><Link to={`/labs/${incident.equipment.labId}`} className="text-indigo-600 hover:text-indigo-700">{incident.equipment.lab.name}</Link></td>
+                                            <td className={tdCls}>{incident.user.fullName || incident.user.email}</td>
+                                            <td className={`${tdCls} text-gray-500`}>{new Date(incident.createdAt).toLocaleDateString()}</td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
             </div>
         </div>
     );

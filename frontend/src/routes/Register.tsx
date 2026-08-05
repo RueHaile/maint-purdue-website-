@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/authContext";
-import "./Auth.css";
+import { input, btnPrimary } from '../styles/ui';
 
 type RegisterError = {
     response?: {
@@ -64,15 +64,15 @@ function Register() {
     };
 
     return (
-        <div className="auth-page">
-            <div className="auth-card">
-                <h2 className="auth-title">Create your account</h2>
-                <p className="auth-subtitle">Only use your @purdue.edu email address</p>
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+            <div className="bg-white shadow rounded-lg p-8 w-full max-w-md">
+                <h2 className="text-2xl font-semibold text-gray-900">Create your account</h2>
+                <p className="text-sm text-gray-500 mt-1 mb-6">Only use your @purdue.edu email address</p>
 
-                <form className="auth-form" onSubmit={handleSubmit}>
-                    {error && <div className="auth-alert auth-alert-error">{error}</div>}
+                <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+                    {error && <div className="rounded-md bg-red-50 text-red-700 text-sm px-3 py-2">{error}</div>}
 
-                    <div className="auth-fields">
+                    <div className="flex flex-col gap-3">
                         <div>
                             <label htmlFor="fullName" className="sr-only">Full name</label>
                             <input
@@ -84,7 +84,7 @@ function Register() {
                                 value={formData.fullName}
                                 onChange={handleChange}
                                 placeholder="Full name"
-                                className="auth-input"
+                                className={input}
                             />
                         </div>
 
@@ -98,7 +98,7 @@ function Register() {
                                 value={formData.studentId}
                                 onChange={handleChange}
                                 placeholder="Student ID number"
-                                className="auth-input"
+                                className={input}
                             />
                         </div>
 
@@ -113,7 +113,7 @@ function Register() {
                                 value={formData.email}
                                 onChange={handleChange}
                                 placeholder="you@purdue.edu"
-                                className="auth-input"
+                                className={input}
                             />
                         </div>
 
@@ -129,19 +129,17 @@ function Register() {
                                 value={formData.password}
                                 onChange={handleChange}
                                 placeholder="Password (min. 8 characters)"
-                                className="auth-input"
+                                className={input}
                             />
                         </div>
                     </div>
 
-                    <div>
-                        <button type="submit" disabled={loading} className="auth-button">
-                            {loading ? "Creating account..." : "Create account"}
-                        </button>
-                    </div>
+                    <button type="submit" disabled={loading} className={`${btnPrimary} w-full`}>
+                        {loading ? "Creating account..." : "Create account"}
+                    </button>
 
-                    <div className="auth-row">
-                        <Link to="/login" className="auth-link">Already have an account? Sign in</Link>
+                    <div className="text-sm text-center">
+                        <Link to="/login" className="text-indigo-600 hover:text-indigo-700">Already have an account? Sign in</Link>
                     </div>
                 </form>
             </div>

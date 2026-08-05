@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import { Toaster } from 'react-hot-toast';
-import '../App.css';
 import AppBanner from '../components/AppBanner';
+import BackNav from '../components/BackNav';
+import { pageShell, pageBody, card, tableWrap, table, thead, thCls, tbodyDivide, tdCls, h2 } from '../styles/ui';
 
 interface EquipmentRef {
     id: string;
@@ -44,74 +45,55 @@ function IncidentReportInfoPage() {
             .finally(() => setLoading(false));
     }, [incidentId]);
 
-    if (loading) return <div className="loading">Loading details...</div>;
-    if (!report) return <div className="error-msg">Incident report not found.</div>;
+    if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500">Loading details...</div>;
+    if (!report) return <div className="flex-1 flex items-center justify-center text-red-600">Incident report not found.</div>;
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             <AppBanner></AppBanner>
 
-            <div className="dashboard-body">
-                <div className="sidebar-left">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Navigation</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>
-                                    <Link to={`/equipment/${report.equipment.id}`}>← Back to Equipment</Link>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <Link to="/">← All Labs</Link>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+            <div className={pageBody}>
+                <BackNav links={[
+                    { to: `/equipment/${report.equipment.id}`, label: '← Back to Equipment' },
+                    { to: '/', label: '← All Labs' },
+                ]} />
 
-                <div className="equipment">
-                    <div className="equipment-header">
-                        <h2>{report.title || 'Unnamed Incident Report'}</h2>
+                <div className="flex-1 flex flex-col gap-6 min-w-0">
+                    <div className={card}>
+                        <h2 className={h2}>{report.title || 'Unnamed Incident Report'}</h2>
                     </div>
 
-                    <div className="details-grid-container">
-                        <div className="details-card">
-                            <table>
-                                <thead>
+                    <div className={`${card} max-w-2xl ${tableWrap}`}>
+                        <table className={table}>
+                            <thead className={thead}>
+                                <tr>
+                                    <th colSpan={2} className={thCls}>Incident Report Details</th>
+                                </tr>
+                            </thead>
+                            <tbody className={tbodyDivide}>
+                                <tr>
+                                    <td className={`${tdCls} w-40 text-gray-500`}>Reported By</td>
+                                    <td className={tdCls}>{report.user.fullName || report.user.email}</td>
+                                </tr>
+                                <tr>
+                                    <td className={`${tdCls} w-40 text-gray-500`}>Date</td>
+                                    <td className={tdCls}>{new Date(report.createdAt).toLocaleString()}</td>
+                                </tr>
+                                {report.description && (
                                     <tr>
-                                        <th colSpan={2}>Incident Report Details</th>
+                                        <td className={`${tdCls} w-40 text-gray-500`}>Description</td>
+                                        <td className={tdCls}>{report.description}</td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td className="label-col">Reported By</td>
-                                        <td>{report.user.fullName || report.user.email}</td>
-                                    </tr>
-                                    <tr>
-                                        <td className="label-col">Date</td>
-                                        <td>{new Date(report.createdAt).toLocaleString()}</td>
-                                    </tr>
-                                    {report.description && (
-                                        <tr>
-                                            <td className="label-col">Description</td>
-                                            <td>{report.description}</td>
-                                        </tr>
-                                    )}
+                                )}
 
-                                    {Object.entries(report.userDefinedDataFields || {}).map(([key, value]) => (
-                                        <tr key={key}>
-                                            <td className="label-col">{key}</td>
-                                            <td>{String(value)}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                {Object.entries(report.userDefinedDataFields || {}).map(([key, value]) => (
+                                    <tr key={key}>
+                                        <td className={`${tdCls} w-40 text-gray-500`}>{key}</td>
+                                        <td className={tdCls}>{String(value)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>

@@ -2,11 +2,11 @@ import { useState, useEffect } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
-import '../App.css';
 import { useAuth } from '../context/authContext';
 import AppBanner from '../components/AppBanner';
 import ReportIncidentForm from '../components/ReportIncidentForm';
 import type { OperationStatus } from '../types/equipment';
+import { pageShell, card, tableWrap, table, thead, thCls, tbodyDivide, tdCls, h2 } from '../styles/ui';
 
 interface LabDetails {
     id: string;
@@ -41,8 +41,8 @@ function ReportIncidentPage() {
             .finally(() => setLoading(false));
     }, [equipmentId]);
 
-    if (loading) return <div className="loading">Loading details...</div>;
-    if (!eq || !equipmentId) return <div className="error-msg">Equipment not found.</div>;
+    if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500">Loading details...</div>;
+    if (!eq || !equipmentId) return <div className="flex-1 flex items-center justify-center text-red-600">Equipment not found.</div>;
 
     const equipmentDetails = [
         { label: 'Equipment ID', value: eq.id },
@@ -55,64 +55,66 @@ function ReportIncidentPage() {
     ];
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             {user && user.role !== 'STUDENT' &&
                 <AppBanner></AppBanner>}
 
-            <div>
-                <div className="addLog">
-                    <label>{eq.name} Incident Report</label>
+            <div className="flex-1 max-w-2xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-4">
+                <div className={card}>
+                    <h2 className={h2}>{eq.name} Incident Report</h2>
+                </div>
 
-                    <div className="details-grid-container">
-                        <div className="details-card">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th colSpan={2}>Equipment Details</th>
+                <div className="flex flex-col md:flex-row gap-4">
+                    <div className={`${card} flex-1 min-w-0 ${tableWrap}`}>
+                        <table className={table}>
+                            <thead className={thead}>
+                                <tr>
+                                    <th colSpan={2} className={thCls}>Equipment Details</th>
+                                </tr>
+                            </thead>
+                            <tbody className={tbodyDivide}>
+                                {equipmentDetails.map((row, idx) => (
+                                    <tr key={`eq-${idx}`}>
+                                        <td className={`${tdCls} w-40 text-gray-500`}>{row.label}</td>
+                                        <td className={tdCls}>{row.value}</td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    {equipmentDetails.map((row, idx) => (
-                                        <tr key={`eq-${idx}`}>
-                                            <td className="label-col">{row.label}</td>
-                                            <td>{row.value}</td>
-                                        </tr>
-                                    ))}
-                                    {Object.entries(eq.userDefinedDataFields).map(([key, value]) => (
-                                        <tr key={key}>
-                                            <td className="label-col">{key}</td>
-                                            <td>{value}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div className="details-card">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th colSpan={2}>Lab Details</th>
+                                ))}
+                                {Object.entries(eq.userDefinedDataFields).map(([key, value]) => (
+                                    <tr key={key}>
+                                        <td className={`${tdCls} w-40 text-gray-500`}>{key}</td>
+                                        <td className={tdCls}>{value}</td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    {labDetails.map((row, idx) => (
-                                        <tr key={`lab-${idx}`}>
-                                            <td className="label-col">{row.label}</td>
-                                            <td>{row.value}</td>
-                                        </tr>
-                                    ))}
-                                    {Object.entries(eq.lab?.userDefinedDataFields || {}).map(([key, value]) => (
-                                        <tr key={key}>
-                                            <td className="label-col">{key}</td>
-                                            <td>{value}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
 
+                    <div className={`${card} flex-1 min-w-0 ${tableWrap}`}>
+                        <table className={table}>
+                            <thead className={thead}>
+                                <tr>
+                                    <th colSpan={2} className={thCls}>Lab Details</th>
+                                </tr>
+                            </thead>
+                            <tbody className={tbodyDivide}>
+                                {labDetails.map((row, idx) => (
+                                    <tr key={`lab-${idx}`}>
+                                        <td className={`${tdCls} w-40 text-gray-500`}>{row.label}</td>
+                                        <td className={tdCls}>{row.value}</td>
+                                    </tr>
+                                ))}
+                                {Object.entries(eq.lab?.userDefinedDataFields || {}).map(([key, value]) => (
+                                    <tr key={key}>
+                                        <td className={`${tdCls} w-40 text-gray-500`}>{key}</td>
+                                        <td className={tdCls}>{value}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div className={card}>
                     <ReportIncidentForm equipmentId={equipmentId} />
                 </div>
             </div>

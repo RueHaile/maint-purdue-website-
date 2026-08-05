@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/client';
 import { calendarDateKey } from '../utils/date';
+import { card, btnSecondarySm, h3, muted } from '../styles/ui';
 
 type CalendarEventType =
     | 'MAINTENANCE_COMPLETED'
@@ -18,10 +19,10 @@ interface CalendarEvent {
 }
 
 const EVENT_COLOR: Record<CalendarEventType, string> = {
-    MAINTENANCE_COMPLETED: 'green',
-    MAINTENANCE_DUE: 'yellow',
-    MAINTENANCE_OVERDUE: 'red',
-    ISSUE_REPORTED: 'blue',
+    MAINTENANCE_COMPLETED: 'bg-green-600',
+    MAINTENANCE_DUE: 'bg-amber-500',
+    MAINTENANCE_OVERDUE: 'bg-red-600',
+    ISSUE_REPORTED: 'bg-blue-600',
 };
 
 const EVENT_LABEL: Record<CalendarEventType, string> = {
@@ -103,26 +104,28 @@ function MaintenanceCalendar({ labId }: MaintenanceCalendarProps) {
     const monthLabel = currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
     return (
-        <div className="maintenance-calendar">
-            <div className="calendar-header">
+        <div className={`${card} flex flex-col gap-4`}>
+            <div className="flex items-center justify-between gap-3">
                 <button
                     type="button"
+                    className={btnSecondarySm}
                     onClick={() => setCurrentMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
                 >
                     ← Prev
                 </button>
-                <h3>{monthLabel}{loading ? ' (loading...)' : ''}</h3>
+                <h3 className={h3}>{monthLabel}{loading ? ' (loading...)' : ''}</h3>
                 <button
                     type="button"
+                    className={btnSecondarySm}
                     onClick={() => setCurrentMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
                 >
                     Next →
                 </button>
             </div>
 
-            <div className="calendar-grid">
+            <div className="grid grid-cols-7 gap-1">
                 {WEEKDAYS.map((d) => (
-                    <div key={d} className="calendar-weekday">{d}</div>
+                    <div key={d} className="text-center text-xs text-gray-500 py-1">{d}</div>
                 ))}
                 {weeks.flat().map((day) => {
                     const key = toDateKey(day);
@@ -131,17 +134,17 @@ function MaintenanceCalendar({ labId }: MaintenanceCalendarProps) {
                     return (
                         <div
                             key={key}
-                            className={`calendar-cell ${outsideMonth ? 'outside-month' : ''} ${key === today ? 'today' : ''}`}
+                            className={`min-h-20 rounded-md p-1.5 text-xs border ${outsideMonth ? 'opacity-40 border-gray-100' : 'border-gray-200'} ${key === today ? 'ring-2 ring-indigo-500' : ''}`}
                         >
-                            <div className="calendar-day-number">{day.getDate()}</div>
+                            <div className="font-semibold text-gray-700 mb-1">{day.getDate()}</div>
                             {dayEvents.map((event, idx) => (
                                 <div
                                     key={idx}
-                                    className="calendar-event"
+                                    className="flex items-center gap-1 mb-0.5 cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap text-gray-700 hover:text-indigo-600"
                                     title={`${event.taskName} (${event.equipmentName})`}
                                     onClick={() => navigate(`/equipment/${event.equipmentId}`)}
                                 >
-                                    <span className={`color-dot ${EVENT_COLOR[event.type]}`} />
+                                    <span className={`inline-block w-2 h-2 rounded-full flex-shrink-0 ${EVENT_COLOR[event.type]}`} />
                                     {event.taskName}
                                 </div>
                             ))}
@@ -150,10 +153,10 @@ function MaintenanceCalendar({ labId }: MaintenanceCalendarProps) {
                 })}
             </div>
 
-            <div className="calendar-legend">
+            <div className="flex gap-4 flex-wrap">
                 {(Object.keys(EVENT_LABEL) as CalendarEventType[]).map((type) => (
-                    <span key={type} className="calendar-legend-item">
-                        <span className={`color-dot ${EVENT_COLOR[type]}`} />
+                    <span key={type} className={`flex items-center gap-1.5 ${muted}`}>
+                        <span className={`inline-block w-2 h-2 rounded-full ${EVENT_COLOR[type]}`} />
                         {EVENT_LABEL[type]}
                     </span>
                 ))}

@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
-import '../App.css';
 import AppBanner from '../components/AppBanner';
 import Sidebar from '../components/Sidebar';
 import apiClient from '../api/client';
+import { pageShell, pageBody, card, input, label as lbl, btnPrimary, h1, muted } from '../styles/ui';
 
 interface LabOption {
     id: string;
@@ -49,42 +49,43 @@ function Settings() {
         ).finally(() => setSaving(false));
     };
 
-    if (loading) return <div className="loading">Loading...</div>;
+    if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500">Loading...</div>;
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             <AppBanner></AppBanner>
 
-            <div className="dashboard-body">
+            <div className={pageBody}>
                 <Sidebar labs={labs} />
 
-                <div className="add">
-                    <div className="add-header">
-                        <h2>Settings</h2>
-                        <p className="add-subtitle">
+                <div className="flex-1 flex flex-col gap-4 min-w-0">
+                    <div>
+                        <h2 className={h1}>Settings</h2>
+                        <p className={`${muted} mt-1`}>
                             App-wide settings that aren't tied to any single lab.
                         </p>
                     </div>
 
-                    <form className="add-form-card" onSubmit={(e) => e.preventDefault()}>
-                        <div className="add-form-section">
-                            <div className="form-field">
-                                <label htmlFor="globalStatusWebhookUrl">Global Status Webhook URL</label>
+                    <form className={`${card} max-w-2xl flex flex-col gap-6`} onSubmit={(e) => e.preventDefault()}>
+                        <div className="flex flex-col gap-2">
+                            <div>
+                                <label htmlFor="globalStatusWebhookUrl" className={lbl}>Global Status Webhook URL</label>
                                 <input
                                     type="text"
                                     id="globalStatusWebhookUrl"
                                     placeholder="https://discord.com/api/webhooks/..."
                                     value={globalStatusWebhookUrl}
                                     onChange={e => setGlobalStatusWebhookUrl(e.target.value)}
+                                    className={input}
                                 />
                             </div>
-                            <p className="add-form-section-hint">
+                            <p className={muted}>
                                 Receives a real-time ping whenever any equipment's status changes, plus one daily
                                 status rollup across every lab.
                             </p>
                         </div>
 
-                        <button type="button" className="add-submit-button" onClick={handleSave} disabled={saving}>
+                        <button type="button" className={`${btnPrimary} self-start`} onClick={handleSave} disabled={saving}>
                             {saving ? 'Saving...' : 'Save'}
                         </button>
                     </form>

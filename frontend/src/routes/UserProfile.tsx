@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import '../App.css';
 import AppBanner from '../components/AppBanner';
+import BackNav from '../components/BackNav';
 import { apiClient } from '../api/client';
+import { pageShell, pageBody, card, badge, tableWrap, table, thead, thCls, tbodyDivide, tdCls, h2 } from '../styles/ui';
 
 interface EquipmentRef {
     id: string;
@@ -45,59 +46,48 @@ function UserProfile() {
             .finally(() => setLoading(false));
     }, [userId]);
 
-    if (loading) return <div className="loading">Loading...</div>;
-    if (error) return <div className="error-msg">{error}</div>;
-    if (!userDetails) return <div className="error-msg">User not found.</div>;
+    if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500">Loading...</div>;
+    if (error) return <div className="flex-1 flex items-center justify-center text-red-600">{error}</div>;
+    if (!userDetails) return <div className="flex-1 flex items-center justify-center text-red-600">User not found.</div>;
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             <AppBanner></AppBanner>
 
-            <div className="dashboard-body">
-                <div className="sidebar-left">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>
-                                    <Link to="/users">← Back to Users</Link>
-                                </th>
-                            </tr>
-                        </thead>
-                    </table>
-                </div>
+            <div className={pageBody}>
+                <BackNav links={[{ to: '/users', label: '← Back to Users' }]} />
 
-                <div className="equipment">
-                    <div className="equipment-header">
-                        <h2>{userDetails.email}</h2>
-                        <p>&nbsp;&nbsp;&nbsp;&nbsp;</p>
-                        <span className="status-badge operational">{userDetails.role}</span>
+                <div className="flex-1 flex flex-col gap-6 min-w-0">
+                    <div className={`${card} flex items-center flex-wrap gap-3`}>
+                        <h2 className={h2}>{userDetails.email}</h2>
+                        <span className={badge('indigo')}>{userDetails.role}</span>
                     </div>
 
-                    <div className="logs-container">
-                        <table className="full-width-table">
-                            <thead>
+                    <div className={`${card} ${tableWrap}`}>
+                        <table className={table}>
+                            <thead className={thead}>
                                 <tr>
-                                    <th>Date</th>
-                                    <th>Maintenance Log</th>
-                                    <th>Equipment</th>
+                                    <th className={thCls}>Date</th>
+                                    <th className={thCls}>Maintenance Log</th>
+                                    <th className={thCls}>Equipment</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className={tbodyDivide}>
                                 {userDetails.logs.length === 0 ? (
                                     <tr>
-                                        <td colSpan={3} className="no-logs">
+                                        <td colSpan={3} className={`${tdCls} italic text-gray-400`}>
                                             No maintenance logs recorded for this user.
                                         </td>
                                     </tr>
                                 ) : (
                                     userDetails.logs.map((log) => (
                                         <tr key={log.id}>
-                                            <td className="label-col">
+                                            <td className={`${tdCls} text-gray-500`}>
                                                 {new Date(log.createdAt).toLocaleDateString()}
                                             </td>
-                                            <td>{log.title}</td>
-                                            <td>
-                                                <Link to={`/equipment/${log.equipment.id}`}>{log.equipment.name}</Link>
+                                            <td className={tdCls}>{log.title}</td>
+                                            <td className={tdCls}>
+                                                <Link to={`/equipment/${log.equipment.id}`} className="text-indigo-600 hover:text-indigo-700">{log.equipment.name}</Link>
                                             </td>
                                         </tr>
                                     ))

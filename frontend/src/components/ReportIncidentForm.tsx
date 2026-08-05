@@ -5,6 +5,7 @@ import apiClient from '../api/client';
 import { useAuth } from '../context/authContext';
 import { EQUIPMENT_STATUS_OPTIONS, type OperationStatus } from '../types/equipment';
 import TemplateFieldsSection, { type TemplateFieldsHandle } from './TemplateFieldsSection';
+import { input, label as lbl, btnPrimary, btnSecondarySm } from '../styles/ui';
 
 interface EquipmentDetails {
     id: string;
@@ -34,8 +35,8 @@ function ReportIncidentForm({ equipmentId, onSuccess }: ReportIncidentFormProps)
             .finally(() => setLoading(false));
     }, [equipmentId]);
 
-    if (loading) return <div className="loading">Loading details...</div>;
-    if (!eq) return <div className="error-msg">Equipment not found.</div>;
+    if (loading) return <div className="text-gray-500">Loading details...</div>;
+    if (!eq) return <div className="text-red-600">Equipment not found.</div>;
 
     const addDataField = () => setDataFieldCount(dataFieldCount + 1);
     const removeDataField = () => {
@@ -100,33 +101,33 @@ function ReportIncidentForm({ equipmentId, onSuccess }: ReportIncidentFormProps)
     };
 
     return (
-        <form className="add-form-card" onSubmit={(e) => e.preventDefault()}>
-            <div className="add-form-section">
-                <div className="form-field">
-                    <label htmlFor="title">Incident Report Title <span className="required-asterisk">*</span></label>
+        <form className="flex flex-col gap-6" onSubmit={(e) => e.preventDefault()}>
+            <div className="flex flex-col gap-3">
+                <div>
+                    <label htmlFor="title" className={lbl}>Incident Report Title <span className="text-red-600">*</span></label>
                     <input type="text" id="title" placeholder="e.g. Blade guard cracked" value={title}
-                        onChange={e => setTitle(e.target.value)} />
+                        onChange={e => setTitle(e.target.value)} className={input} />
                 </div>
-                <div className="form-field">
-                    <label htmlFor="damagedParts">Damaged Parts (optional)</label>
+                <div>
+                    <label htmlFor="damagedParts" className={lbl}>Damaged Parts (optional)</label>
                     <input type="text" id="damagedParts" placeholder="e.g. Blade guard, safety switch" value={damagedParts}
-                        onChange={e => setDamagedParts(e.target.value)} />
+                        onChange={e => setDamagedParts(e.target.value)} className={input} />
                 </div>
             </div>
 
-            <div className="add-form-section">
-                <span className="add-form-section-title">Data Field(s)</span>
+            <div className="flex flex-col gap-3">
+                <span className="text-sm font-semibold text-gray-700">Data Field(s)</span>
                 {Array.from({ length: dataFieldCount }).map((_, i) => (
-                    <div key={i} className="data-field-row">
-                        <input type="text" id={`key${i}`} placeholder="key" />
-                        <input type="text" id={`dataField${i}`} placeholder="value" />
+                    <div key={i} className="flex gap-2 items-center">
+                        <input type="text" id={`key${i}`} placeholder="key" className={input} />
+                        <input type="text" id={`dataField${i}`} placeholder="value" className={input} />
                     </div>
                 ))}
-                <div className="add-form-section-actions">
-                    <button type="button" className="add-secondary-button" onClick={addDataField}>
+                <div className="flex gap-2">
+                    <button type="button" className={btnSecondarySm} onClick={addDataField}>
                         + Add Data Field
                     </button>
-                    <button type="button" className="add-secondary-button" onClick={removeDataField}>
+                    <button type="button" className={btnSecondarySm} onClick={removeDataField}>
                         − Remove Data Field
                     </button>
                 </div>
@@ -135,19 +136,17 @@ function ReportIncidentForm({ equipmentId, onSuccess }: ReportIncidentFormProps)
             <TemplateFieldsSection ref={templateRef} equipmentId={equipmentId} formType="INCIDENT" />
 
             {canChangeStatus && (
-                <div className="add-form-section">
-                    <span className="add-form-section-title">Equipment Status Change</span>
-                    <div className="form-field">
-                        <select id='eStatus' defaultValue={eq.operationStatus}>
-                            {EQUIPMENT_STATUS_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>{opt.label}</option>
-                            ))}
-                        </select>
-                    </div>
+                <div>
+                    <label htmlFor="eStatus" className={lbl}>Equipment Status Change</label>
+                    <select id='eStatus' defaultValue={eq.operationStatus} className={input}>
+                        {EQUIPMENT_STATUS_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
+                    </select>
                 </div>
             )}
 
-            <button type="button" className="add-submit-button" onClick={handleSubmit}>Post Incident Report</button>
+            <button type="button" className={`${btnPrimary} self-start`} onClick={handleSubmit}>Post Incident Report</button>
         </form>
     );
 }

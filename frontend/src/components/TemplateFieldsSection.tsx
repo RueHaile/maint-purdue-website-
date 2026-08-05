@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 import apiClient from '../api/client';
 import type { FormType } from './TemplateEditor';
+import { input, label as lbl } from '../styles/ui';
 
 type FieldType = 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'DATE' | 'SELECT';
 
@@ -69,24 +70,24 @@ const TemplateFieldsSection = forwardRef<TemplateFieldsHandle, TemplateFieldsSec
         if (loading || fields.length === 0) return null;
 
         return (
-            <div className="add-form-section">
-                <span className="add-form-section-title">Additional Fields for this Equipment</span>
+            <div className="flex flex-col gap-3">
+                <span className="text-sm font-semibold text-gray-700">Additional Fields for this Equipment</span>
                 {fields.map(field => (
-                    <div className="form-field" key={field.id}>
-                        <label>
-                            {field.label} {field.required && <span className="required-asterisk">*</span>}
+                    <div key={field.id}>
+                        <label className={lbl}>
+                            {field.label} {field.required && <span className="text-red-600">*</span>}
                         </label>
                         {field.fieldType === 'TEXTAREA' && (
-                            <textarea value={values[field.label] || ''} onChange={e => setValue(field.label, e.target.value)} />
+                            <textarea value={values[field.label] || ''} onChange={e => setValue(field.label, e.target.value)} className={input} />
                         )}
                         {field.fieldType === 'NUMBER' && (
-                            <input type="number" value={values[field.label] || ''} onChange={e => setValue(field.label, e.target.value)} />
+                            <input type="number" value={values[field.label] || ''} onChange={e => setValue(field.label, e.target.value)} className={input} />
                         )}
                         {field.fieldType === 'DATE' && (
-                            <input type="date" value={values[field.label] || ''} onChange={e => setValue(field.label, e.target.value)} />
+                            <input type="date" value={values[field.label] || ''} onChange={e => setValue(field.label, e.target.value)} className={input} />
                         )}
                         {field.fieldType === 'SELECT' && (
-                            <select value={values[field.label] || ''} onChange={e => setValue(field.label, e.target.value)}>
+                            <select value={values[field.label] || ''} onChange={e => setValue(field.label, e.target.value)} className={input}>
                                 <option value="" disabled>Choose one</option>
                                 {(field.options || '').split(',').map(o => o.trim()).filter(Boolean).map(opt => (
                                     <option key={opt} value={opt}>{opt}</option>
@@ -94,7 +95,7 @@ const TemplateFieldsSection = forwardRef<TemplateFieldsHandle, TemplateFieldsSec
                             </select>
                         )}
                         {field.fieldType === 'TEXT' && (
-                            <input type="text" value={values[field.label] || ''} onChange={e => setValue(field.label, e.target.value)} />
+                            <input type="text" value={values[field.label] || ''} onChange={e => setValue(field.label, e.target.value)} className={input} />
                         )}
                     </div>
                 ))}

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useParams, Navigate, Link } from 'react-router-dom';
 import axios from 'axios';
-import '../App.css';
 import AppBanner from '../components/AppBanner';
 import { useAuth } from '../context/authContext';
+import { pageShell, card, h2, muted } from '../styles/ui';
 
 interface EquipmentDetails {
     id: string;
@@ -28,8 +28,8 @@ function QRLanding() {
             .finally(() => setLoading(false));
     }, [equipmentId]);
 
-    if (loading) return <div className="loading">Loading...</div>;
-    if (!eq) return <div className="error-msg">Equipment not found.</div>;
+    if (loading) return <div className="min-h-screen flex items-center justify-center text-gray-500">Loading...</div>;
+    if (!eq) return <div className="min-h-screen flex items-center justify-center text-red-600">Equipment not found.</div>;
 
     // Students scanning the QR code go straight to reporting an incident —
     // they can file a report but can't log maintenance work or change the
@@ -39,21 +39,25 @@ function QRLanding() {
     }
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             <AppBanner></AppBanner>
-            <div className="dashboard-body">
-                <div className="equipment">
-                    <div className="equipment-header">
-                        <h2>{eq.name}</h2>
-                    </div>
-                    <p className="add-form-section-hint">What would you like to do for this equipment?</p>
-                    <div className="qr-landing-choices">
-                        <Link to={`/addMaintenanceLog/${equipmentId}`} className="qr-landing-choice">
-                            <span className="qr-landing-choice-number">1</span>
+            <div className="flex-1 max-w-2xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6">
+                <div className={card}>
+                    <h2 className={h2}>{eq.name}</h2>
+                    <p className={`${muted} mt-1 mb-4`}>What would you like to do for this equipment?</p>
+                    <div className="flex gap-4">
+                        <Link
+                            to={`/addMaintenanceLog/${equipmentId}`}
+                            className="flex-1 flex flex-col items-center gap-2 py-8 px-5 rounded-lg border border-gray-200 hover:border-indigo-600 hover:bg-indigo-50 transition-colors font-semibold text-gray-900"
+                        >
+                            <span className="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center">1</span>
                             <span>Add Maintenance Log</span>
                         </Link>
-                        <Link to={`/reportIncident/${equipmentId}`} className="qr-landing-choice">
-                            <span className="qr-landing-choice-number">2</span>
+                        <Link
+                            to={`/reportIncident/${equipmentId}`}
+                            className="flex-1 flex flex-col items-center gap-2 py-8 px-5 rounded-lg border border-gray-200 hover:border-indigo-600 hover:bg-indigo-50 transition-colors font-semibold text-gray-900"
+                        >
+                            <span className="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center">2</span>
                             <span>Report Incident</span>
                         </Link>
                     </div>

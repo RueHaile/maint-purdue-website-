@@ -1,12 +1,15 @@
 import { useState, useEffect } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import axios from 'axios';
-import '../App.css';
 import AppBanner from '../components/AppBanner';
 import Sidebar from '../components/Sidebar';
 import apiClient from '../api/client';
 import TemplateEditor, { type FormType } from '../components/TemplateEditor';
+import {
+    pageShell, pageBody, card, input, label as lbl, btnPrimary, btnSecondary, btnSecondarySm, btnDangerSm,
+    h1, muted,
+} from '../styles/ui';
 
 interface EquipmentOption {
     id: string;
@@ -362,26 +365,26 @@ function Add() {
         }).catch(() => { });
     };
 
-    if (loading) return <div className="loading">Loading...</div>;
-    if (error) return <div className="error-msg">{error}</div>;
+    if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500">Loading...</div>;
+    if (error) return <div className="flex-1 flex items-center justify-center text-red-600">{error}</div>;
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             <AppBanner></AppBanner>
 
-            <div className="dashboard-body">
+            <div className={pageBody}>
                 <Sidebar labs={labs} selectedLabId={labId} />
 
-                <div className="add">
-                    <div className="add-header">
-                        <h2>Add to Inventory</h2>
-                        <p className="add-subtitle">Create a new lab, or add equipment (with maintenance configurations) to an existing lab.</p>
+                <div className="flex-1 flex flex-col gap-4 min-w-0">
+                    <div>
+                        <h2 className={h1}>Add to Inventory</h2>
+                        <p className={`${muted} mt-1`}>Create a new lab, or add equipment (with maintenance configurations) to an existing lab.</p>
                     </div>
 
-                    <div className="item-type-toggle view-toggle">
+                    <div className="flex gap-2 flex-wrap">
                         <button
                             type="button"
-                            className={selectedValue === 'lab' ? 'active' : ''}
+                            className={selectedValue === 'lab' ? btnPrimary : btnSecondary}
                             aria-pressed={selectedValue === 'lab'}
                             onClick={() => handleSelectType('lab')}
                         >
@@ -389,7 +392,7 @@ function Add() {
                         </button>
                         <button
                             type="button"
-                            className={selectedValue === 'equipment' ? 'active' : ''}
+                            className={selectedValue === 'equipment' ? btnPrimary : btnSecondary}
                             aria-pressed={selectedValue === 'equipment'}
                             onClick={() => handleSelectType('equipment')}
                         >
@@ -397,7 +400,7 @@ function Add() {
                         </button>
                         <button
                             type="button"
-                            className={selectedValue === 'records' ? 'active' : ''}
+                            className={selectedValue === 'records' ? btnPrimary : btnSecondary}
                             aria-pressed={selectedValue === 'records'}
                             onClick={() => handleSelectType('records')}
                         >
@@ -406,96 +409,96 @@ function Add() {
                     </div>
 
                     {!selectedValue && (
-                        <p className="add-placeholder">Choose what you'd like to add above to get started.</p>
+                        <p className={`${muted} italic`}>Choose what you'd like to add above to get started.</p>
                     )}
 
                     {selectedValue === 'lab' && (
-                        <form className="add-form-card" onSubmit={(e) => e.preventDefault()}>
-                            <div className="add-form-section">
-                                <div className="form-field">
-                                    <label htmlFor="lname">Lab Name <span className="required-asterisk">*</span></label>
-                                    <input type="text" id="lname" placeholder="e.g. Robotics Lab" />
+                        <form className={`${card} max-w-2xl flex flex-col gap-6`} onSubmit={(e) => e.preventDefault()}>
+                            <div className="flex flex-col gap-3">
+                                <div>
+                                    <label htmlFor="lname" className={lbl}>Lab Name <span className="text-red-600">*</span></label>
+                                    <input type="text" id="lname" placeholder="e.g. Robotics Lab" className={input} />
                                 </div>
-                                <div className="form-field">
-                                    <label htmlFor="labOwner">Lab Owner</label>
-                                    <input type="text" id="labOwner" placeholder="e.g. Jane Smith" />
+                                <div>
+                                    <label htmlFor="labOwner" className={lbl}>Lab Owner</label>
+                                    <input type="text" id="labOwner" placeholder="e.g. Jane Smith" className={input} />
                                 </div>
-                                <div className="form-field">
-                                    <label htmlFor="labOwnerDiscordWebhookUrl">Lab Owner Discord Webhook</label>
-                                    <input type="text" id="labOwnerDiscordWebhookUrl" placeholder="https://discord.com/api/webhooks/..." />
+                                <div>
+                                    <label htmlFor="labOwnerDiscordWebhookUrl" className={lbl}>Lab Owner Discord Webhook</label>
+                                    <input type="text" id="labOwnerDiscordWebhookUrl" placeholder="https://discord.com/api/webhooks/..." className={input} />
                                 </div>
-                                <div className="form-field">
-                                    <label htmlFor="discordGroupWebhookUrl">Discord Group Webhook</label>
-                                    <input type="text" id="discordGroupWebhookUrl" placeholder="https://discord.com/api/webhooks/..." />
+                                <div>
+                                    <label htmlFor="discordGroupWebhookUrl" className={lbl}>Discord Group Webhook</label>
+                                    <input type="text" id="discordGroupWebhookUrl" placeholder="https://discord.com/api/webhooks/..." className={input} />
                                 </div>
                             </div>
 
-                            <div className="add-form-section">
-                                <span className="add-form-section-title">Data Field(s)</span>
+                            <div className="flex flex-col gap-3">
+                                <span className="text-sm font-semibold text-gray-700">Data Field(s)</span>
                                 {labDataFields.map((df, i) => (
-                                    <div key={i} className="data-field-row">
-                                        <input type="text" placeholder="key" value={df.key}
+                                    <div key={i} className="flex gap-2 items-center">
+                                        <input type="text" placeholder="key" value={df.key} className={input}
                                             onChange={e => updateLabDataField(i, 'key', e.target.value)} />
-                                        <input type="text" placeholder="value" value={df.value}
+                                        <input type="text" placeholder="value" value={df.value} className={input}
                                             onChange={e => updateLabDataField(i, 'value', e.target.value)} />
-                                        <button type="button" className="add-remove-button" onClick={() => removeLabDataField(i)}>Remove</button>
+                                        <button type="button" className={btnDangerSm} onClick={() => removeLabDataField(i)}>Remove</button>
                                     </div>
                                 ))}
-                                <button type="button" className="add-secondary-button" onClick={addLabDataField}>
+                                <button type="button" className={`${btnSecondarySm} self-start`} onClick={addLabDataField}>
                                     + Add Data Field
                                 </button>
                             </div>
 
-                            <div className="add-form-section">
-                                <span className="add-form-section-title">Equipment for this Lab</span>
+                            <div className="flex flex-col gap-3">
+                                <span className="text-sm font-semibold text-gray-700">Equipment for this Lab</span>
                                 {equipmentList.map((eq, i) => (
-                                    <div key={i} className="draft-card">
-                                        <div className="draft-card-header">
-                                            <strong>Equipment {i + 1}</strong>
-                                            <button type="button" className="add-remove-button" onClick={() => removeEquipmentDraft(i)}>Remove Equipment</button>
+                                    <div key={i} className="border border-gray-200 rounded-md p-4 flex flex-col gap-3 bg-gray-50">
+                                        <div className="flex justify-between items-center gap-3">
+                                            <strong className="text-sm text-gray-500">Equipment {i + 1}</strong>
+                                            <button type="button" className={btnDangerSm} onClick={() => removeEquipmentDraft(i)}>Remove Equipment</button>
                                         </div>
-                                        <div className="form-field">
-                                            <label>Equipment Name</label>
-                                            <input type="text" placeholder="Equipment name" value={eq.name}
+                                        <div>
+                                            <label className={lbl}>Equipment Name</label>
+                                            <input type="text" placeholder="Equipment name" value={eq.name} className={input}
                                                 onChange={e => updateEquipmentName(i, e.target.value)} />
                                         </div>
                                         {eq.dataFields.map((df, fi) => (
-                                            <div key={fi} className="data-field-row">
-                                                <input type="text" placeholder="key" value={df.key}
+                                            <div key={fi} className="flex gap-2 items-center">
+                                                <input type="text" placeholder="key" value={df.key} className={input}
                                                     onChange={e => updateEquipmentDataField(i, fi, 'key', e.target.value)} />
-                                                <input type="text" placeholder="value" value={df.value}
+                                                <input type="text" placeholder="value" value={df.value} className={input}
                                                     onChange={e => updateEquipmentDataField(i, fi, 'value', e.target.value)} />
-                                                <button type="button" className="add-remove-button" onClick={() => removeEquipmentDataField(i, fi)}>Remove</button>
+                                                <button type="button" className={btnDangerSm} onClick={() => removeEquipmentDataField(i, fi)}>Remove</button>
                                             </div>
                                         ))}
-                                        <button type="button" className="add-secondary-button" onClick={() => addEquipmentDataField(i)}>
+                                        <button type="button" className={`${btnSecondarySm} self-start`} onClick={() => addEquipmentDataField(i)}>
                                             + Add Data Field
                                         </button>
 
-                                        <div className="add-form-section">
-                                            <span className="add-form-section-title">Maintenance Configurations</span>
+                                        <div className="flex flex-col gap-3">
+                                            <span className="text-sm font-semibold text-gray-700">Maintenance Configurations</span>
                                             {eq.configDrafts.map((draft, ci) => (
-                                                <div key={ci} className="draft-card">
-                                                    <div className="draft-card-header">
-                                                        <strong>Configuration {ci + 1}</strong>
-                                                        <button type="button" className="add-remove-button" onClick={() => removeEquipmentConfigDraft(i, ci)}>Remove Configuration</button>
+                                                <div key={ci} className="border border-gray-200 rounded-md p-4 flex flex-col gap-3 bg-white">
+                                                    <div className="flex justify-between items-center gap-3">
+                                                        <strong className="text-sm text-gray-500">Configuration {ci + 1}</strong>
+                                                        <button type="button" className={btnDangerSm} onClick={() => removeEquipmentConfigDraft(i, ci)}>Remove Configuration</button>
                                                     </div>
-                                                    <div className="form-field">
-                                                        <label>Config Name <span className="required-asterisk">*</span></label>
-                                                        <input type="text" placeholder="e.g. Filter Replacement" value={draft.name}
+                                                    <div>
+                                                        <label className={lbl}>Config Name <span className="text-red-600">*</span></label>
+                                                        <input type="text" placeholder="e.g. Filter Replacement" value={draft.name} className={input}
                                                             onChange={e => updateEquipmentConfigDraft(i, ci, 'name', e.target.value)} />
                                                     </div>
-                                                    <div className="form-field">
-                                                        <label>Start Date (optional — set together with an interval for a recurring schedule)</label>
-                                                        <input type="date" value={draft.startDate}
+                                                    <div>
+                                                        <label className={lbl}>Start Date (optional — set together with an interval for a recurring schedule)</label>
+                                                        <input type="date" value={draft.startDate} className={input}
                                                             onChange={e => updateEquipmentConfigDraft(i, ci, 'startDate', e.target.value)} />
                                                     </div>
-                                                    <div className="form-field">
-                                                        <label>Recurs Every</label>
-                                                        <div className="schedule-row">
-                                                            <input type="number" min={1} placeholder="e.g. 30" value={draft.intervalValue}
+                                                    <div>
+                                                        <label className={lbl}>Recurs Every</label>
+                                                        <div className="flex gap-2">
+                                                            <input type="number" min={1} placeholder="e.g. 30" value={draft.intervalValue} className={`${input} flex-[2]`}
                                                                 onChange={e => updateEquipmentConfigDraft(i, ci, 'intervalValue', e.target.value)} />
-                                                            <select value={draft.intervalUnit}
+                                                            <select value={draft.intervalUnit} className={`${input} flex-1`}
                                                                 onChange={e => updateEquipmentConfigDraft(i, ci, 'intervalUnit', e.target.value)}>
                                                                 <option value="HOURS">Hours</option>
                                                                 <option value="DAYS">Days</option>
@@ -505,101 +508,97 @@ function Add() {
                                                         </div>
                                                     </div>
                                                     {draft.dataFields.map((df, fi) => (
-                                                        <div key={fi} className="data-field-row">
-                                                            <input type="text" placeholder="key" value={df.key}
+                                                        <div key={fi} className="flex gap-2 items-center">
+                                                            <input type="text" placeholder="key" value={df.key} className={input}
                                                                 onChange={e => updateEquipmentConfigDraftDataField(i, ci, fi, 'key', e.target.value)} />
-                                                            <input type="text" placeholder="value" value={df.value}
+                                                            <input type="text" placeholder="value" value={df.value} className={input}
                                                                 onChange={e => updateEquipmentConfigDraftDataField(i, ci, fi, 'value', e.target.value)} />
-                                                            <button type="button" className="add-remove-button" onClick={() => removeEquipmentConfigDraftDataField(i, ci, fi)}>Remove</button>
+                                                            <button type="button" className={btnDangerSm} onClick={() => removeEquipmentConfigDraftDataField(i, ci, fi)}>Remove</button>
                                                         </div>
                                                     ))}
-                                                    <button type="button" className="add-secondary-button" onClick={() => addEquipmentConfigDraftDataField(i, ci)}>
+                                                    <button type="button" className={`${btnSecondarySm} self-start`} onClick={() => addEquipmentConfigDraftDataField(i, ci)}>
                                                         + Add Data Field
                                                     </button>
                                                 </div>
                                             ))}
-                                            <button type="button" className="add-secondary-button" onClick={() => addEquipmentConfigDraft(i)}>
+                                            <button type="button" className={`${btnSecondarySm} self-start`} onClick={() => addEquipmentConfigDraft(i)}>
                                                 + Add Configuration
                                             </button>
                                         </div>
                                     </div>
                                 ))}
-                                <button type="button" className="add-secondary-button" onClick={addEquipmentDraft}>
+                                <button type="button" className={`${btnSecondarySm} self-start`} onClick={addEquipmentDraft}>
                                     + Add Equipment
                                 </button>
                             </div>
 
-                            <button type="button" className="add-submit-button" onClick={handleAddLabSubmit}>Add Lab</button>
+                            <button type="button" className={`${btnPrimary} self-start`} onClick={handleAddLabSubmit}>Add Lab</button>
                         </form>
                     )}
 
                     {selectedValue === 'equipment' && (
-                        <form className="add-form-card" onSubmit={(e) => e.preventDefault()}>
-                            <div className="add-form-section">
-                                <div className="form-field">
-                                    <label htmlFor="lab">Select a Lab</label>
-                                    <select name="lab" id="lab" value={selectedLabId} onChange={handleSelectLabChange}>
-                                        <option value="" disabled>Choose a lab</option>
-                                        {labs.map((lab) => (
-                                            <option key={lab.id} value={lab.id}> {lab.name} </option>
-                                        ))}
-                                    </select>
-                                </div>
+                        <form className={`${card} max-w-2xl flex flex-col gap-6`} onSubmit={(e) => e.preventDefault()}>
+                            <div>
+                                <label htmlFor="lab" className={lbl}>Select a Lab</label>
+                                <select name="lab" id="lab" value={selectedLabId} onChange={handleSelectLabChange} className={input}>
+                                    <option value="" disabled>Choose a lab</option>
+                                    {labs.map((lab) => (
+                                        <option key={lab.id} value={lab.id}> {lab.name} </option>
+                                    ))}
+                                </select>
                             </div>
 
                             {/* only allows user to add equipment if lab is selected */}
                             {selectedLabId !== "" && (
                                 <>
-                                    <div className="add-form-section">
-                                        <div className="form-field">
-                                            <label htmlFor="ename">Equipment Name <span className="required-asterisk">*</span></label>
-                                            <input type="text" id="ename" placeholder="e.g. 3D Printer #2" />
-                                        </div>
+                                    <div>
+                                        <label htmlFor="ename" className={lbl}>Equipment Name <span className="text-red-600">*</span></label>
+                                        <input type="text" id="ename" placeholder="e.g. 3D Printer #2" className={input} />
                                     </div>
 
-                                    <div className="add-form-section">
-                                        <span className="add-form-section-title">Data Field(s)</span>
+                                    <div className="flex flex-col gap-3">
+                                        <span className="text-sm font-semibold text-gray-700">Data Field(s)</span>
                                         {Array.from({ length: dataFieldCount }).map((_, i) => (
-                                            <div key={i} className="data-field-row">
-                                                <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]} />
-                                                <input type="text" id={`dataField${i}`} placeholder="value" />
+                                            <div key={i} className="flex gap-2 items-center">
+                                                <input type="text" id={`key${i}`} placeholder="key" defaultValue={reccomendedKeys[i]} className={input} />
+                                                <input type="text" id={`dataField${i}`} placeholder="value" className={input} />
                                             </div>
                                         ))}
-                                        <div className="add-form-section-actions">
-                                            <button type="button" className="add-secondary-button" onClick={addDataField}>
+                                        <div className="flex gap-2">
+                                            <button type="button" className={btnSecondarySm} onClick={addDataField}>
                                                 + Add Data Field
                                             </button>
-                                            <button type="button" className="add-secondary-button" onClick={removeDataField}>
+                                            <button type="button" className={btnSecondarySm} onClick={removeDataField}>
                                                 − Remove Data Field
                                             </button>
                                         </div>
                                     </div>
 
-                                    <div className="add-form-section">
-                                        <span className="add-form-section-title">Maintenance Configurations</span>
-                                        <p className="add-form-section-hint">Optional — configurations can also be added later from the equipment page.</p>
+                                    <div className="flex flex-col gap-3">
+                                        <span className="text-sm font-semibold text-gray-700">Maintenance Configurations</span>
+                                        <p className={`${muted} -mt-2`}>Optional — configurations can also be added later from the equipment page.</p>
                                         {configDrafts.map((draft, i) => (
-                                            <div key={i} className="draft-card">
-                                                <div className="draft-card-header">
-                                                    <strong>Configuration {i + 1}</strong>
-                                                    <button type="button" className="add-remove-button" onClick={() => removeConfigDraft(i)}>Remove Configuration</button>
+                                            <div key={i} className="border border-gray-200 rounded-md p-4 flex flex-col gap-3 bg-gray-50">
+                                                <div className="flex justify-between items-center gap-3">
+                                                    <strong className="text-sm text-gray-500">Configuration {i + 1}</strong>
+                                                    <button type="button" className={btnDangerSm} onClick={() => removeConfigDraft(i)}>Remove Configuration</button>
                                                 </div>
-                                                <div className="form-field">
-                                                    <label>Config Name <span className="required-asterisk">*</span></label>
-                                                    <input type="text" placeholder="e.g. Filter Replacement" value={draft.name}
+                                                <div>
+                                                    <label className={lbl}>Config Name <span className="text-red-600">*</span></label>
+                                                    <input type="text" placeholder="e.g. Filter Replacement" value={draft.name} className={input}
                                                         onChange={e => updateConfigDraft(i, 'name', e.target.value)} />
                                                 </div>
-                                                <div className="form-field">
-                                                    <label>Start Date (optional — set together with an interval for a recurring schedule)</label>
-                                                    <input type="date" value={draft.startDate}
+                                                <div>
+                                                    <label className={lbl}>Start Date (optional — set together with an interval for a recurring schedule)</label>
+                                                    <input type="date" value={draft.startDate} className={input}
                                                         onChange={e => updateConfigDraft(i, 'startDate', e.target.value)} />
                                                 </div>
-                                                <div className="form-field">
-                                                    <label>Recurs Every</label>
-                                                    <div className="schedule-row">
-                                                        <input type="number" min={1} placeholder="e.g. 30" value={draft.intervalValue}
+                                                <div>
+                                                    <label className={lbl}>Recurs Every</label>
+                                                    <div className="flex gap-2">
+                                                        <input type="number" min={1} placeholder="e.g. 30" value={draft.intervalValue} className={`${input} flex-[2]`}
                                                             onChange={e => updateConfigDraft(i, 'intervalValue', e.target.value)} />
-                                                        <select value={draft.intervalUnit}
+                                                        <select value={draft.intervalUnit} className={`${input} flex-1`}
                                                             onChange={e => updateConfigDraft(i, 'intervalUnit', e.target.value)}>
                                                             <option value="HOURS">Hours</option>
                                                             <option value="DAYS">Days</option>
@@ -609,25 +608,25 @@ function Add() {
                                                     </div>
                                                 </div>
                                                 {draft.dataFields.map((df, fi) => (
-                                                    <div key={fi} className="data-field-row">
-                                                        <input type="text" placeholder="key" value={df.key}
+                                                    <div key={fi} className="flex gap-2 items-center">
+                                                        <input type="text" placeholder="key" value={df.key} className={input}
                                                             onChange={e => updateConfigDraftDataField(i, fi, 'key', e.target.value)} />
-                                                        <input type="text" placeholder="value" value={df.value}
+                                                        <input type="text" placeholder="value" value={df.value} className={input}
                                                             onChange={e => updateConfigDraftDataField(i, fi, 'value', e.target.value)} />
-                                                        <button type="button" className="add-remove-button" onClick={() => removeConfigDraftDataField(i, fi)}>Remove</button>
+                                                        <button type="button" className={btnDangerSm} onClick={() => removeConfigDraftDataField(i, fi)}>Remove</button>
                                                     </div>
                                                 ))}
-                                                <button type="button" className="add-secondary-button" onClick={() => addConfigDraftDataField(i)}>
+                                                <button type="button" className={`${btnSecondarySm} self-start`} onClick={() => addConfigDraftDataField(i)}>
                                                     + Add Data Field
                                                 </button>
                                             </div>
                                         ))}
-                                        <button type="button" className="add-secondary-button" onClick={addConfigDraft}>
+                                        <button type="button" className={`${btnSecondarySm} self-start`} onClick={addConfigDraft}>
                                             + Add Configuration
                                         </button>
                                     </div>
 
-                                    <button type="button" className="add-submit-button" onClick={handleAddEquipmentSubmit}>Add Equipment</button>
+                                    <button type="button" className={`${btnPrimary} self-start`} onClick={handleAddEquipmentSubmit}>Add Equipment</button>
                                 </>
                             )}
                         </form>
@@ -635,40 +634,40 @@ function Add() {
 
                     {selectedValue === 'records' && (
                         <>
-                            <div className="add-form-card">
-                                <div className="add-form-section">
-                                    <span className="add-form-section-title">Which form?</span>
-                                    <p className="add-form-section-hint">
+                            <div className={`${card} max-w-2xl flex flex-col gap-6`}>
+                                <div className="flex flex-col gap-3">
+                                    <span className="text-sm font-semibold text-gray-700">Which form?</span>
+                                    <p className={`${muted} -mt-2`}>
                                         Define custom fields for a specific piece of equipment. These are added on top of
                                         the standard fields already built into each form — if you don't add anything here,
                                         the form just asks the standard questions.
                                     </p>
-                                    <div className="item-type-toggle view-toggle">
-                                        <button type="button" className={recordType === 'task' ? 'active' : ''} onClick={() => setRecordType('task')}>
+                                    <div className="flex gap-2 flex-wrap">
+                                        <button type="button" className={recordType === 'task' ? btnPrimary : btnSecondary} onClick={() => setRecordType('task')}>
                                             Maintenance Task
                                         </button>
-                                        <button type="button" className={recordType === 'log' ? 'active' : ''} onClick={() => setRecordType('log')}>
+                                        <button type="button" className={recordType === 'log' ? btnPrimary : btnSecondary} onClick={() => setRecordType('log')}>
                                             Maintenance Log
                                         </button>
-                                        <button type="button" className={recordType === 'incident' ? 'active' : ''} onClick={() => setRecordType('incident')}>
+                                        <button type="button" className={recordType === 'incident' ? btnPrimary : btnSecondary} onClick={() => setRecordType('incident')}>
                                             Incident Report
                                         </button>
                                     </div>
                                 </div>
 
-                                <div className="add-form-section">
-                                    <div className="form-field">
-                                        <label htmlFor="recordLab">Lab</label>
-                                        <select id="recordLab" value={recordLabId} onChange={e => handleRecordLabChange(e.target.value)}>
+                                <div className="flex flex-col gap-3">
+                                    <div>
+                                        <label htmlFor="recordLab" className={lbl}>Lab</label>
+                                        <select id="recordLab" value={recordLabId} onChange={e => handleRecordLabChange(e.target.value)} className={input}>
                                             <option value="" disabled>Choose a lab</option>
                                             {labs.map(lab => (
                                                 <option key={lab.id} value={lab.id}>{lab.name}</option>
                                             ))}
                                         </select>
                                     </div>
-                                    <div className="form-field">
-                                        <label htmlFor="recordEquipment">Equipment</label>
-                                        <select id="recordEquipment" value={recordEquipmentId} onChange={e => setRecordEquipmentId(e.target.value)} disabled={!recordLabId}>
+                                    <div>
+                                        <label htmlFor="recordEquipment" className={lbl}>Equipment</label>
+                                        <select id="recordEquipment" value={recordEquipmentId} onChange={e => setRecordEquipmentId(e.target.value)} disabled={!recordLabId} className={input}>
                                             <option value="" disabled>{recordLabId ? 'Choose equipment' : 'Choose a lab first'}</option>
                                             {recordEquipmentOptions.map(eq => (
                                                 <option key={eq.id} value={eq.id}>{eq.name}</option>

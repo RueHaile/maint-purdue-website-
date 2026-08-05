@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import toast, { Toaster } from 'react-hot-toast';
-import '../App.css';
 import AppBanner from '../components/AppBanner';
+import BackNav from '../components/BackNav';
 import apiClient from '../api/client';
+import { pageShell, pageBody, card, btnSecondarySm, btnDangerSm, badge, tableWrap, table, thead, thCls, tbodyDivide, tdCls } from '../styles/ui';
 
 interface Applicant {
     id: string;
@@ -69,93 +69,88 @@ function Applications() {
         }
     };
 
-    if (loading) return <div className="loading">Loading...</div>;
-    if (error) return <div className="error-msg">{error}</div>;
+    if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500">Loading...</div>;
+    if (error) return <div className="flex-1 flex items-center justify-center text-red-600">{error}</div>;
 
     const pending = applications.filter((app) => app.status === 'PENDING');
     const reviewed = applications.filter((app) => app.status !== 'PENDING');
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             <AppBanner></AppBanner>
 
-            <div className="dashboard-body">
-                <div className="sidebar-left">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>
-                                    <Link to="/">← Back to Labs</Link>
-                                </th>
-                            </tr>
-                        </thead>
-                    </table>
-                </div>
+            <div className={pageBody}>
+                <BackNav links={[{ to: '/', label: '← Back to Labs' }]} />
 
-                <div className="equipment">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Applicant</th>
-                                <th>Lab</th>
-                                <th>Requested Admin</th>
-                                <th>Submitted</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {pending.length === 0 ? (
+                <div className="flex-1 flex flex-col gap-6 min-w-0">
+                    <div className={`${card} ${tableWrap}`}>
+                        <table className={table}>
+                            <thead className={thead}>
                                 <tr>
-                                    <td colSpan={5}>No pending applications.</td>
+                                    <th className={thCls}>Applicant</th>
+                                    <th className={thCls}>Lab</th>
+                                    <th className={thCls}>Requested Admin</th>
+                                    <th className={thCls}>Submitted</th>
+                                    <th className={thCls}>Actions</th>
                                 </tr>
-                            ) : (
-                                pending.map((app) => (
-                                    <tr key={app.id}>
-                                        <td>{app.applicant.fullName || app.applicant.email}</td>
-                                        <td>{app.lab.name}</td>
-                                        <td>{app.reviewingAdmin.email}</td>
-                                        <td className="label-col">{new Date(app.createdAt).toLocaleDateString()}</td>
-                                        <td>
-                                            <div className="config-actions">
-                                                <button
-                                                    type="button"
-                                                    disabled={decidingId === app.id}
-                                                    onClick={() => handleDecision(app.id, 'APPROVED')}
-                                                >
-                                                    Approve
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className="delete-config-button"
-                                                    disabled={decidingId === app.id}
-                                                    onClick={() => handleDecision(app.id, 'DENIED')}
-                                                >
-                                                    Deny
-                                                </button>
-                                            </div>
-                                        </td>
+                            </thead>
+                            <tbody className={tbodyDivide}>
+                                {pending.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={5} className={`${tdCls} italic text-gray-400`}>No pending applications.</td>
                                     </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
+                                ) : (
+                                    pending.map((app) => (
+                                        <tr key={app.id}>
+                                            <td className={tdCls}>{app.applicant.fullName || app.applicant.email}</td>
+                                            <td className={tdCls}>{app.lab.name}</td>
+                                            <td className={tdCls}>{app.reviewingAdmin.email}</td>
+                                            <td className={`${tdCls} text-gray-500`}>{new Date(app.createdAt).toLocaleDateString()}</td>
+                                            <td className={tdCls}>
+                                                <div className="flex gap-2">
+                                                    <button
+                                                        type="button"
+                                                        className={btnSecondarySm}
+                                                        disabled={decidingId === app.id}
+                                                        onClick={() => handleDecision(app.id, 'APPROVED')}
+                                                    >
+                                                        Approve
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className={btnDangerSm}
+                                                        disabled={decidingId === app.id}
+                                                        onClick={() => handleDecision(app.id, 'DENIED')}
+                                                    >
+                                                        Deny
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
 
                     {reviewed.length > 0 && (
-                        <div className="logs-container">
-                            <table className="full-width-table">
-                                <thead>
+                        <div className={`${card} ${tableWrap}`}>
+                            <table className={table}>
+                                <thead className={thead}>
                                     <tr>
-                                        <th>Reviewed Applications</th>
-                                        <th>Lab</th>
-                                        <th>Status</th>
+                                        <th className={thCls}>Reviewed Applications</th>
+                                        <th className={thCls}>Lab</th>
+                                        <th className={thCls}>Status</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className={tbodyDivide}>
                                     {reviewed.map((app) => (
                                         <tr key={app.id}>
-                                            <td>{app.applicant.fullName || app.applicant.email}</td>
-                                            <td>{app.lab.name}</td>
-                                            <td>{app.status}</td>
+                                            <td className={tdCls}>{app.applicant.fullName || app.applicant.email}</td>
+                                            <td className={tdCls}>{app.lab.name}</td>
+                                            <td className={tdCls}>
+                                                <span className={badge(app.status === 'APPROVED' ? 'green' : 'red')}>{app.status}</span>
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>

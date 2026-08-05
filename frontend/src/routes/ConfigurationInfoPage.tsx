@@ -2,12 +2,16 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import toast, { Toaster } from 'react-hot-toast';
-import '../App.css';
 import AppBanner from '../components/AppBanner';
+import BackNav from '../components/BackNav';
 import apiClient from '../api/client';
 import { useAuth } from '../context/authContext';
 import type { OperationStatus } from '../types/equipment';
 import { formatCalendarDate } from '../utils/date';
+import {
+    pageShell, pageBody, card, badge, btnPrimary, btnSecondary, btnSecondarySm, btnDangerSm, input, label as lbl,
+    tableWrap, table, thead, thCls, tbodyDivide, tdCls, h2,
+} from '../styles/ui';
 
 interface LabDetails {
     id: string;
@@ -105,8 +109,8 @@ function ConfigInfoPage() {
         loadConfig().finally(() => setLoading(false));
     }, [configId]);
 
-    if (loading) return <div className="loading">Loading details...</div>;
-    if (!config) return <div className="error-msg">Config not found.</div>;
+    if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500">Loading details...</div>;
+    if (!config) return <div className="flex-1 flex items-center justify-center text-red-600">Config not found.</div>;
 
     const startEditing = () => {
         setEditName(config.name);
@@ -162,68 +166,49 @@ function ConfigInfoPage() {
     };
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             <AppBanner></AppBanner>
 
-            <div className="dashboard-body">
+            <div className={pageBody}>
+                <BackNav links={[
+                    { to: `/equipment/${config.equipment.id}`, label: '← Back to Equipment' },
+                    { to: '/', label: '← All Labs' },
+                ]} />
 
-                <div className="sidebar-left">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Navigation</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>
-                                    <Link to={`/equipment/${config.equipment.id}`}>← Back to Equipment</Link>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <Link to="/">← All Labs</Link>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-
-                <div className="equipment">
-                    <div className="equipment-header">
-                        <h2>{config.name || 'Unnamed Configuration'}</h2>
-                        {!config.active && <span className="status-badge paused">Paused</span>}
+                <div className="flex-1 flex flex-col gap-6 min-w-0">
+                    <div className={`${card} flex items-center flex-wrap gap-3`}>
+                        <h2 className={h2}>{config.name || 'Unnamed Configuration'}</h2>
+                        {!config.active && <span className={badge('gray')}>Paused</span>}
                         {canEdit && !editing && (
-                            <button type="button" className="add-secondary-button" onClick={startEditing}>Edit</button>
+                            <button type="button" className={`${btnSecondarySm} ml-auto`} onClick={startEditing}>Edit</button>
                         )}
                     </div>
 
                     {editing ? (
-                        <form className="add-form-card" onSubmit={(e) => e.preventDefault()}>
-                            <div className="add-form-section">
-                                <div className="form-field">
-                                    <label htmlFor="editName">Config Name <span className="required-asterisk">*</span></label>
-                                    <input type="text" id="editName" value={editName} onChange={e => setEditName(e.target.value)} />
+                        <form className={`${card} max-w-2xl flex flex-col gap-6`} onSubmit={(e) => e.preventDefault()}>
+                            <div className="flex flex-col gap-3">
+                                <div>
+                                    <label htmlFor="editName" className={lbl}>Config Name <span className="text-red-600">*</span></label>
+                                    <input type="text" id="editName" value={editName} onChange={e => setEditName(e.target.value)} className={input} />
                                 </div>
-                                <div className="form-field">
-                                    <label htmlFor="editDescription">Description</label>
-                                    <textarea id="editDescription" value={editDescription} onChange={e => setEditDescription(e.target.value)} />
+                                <div>
+                                    <label htmlFor="editDescription" className={lbl}>Description</label>
+                                    <textarea id="editDescription" value={editDescription} onChange={e => setEditDescription(e.target.value)} className={input} />
                                 </div>
                             </div>
 
-                            <div className="add-form-section">
-                                <span className="add-form-section-title">Schedule</span>
-                                <div className="form-field">
-                                    <label htmlFor="editStartDate">Start Date</label>
-                                    <input type="date" id="editStartDate" value={editStartDate} onChange={e => setEditStartDate(e.target.value)} />
+                            <div className="flex flex-col gap-3">
+                                <span className="text-sm font-semibold text-gray-700">Schedule</span>
+                                <div>
+                                    <label htmlFor="editStartDate" className={lbl}>Start Date</label>
+                                    <input type="date" id="editStartDate" value={editStartDate} onChange={e => setEditStartDate(e.target.value)} className={input} />
                                 </div>
-                                <div className="form-field">
-                                    <label htmlFor="editIntervalValue">Recurs Every</label>
-                                    <div className="schedule-row">
-                                        <input type="number" id="editIntervalValue" min={1} value={editIntervalValue}
+                                <div>
+                                    <label htmlFor="editIntervalValue" className={lbl}>Recurs Every</label>
+                                    <div className="flex gap-2">
+                                        <input type="number" id="editIntervalValue" min={1} value={editIntervalValue} className={`${input} flex-[2]`}
                                             onChange={e => setEditIntervalValue(e.target.value)} />
-                                        <select value={editIntervalUnit} onChange={e => setEditIntervalUnit(e.target.value as IntervalUnit)}>
+                                        <select value={editIntervalUnit} onChange={e => setEditIntervalUnit(e.target.value as IntervalUnit)} className={`${input} flex-1`}>
                                             <option value="HOURS">Hours</option>
                                             <option value="DAYS">Days</option>
                                             <option value="WEEKS">Weeks</option>
@@ -231,113 +216,109 @@ function ConfigInfoPage() {
                                         </select>
                                     </div>
                                 </div>
-                                <div className="form-field">
-                                    <label>
+                                <div>
+                                    <label className="flex items-center gap-2 text-sm text-gray-700">
                                         <input type="checkbox" checked={editActive} onChange={e => setEditActive(e.target.checked)} />
-                                        {' '}Active (uncheck to pause this schedule without deleting it)
+                                        Active (uncheck to pause this schedule without deleting it)
                                     </label>
                                 </div>
                             </div>
 
-                            <div className="add-form-section">
-                                <span className="add-form-section-title">Notifications</span>
-                                <div className="form-field">
-                                    <label>
-                                        <input type="checkbox" checked={editNotify} onChange={e => setEditNotify(e.target.checked)} />
-                                        {' '}Notify the lab's Discord webhook when a task from this config becomes due
-                                    </label>
-                                </div>
+                            <div className="flex flex-col gap-3">
+                                <span className="text-sm font-semibold text-gray-700">Notifications</span>
+                                <label className="flex items-center gap-2 text-sm text-gray-700">
+                                    <input type="checkbox" checked={editNotify} onChange={e => setEditNotify(e.target.checked)} />
+                                    Notify the lab's Discord webhook when a task from this config becomes due
+                                </label>
                             </div>
 
-                            <div className="add-form-section">
-                                <span className="add-form-section-title">Data Field(s)</span>
+                            <div className="flex flex-col gap-3">
+                                <span className="text-sm font-semibold text-gray-700">Data Field(s)</span>
                                 {editDataFields.map((df, i) => (
-                                    <div key={i} className="data-field-row">
-                                        <input type="text" placeholder="key" value={df.key}
+                                    <div key={i} className="flex gap-2 items-center">
+                                        <input type="text" placeholder="key" value={df.key} className={input}
                                             onChange={e => updateEditDataField(i, 'key', e.target.value)} />
-                                        <input type="text" placeholder="value" value={df.value}
+                                        <input type="text" placeholder="value" value={df.value} className={input}
                                             onChange={e => updateEditDataField(i, 'value', e.target.value)} />
-                                        <button type="button" className="add-remove-button" onClick={() => removeEditDataField(i)}>Remove</button>
+                                        <button type="button" className={btnDangerSm} onClick={() => removeEditDataField(i)}>Remove</button>
                                     </div>
                                 ))}
-                                <button type="button" className="add-secondary-button" onClick={addEditDataField}>
+                                <button type="button" className={`${btnSecondarySm} self-start`} onClick={addEditDataField}>
                                     + Add Data Field
                                 </button>
                             </div>
 
-                            <div className="add-form-section-actions">
-                                <button type="button" className="add-submit-button" onClick={handleSave}>Save Changes</button>
-                                <button type="button" className="add-secondary-button" onClick={() => setEditing(false)}>Cancel</button>
+                            <div className="flex gap-2">
+                                <button type="button" className={btnPrimary} onClick={handleSave}>Save Changes</button>
+                                <button type="button" className={btnSecondary} onClick={() => setEditing(false)}>Cancel</button>
                             </div>
                         </form>
                     ) : (
-                        <div className="details-grid-container">
-                            <div className="details-card">
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th colSpan={2}>Configuration Details</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td className="label-col">Description</td>
-                                            <td>{config.description || 'Not set'}</td>
-                                        </tr>
-                                        <tr>
-                                            <td className="label-col">Start Date</td>
-                                            <td>{config.startDate ? formatCalendarDate(config.startDate) : 'Not set'}</td>
-                                        </tr>
-                                        <tr>
-                                            <td className="label-col">Recurring Interval</td>
-                                            <td>
-                                                {config.intervalValue && config.intervalUnit
-                                                    ? `Every ${config.intervalValue} ${config.intervalUnit.toLowerCase()}`
-                                                    : 'No recurring schedule'}
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td className="label-col">Discord Notifications</td>
-                                            <td>{config.notifyLabOnDue ? 'On' : 'Off'}</td>
-                                        </tr>
+                        <div className={`${card} max-w-2xl ${tableWrap}`}>
+                            <table className={table}>
+                                <thead className={thead}>
+                                    <tr>
+                                        <th colSpan={2} className={thCls}>Configuration Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody className={tbodyDivide}>
+                                    <tr>
+                                        <td className={`${tdCls} w-40 text-gray-500`}>Description</td>
+                                        <td className={tdCls}>{config.description || 'Not set'}</td>
+                                    </tr>
+                                    <tr>
+                                        <td className={`${tdCls} w-40 text-gray-500`}>Start Date</td>
+                                        <td className={tdCls}>{config.startDate ? formatCalendarDate(config.startDate) : 'Not set'}</td>
+                                    </tr>
+                                    <tr>
+                                        <td className={`${tdCls} w-40 text-gray-500`}>Recurring Interval</td>
+                                        <td className={tdCls}>
+                                            {config.intervalValue && config.intervalUnit
+                                                ? `Every ${config.intervalValue} ${config.intervalUnit.toLowerCase()}`
+                                                : 'No recurring schedule'}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td className={`${tdCls} w-40 text-gray-500`}>Discord Notifications</td>
+                                        <td className={tdCls}>{config.notifyLabOnDue ? 'On' : 'Off'}</td>
+                                    </tr>
 
-                                        {config && Object.entries(config.userDefinedDataFields).map(([key, value]) => (
-                                            <tr key={key}>
-                                                <td className="label-col">{key}</td>
-                                                <td>{value}</td>
-                                            </tr>
-                                        ))}
+                                    {config && Object.entries(config.userDefinedDataFields).map(([key, value]) => (
+                                        <tr key={key}>
+                                            <td className={`${tdCls} w-40 text-gray-500`}>{key}</td>
+                                            <td className={tdCls}>{value}</td>
+                                        </tr>
+                                    ))}
 
-                                    </tbody>
-                                </table>
-                            </div>
+                                </tbody>
+                            </table>
                         </div>
                     )}
 
-                    <div className="logs-container">
-                        <table className="full-width-table">
-                            <thead>
+                    <div className={`${card} ${tableWrap}`}>
+                        <table className={table}>
+                            <thead className={thead}>
                                 <tr>
-                                    <th colSpan={2}>Scheduled Tasks</th>
+                                    <th colSpan={2} className={thCls}>Scheduled Tasks</th>
                                 </tr>
                                 <tr>
-                                    <th>Task Name</th>
-                                    <th>Due Date</th>
+                                    <th className={thCls}>Task Name</th>
+                                    <th className={thCls}>Due Date</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className={tbodyDivide}>
                                 {!config.tasks || config.tasks.length === 0 ? (
                                     <tr>
-                                        <td colSpan={2} className="no-logs">No scheduled tasks for this configuration.</td>
+                                        <td colSpan={2} className={`${tdCls} italic text-gray-400`}>No scheduled tasks for this configuration.</td>
                                     </tr>
                                 ) : (
                                     config.tasks.map((task) => (
                                         <tr key={task.id}>
-                                            <td>{task.taskName}</td>
-                                            <td>
+                                            <td className={tdCls}>{task.taskName}</td>
+                                            <td className={tdCls}>
                                                 {formatCalendarDate(task.dueDate)}
                                                 {' '}
-                                                <span className={`status-badge ${task.status.toLowerCase()}`}>{task.status}</span>
+                                                <span className={badge(task.status === 'COMPLETED' ? 'green' : task.status === 'CANCELLED' ? 'red' : 'amber')}>{task.status}</span>
                                             </td>
                                         </tr>
                                     ))
@@ -345,27 +326,27 @@ function ConfigInfoPage() {
                             </tbody>
                         </table>
                     </div>
-                    <div className="logs-container">
-                        <table className="full-width-table">
-                            <thead>
+                    <div className={`${card} ${tableWrap}`}>
+                        <table className={table}>
+                            <thead className={thead}>
                                 <tr>
-                                    <th colSpan={2}>Maintenance Logs</th>
+                                    <th colSpan={2} className={thCls}>Maintenance Logs</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className={tbodyDivide}>
                                 {!config.logs || config.logs.length === 0 ? (
                                     <tr>
-                                        <td colSpan={2}>
+                                        <td colSpan={2} className={tdCls}>
                                             No maintenance logs recorded for this equipment.
                                         </td>
                                     </tr>
                                 ) : (
                                     config.logs.map((log) => (
                                         <tr key={log.id}>
-                                            <td className="label-col">
+                                            <td className={`${tdCls} w-40 text-gray-500`}>
                                                 {new Date(log.createdAt).toLocaleDateString()}
                                             </td>
-                                            <td>{log.title}</td>
+                                            <td className={tdCls}>{log.title}</td>
                                         </tr>
                                     ))
                                 )}

@@ -2,10 +2,13 @@ import { useState, useEffect } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import '../App.css';
 import AppBanner from '../components/AppBanner';
+import BackNav from '../components/BackNav';
 import AddConfigForm from '../components/AddConfigForm';
-import { STATUS_LABELS, type OperationStatus } from '../types/equipment';
+import { STATUS_LABELS, STATUS_BADGE_COLORS, type OperationStatus } from '../types/equipment';
+import {
+    pageShell, pageBody, card, badge, tableWrap, table, thead, thCls, tbodyDivide, tdCls, h2,
+} from '../styles/ui';
 
 interface LabDetails {
     id: string;
@@ -57,8 +60,8 @@ function AddConfig() {
     }, [equipmentId]);
 
 
-    if (loading) return <div className="loading">Loading details...</div>;
-    if (!eq) return <div className="error-msg">Equipment not found.</div>;
+    if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500">Loading details...</div>;
+    if (!eq) return <div className="flex-1 flex items-center justify-center text-red-600">Equipment not found.</div>;
 
     const equipmentDetails = [
         { label: 'Equipment ID', value: eq.id },
@@ -71,62 +74,44 @@ function AddConfig() {
     ];
 
     return (
-        <div className="dashboard-container">
+        <div className={pageShell}>
             <AppBanner></AppBanner>
 
-            <div className="dashboard-body">
-                <div className="sidebar-left">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Navigation</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>
-                                    <Link to={`/labs/${eq.labId}`}>← Back to Lab</Link>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <Link to="/">← All Labs</Link>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+            <div className={pageBody}>
+                <BackNav links={[
+                    { to: `/labs/${eq.labId}`, label: '← Back to Lab' },
+                    { to: '/', label: '← All Labs' },
+                ]} />
 
-                <div className="equipment">
-                    <div className="equipment-header">
-                        <h2>{eq.equipmentName || 'Unnamed Equipment'}</h2>
-                        <p>&nbsp;&nbsp;&nbsp;&nbsp;</p>
-                        <span className={`status-badge ${eq.operationStatus.toLowerCase()}`}>
+                <div className="flex-1 flex flex-col gap-6 min-w-0">
+                    <div className={`${card} flex items-center flex-wrap gap-3`}>
+                        <h2 className={h2}>{eq.equipmentName || 'Unnamed Equipment'}</h2>
+                        <span className={badge(STATUS_BADGE_COLORS[eq.operationStatus])}>
                             {STATUS_LABELS[eq.operationStatus]}
                         </span>
                     </div>
 
-                    <div className="details-grid-container">
-                        <div className="details-card">
-                            <table>
-                                <thead>
+                    <div className="flex flex-col md:flex-row gap-4">
+                        <div className={`${card} flex-1 min-w-0 ${tableWrap}`}>
+                            <table className={table}>
+                                <thead className={thead}>
                                     <tr>
-                                        <th colSpan={2}>Equipment Details</th>
+                                        <th colSpan={2} className={thCls}>Equipment Details</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className={tbodyDivide}>
                                     {equipmentDetails.map((row, idx) => (
                                         <tr key={`eq-${idx}`}>
-                                            <td className="label-col">{row.label}</td>
-                                            <td>{row.value}</td>
+                                            <td className={`${tdCls} w-40 text-gray-500`}>{row.label}</td>
+                                            <td className={tdCls}>{row.value}</td>
                                         </tr>
                                     ))}
 
                                     {/* Object.entries(...) allows for .map to be used on userDefinedDataFields */}
                                     {Object.entries(eq.userDefinedDataFields).map(([key, value]) => (
                                         <tr key={key}>
-                                            <td className="label-col">{key}</td>
-                                            <td>{value}</td>
+                                            <td className={`${tdCls} w-40 text-gray-500`}>{key}</td>
+                                            <td className={tdCls}>{value}</td>
                                         </tr>
                                     ))}
 
@@ -134,52 +119,53 @@ function AddConfig() {
                             </table>
                         </div>
 
-                        <div className="details-card">
-                            <table>
-                                <thead>
+                        <div className={`${card} flex-1 min-w-0 ${tableWrap}`}>
+                            <table className={table}>
+                                <thead className={thead}>
                                     <tr>
-                                        <th colSpan={2}>Lab Details</th>
+                                        <th colSpan={2} className={thCls}>Lab Details</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className={tbodyDivide}>
                                     {labDetails.map((row, idx) => (
                                         <tr key={`lab-${idx}`}>
-                                            <td className="label-col">{row.label}</td>
-                                            <td>{row.value}</td>
+                                            <td className={`${tdCls} w-40 text-gray-500`}>{row.label}</td>
+                                            <td className={tdCls}>{row.value}</td>
                                         </tr>
                                     ))}
                                     {/* Object.entries(...) allows for .map to be used on userDefinedDataFields */}
                                     {Object.entries(eq.userDefinedDataFields).map(([key, value]) => (
                                         <tr key={key}>
-                                            <td className="label-col">{key}</td>
-                                            <td>{value}</td>
+                                            <td className={`${tdCls} w-40 text-gray-500`}>{key}</td>
+                                            <td className={tdCls}>{value}</td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
                         </div>
                     </div>
-                    <div className="config-container">
-                        <table>
-                            <thead>
+
+                    <div className={`${card} ${tableWrap}`}>
+                        <table className={table}>
+                            <thead className={thead}>
                                 <tr>
-                                    <th colSpan={2}>Maintenance Configurations</th>
+                                    <th colSpan={2} className={thCls}>Maintenance Configurations</th>
                                 </tr>
                                 <tr>
-                                    <th>Maintenance Task</th>
-                                    <th> Actions </th>
+                                    <th className={thCls}>Maintenance Task</th>
+                                    <th className={thCls}>Actions</th>
                                 </tr>
 
                             </thead>
-                            <tbody>
+                            <tbody className={tbodyDivide}>
                                 {!eq.configs || eq.configs.length === 0 ? (
                                     <tr>
-                                        <th>No configurations have been made</th>
+                                        <td colSpan={2} className={tdCls}>No configurations have been made</td>
                                     </tr>
                                 ) : (
                                     eq.configs?.map((config) => (
                                         <tr key={config.id}>
-                                            <td>{config.name}</td>
+                                            <td className={tdCls} colSpan={2}>{config.name}</td>
                                         </tr>
                                     ))
                                 )}
@@ -188,28 +174,28 @@ function AddConfig() {
                         </table>
                     </div>
 
-                    <div className="logs-container">
-                        <table className="full-width-table">
-                            <thead>
+                    <div className={`${card} ${tableWrap}`}>
+                        <table className={table}>
+                            <thead className={thead}>
                                 <tr>
-                                    <th>Maintenance Logs</th>
-                                    <th><Link to={`/addMaintenanceLog/${eq.id}`}>Add Maintenance Log</Link></th>
+                                    <th className={thCls}>Maintenance Logs</th>
+                                    <th className={thCls}><Link to={`/addMaintenanceLog/${eq.id}`} className="text-indigo-600 hover:text-indigo-700 normal-case">Add Maintenance Log</Link></th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className={tbodyDivide}>
                                 {!eq.logs || eq.logs.length === 0 ? (
                                     <tr>
-                                        <td colSpan={2} className="no-logs">
+                                        <td colSpan={2} className={`${tdCls} italic text-gray-400`}>
                                             No maintenance logs recorded for this equipment.
                                         </td>
                                     </tr>
                                 ) : (
                                     eq.logs?.map((log) => (
                                         <tr key={log.id}>
-                                            <td className="label-col">
+                                            <td className={`${tdCls} w-40 text-gray-500`}>
                                                 {new Date(log.createdAt).toLocaleDateString()}
                                             </td>
-                                            <td>{log.title}</td>
+                                            <td className={tdCls}>{log.title}</td>
                                         </tr>
                                     ))
                                 )}
@@ -217,8 +203,9 @@ function AddConfig() {
                         </table>
                     </div>
                 </div>
-                <div className="addConfig">
-                    <p><Link to={`/equipment/${eq.id}`}>Minimize ➡</Link></p>
+
+                <div className={`${card} w-full md:w-96 flex-shrink-0 h-fit flex flex-col gap-4`}>
+                    <Link to={`/equipment/${eq.id}`} className="text-sm text-indigo-600 hover:text-indigo-700">Minimize ➡</Link>
                     <AddConfigForm equipmentId={eq.id} onSuccess={loadEquipment} />
                 </div>
             </div>
