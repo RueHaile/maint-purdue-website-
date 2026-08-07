@@ -426,7 +426,7 @@ function Edit() {
 
                                 {recordEquipmentId && !loadingRecords && (
                                     <div>
-                                        <label htmlFor="recordSelect" className={lbl}>{recordType === 'task' ? 'Configuration' : 'Incident Report'}</label>
+                                        <label htmlFor="recordSelect" className={lbl}>{recordType === 'task' ? 'Maintenance Task' : 'Incident Report'}</label>
                                         <select id="recordSelect" value={selectedRecordId} onChange={e => setSelectedRecordId(e.target.value)} className={input}>
                                             <option value="" disabled>
                                                 {recordOptions.length === 0 ? 'None exist for this equipment yet' : 'Choose one'}
