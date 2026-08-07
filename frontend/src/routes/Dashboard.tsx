@@ -10,7 +10,7 @@ import { useAuth } from '../context/authContext';
 import { STATUS_LABELS, STATUS_BADGE_COLORS, type OperationStatus } from '../types/equipment';
 import {
     pageShell, pageBody, card, badge, btnPrimary, btnSecondary,
-    tableWrap, table, thead, thCls, tbodyDivide, tdCls,
+    tableWrap, table, thead, thCls, tbodyDivide, tdCls, h3, muted,
 } from '../styles/ui';
 
 interface EquipmentData {
@@ -19,10 +19,16 @@ interface EquipmentData {
     operationStatus: OperationStatus;
 }
 
+interface EquipmentRow extends EquipmentData {
+    labName: string;
+}
+
 interface LabData {
     id: string;
     name: string;
     createdAt: string;
+    labOwner?: string | null;
+    hasDiscordWebhook: boolean;
     equipment: EquipmentData[];
 }
 
@@ -69,15 +75,14 @@ function Dashboard() {
         document.title = 'Dashboard';
     }, []);
 
-    let equipment: EquipmentData[] = [];
+    const selectedLab = labId ? labs.find(lab => lab.id === labId) : undefined;
+
+    let equipment: EquipmentRow[] = [];
 
     if (!labId) {
-        equipment = labs.flatMap(lab => lab.equipment || []);
-    } else {
-        const selectedLab = labs.find(lab => lab.id === labId);
-        if (selectedLab && selectedLab.equipment) {
-            equipment = selectedLab.equipment;
-        }
+        equipment = labs.flatMap(lab => (lab.equipment || []).map(eq => ({ ...eq, labName: lab.name })));
+    } else if (selectedLab && selectedLab.equipment) {
+        equipment = selectedLab.equipment.map(eq => ({ ...eq, labName: selectedLab.name }));
     }
 
     const sortedEquipment = [...equipment].sort((a, b) => {
@@ -108,12 +113,23 @@ function Dashboard() {
                         </div>
                     )}
 
+                    {(view === 'table' || user?.role === 'STUDENT') && selectedLab && (
+                        <div className={card}>
+                            <h3 className={h3}>{selectedLab.name}</h3>
+                            <div className={`${muted} flex flex-wrap gap-x-6 gap-y-1 mt-1`}>
+                                <span>Owner: {selectedLab.labOwner || 'Unassigned'}</span>
+                                <span>Discord Webhook Configured: {selectedLab.hasDiscordWebhook ? 'Yes' : 'No'}</span>
+                            </div>
+                        </div>
+                    )}
+
                     {(view === 'table' || user?.role === 'STUDENT') && (
                         <div className={`${card} ${tableWrap}`}>
                             <table className={table}>
                                 <thead className={thead}>
                                     <tr>
                                         <th className={thCls}>Equipment</th>
+                                        {!labId && <th className={thCls}>Lab</th>}
                                         <th className={thCls}>Status</th>
                                     </tr>
                                 </thead>
@@ -125,6 +141,7 @@ function Dashboard() {
                                                     {item.name || 'Unnamed Equipment'}
                                                 </Link>
                                             </td>
+                                            {!labId && <td className={tdCls}>{item.labName}</td>}
                                             <td className={tdCls}>
                                                 <span className={badge(STATUS_BADGE_COLORS[item.operationStatus])}>
                                                     {STATUS_LABELS[item.operationStatus]}

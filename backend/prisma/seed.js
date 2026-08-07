@@ -3,6 +3,12 @@ import bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
+// Spreads seeded activity across real calendar days instead of everything
+// landing at the exact instant the seed script ran.
+function daysAgo(n) {
+    return new Date(Date.now() - n * 24 * 60 * 60 * 1000);
+}
+
 async function main() {
     await prisma.incidentReport.deleteMany({});
     await prisma.maintenanceLog.deleteMany({});
@@ -143,11 +149,18 @@ async function main() {
         peerMentorUser2, peerMentorUser3, studentUser4, studentUser5, studentUser6,
     ];
 
+    // Wires up whatever Discord webhook is configured in the environment so
+    // that seeding this lab produces a real, working notification target for
+    // local testing — falls back to the general-purpose webhook if the
+    // channel-specific ones aren't set.
+    const rapidPrototypeWebhook = process.env.DISCORD_WEBHOOK_URL || null;
     const rapidPrototypingLab = await prisma.lab.create({
         data: {
             name: 'Rapid Prototyping Lab',
             userDefinedDataFields: { building: 'Potter Engineering Center', room: '118' },
             archiveStatus: 'ACTIVE',
+            discordPeerMentorWebhookUrl: process.env.DISCORD_PEER_MENTOR_WEBHOOK_URL || rapidPrototypeWebhook,
+            discordMaintenanceWebhookUrl: process.env.DISCORD_MAINTAINER_WEBHOOK_URL || rapidPrototypeWebhook,
         },
     });
 
@@ -265,6 +278,13 @@ async function main() {
 
     let isFirstEquipment = true;
 
+    // Base day-offsets (most recent last) that logs/incidents get created at,
+    // shifted a bit per equipment so seeded activity reads as having happened
+    // over real time rather than all piling up on the day the seed ran.
+    const logDaysAgoBase = [58, 39, 21, 6];
+    const incidentDaysAgoBase = [75, 33, 14, 2];
+
+    let eqIndex = 0;
     for (const eq of equipmentList) {
         const configs = [];
         for (let i = 1; i <= 3; i++) {
@@ -324,6 +344,7 @@ async function main() {
                     userId: allUsers[logUserCursor++ % allUsers.length].id,
                     ...(i < 3 && { scheduledTaskId: tasks[i].id, configId: configs[i].id }),
                     archiveStatus: 'ACTIVE',
+                    createdAt: daysAgo(logDaysAgoBase[i] + eqIndex * 3),
                     userDefinedDataFields: { logNumber: i + 1, statusChecked: 'Passed', durationMinutes: (i + 1) * 15 },
                 },
             });
@@ -336,10 +357,12 @@ async function main() {
                     equipmentId: eq.id,
                     userId: allUsers[incidentUserCursor++ % allUsers.length].id,
                     archiveStatus: 'ACTIVE',
+                    createdAt: daysAgo(incidentDaysAgoBase[i] + eqIndex * 3),
                     userDefinedDataFields: { incidentNum: i + 1, severity: severities[i % severities.length], notes: 'Routine check flag' },
                 },
             });
         }
+        eqIndex++;
     }
 
     await prisma.peerMentorApplication.create({

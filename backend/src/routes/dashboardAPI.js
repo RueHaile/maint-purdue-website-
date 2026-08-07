@@ -9,12 +9,19 @@ async function getLabData() {
         select: {
             id: true,
             name: true,
+            labOwner: true,
+            discordPeerMentorWebhookUrl: true,
+            discordMaintenanceWebhookUrl: true,
             equipment: true
         },
     });
     return labs.map(lab => ({
         id: lab.id,
         name: lab.name,
+        labOwner: lab.labOwner,
+        // Never send the raw webhook URLs to the client (this endpoint is
+        // unauthenticated) — just whether one is configured.
+        hasDiscordWebhook: Boolean(lab.discordPeerMentorWebhookUrl || lab.discordMaintenanceWebhookUrl),
         equipment: lab.equipment
     }));
 }
