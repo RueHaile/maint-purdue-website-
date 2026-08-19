@@ -10,8 +10,7 @@ async function getLabData() {
             id: true,
             name: true,
             labOwner: true,
-            discordPeerMentorWebhookUrl: true,
-            discordMaintenanceWebhookUrl: true,
+            discordWebhookUrl: true,
             equipment: true
         },
     });
@@ -19,9 +18,9 @@ async function getLabData() {
         id: lab.id,
         name: lab.name,
         labOwner: lab.labOwner,
-        // Never send the raw webhook URLs to the client (this endpoint is
+        // Never send the raw webhook URL to the client (this endpoint is
         // unauthenticated) — just whether one is configured.
-        hasDiscordWebhook: Boolean(lab.discordPeerMentorWebhookUrl || lab.discordMaintenanceWebhookUrl),
+        hasDiscordWebhook: Boolean(lab.discordWebhookUrl),
         equipment: lab.equipment
     }));
 }

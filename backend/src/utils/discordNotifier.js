@@ -46,24 +46,10 @@ async function getGlobalWebhookUrl(prisma) {
     return settings?.globalStatusWebhookUrl || null;
 }
 
-// A Discord webhook can only post into a channel it's configured for — it
-// can never DM a person. Each lab has two channels: peer mentors + admins,
-// and maintenance team + lab owner. The owner is a member of the maintenance
-// channel, so mentioning them there pings them the same way a DM would. This
-// stays current automatically as owners change, since it's just the editable
-// labOwnerDiscordUserId field.
-function mentionPrefix(discordUserId) {
-    return discordUserId ? `<@${discordUserId}>\n` : '';
-}
-
-// Every real-time event goes to both of the lab's channels — same content,
-// with the owner mentioned only in the maintenance channel (that's the one
-// they're actually a member of).
+// Each lab has a single Discord channel — peer mentors, admins, and the lab
+// owner all share it, so every real-time event just goes to that one webhook.
 async function sendToLabChannels(lab, content) {
-    await Promise.all([
-        sendDiscordMessage(lab.discordPeerMentorWebhookUrl, content),
-        sendDiscordMessage(lab.discordMaintenanceWebhookUrl, mentionPrefix(lab.labOwnerDiscordUserId) + content),
-    ]);
+    await sendDiscordMessage(lab.discordWebhookUrl, content);
 }
 
 function statusChangeMessage({ labName, equipmentName, statusLabel, userName }) {
@@ -157,9 +143,9 @@ function formatDigestDate(date) {
     return `${date.getUTCMonth() + 1}/${date.getUTCDate()}/${date.getUTCFullYear()}`;
 }
 
-// Once a day: each of the lab's two channels gets the same full per-machine
-// status list (no mentions — a routine digest shouldn't ping anyone), and the
-// global webhook gets one message with a per-lab status-count rollup.
+// Once a day: the lab's channel gets the full per-machine status list (no
+// mentions — a routine digest shouldn't ping anyone), and the global webhook
+// gets one message with a per-lab status-count rollup.
 export async function sendDailyDigests(prisma) {
     const labs = await prisma.lab.findMany({
         where: { archiveStatus: 'ACTIVE' },
@@ -178,10 +164,7 @@ export async function sendDailyDigests(prisma) {
         if (lab.equipment.length === 0) {
             digestLines.push('No equipment registered.');
         }
-        await Promise.all([
-            sendDiscordMessage(lab.discordPeerMentorWebhookUrl, digestLines.join('\n')),
-            sendDiscordMessage(lab.discordMaintenanceWebhookUrl, digestLines.join('\n')),
-        ]);
+        await sendDiscordMessage(lab.discordWebhookUrl, digestLines.join('\n'));
 
         const counts = {};
         for (const eq of lab.equipment) {

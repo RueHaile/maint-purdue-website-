@@ -151,16 +151,13 @@ async function main() {
 
     // Wires up whatever Discord webhook is configured in the environment so
     // that seeding this lab produces a real, working notification target for
-    // local testing — falls back to the general-purpose webhook if the
-    // channel-specific ones aren't set.
-    const rapidPrototypeWebhook = process.env.DISCORD_WEBHOOK_URL || null;
+    // local testing.
     const rapidPrototypingLab = await prisma.lab.create({
         data: {
             name: 'Rapid Prototyping Lab',
             userDefinedDataFields: { building: 'Potter Engineering Center', room: '118' },
             archiveStatus: 'ACTIVE',
-            discordPeerMentorWebhookUrl: process.env.DISCORD_PEER_MENTOR_WEBHOOK_URL || rapidPrototypeWebhook,
-            discordMaintenanceWebhookUrl: process.env.DISCORD_MAINTAINER_WEBHOOK_URL || rapidPrototypeWebhook,
+            discordWebhookUrl: process.env.DISCORD_WEBHOOK_URL || null,
         },
     });
 
@@ -365,12 +362,46 @@ async function main() {
         eqIndex++;
     }
 
+    // Each admin builds their own peer mentor application form — the
+    // applicant fills whichever admin's form they picked when applying.
+    const adminUserFields = await Promise.all([
+        prisma.peerMentorApplicationField.create({
+            data: { adminId: adminUser.id, label: 'Why do you want to be a peer mentor?', fieldType: 'TEXTAREA', required: true, order: 0 },
+        }),
+        prisma.peerMentorApplicationField.create({
+            data: { adminId: adminUser.id, label: 'Relevant experience', fieldType: 'TEXTAREA', required: false, order: 1 },
+        }),
+        prisma.peerMentorApplicationField.create({
+            data: { adminId: adminUser.id, label: 'Hours available per week', fieldType: 'NUMBER', required: true, order: 2 },
+        }),
+    ]);
+
+    const adminUser2Fields = await Promise.all([
+        prisma.peerMentorApplicationField.create({
+            data: { adminId: adminUser2.id, label: 'Describe your experience with this lab\'s equipment', fieldType: 'TEXTAREA', required: true, order: 0 },
+        }),
+        prisma.peerMentorApplicationField.create({
+            data: { adminId: adminUser2.id, label: 'Preferred shift', fieldType: 'SELECT', required: true, options: 'Morning, Afternoon, Evening', order: 1 },
+        }),
+    ]);
+
+    // Answers are snapshotted as {fieldId, label, fieldType, value} — the
+    // same shape the real application route builds — so the review UI can
+    // render them without a live join back to PeerMentorApplicationField.
+    const snapshotResponses = (fields, values) =>
+        fields.map((field, i) => ({ fieldId: field.id, label: field.label, fieldType: field.fieldType, value: values[i] }));
+
     await prisma.peerMentorApplication.create({
         data: {
             applicantId: studentUser2.id,
             labId: woodshopLab.id,
             reviewingAdminId: adminUser.id,
             status: 'PENDING',
+            responses: snapshotResponses(adminUserFields, [
+                'I love helping other students learn to use the woodshop safely.',
+                'Two years on the high school stage crew building sets.',
+                '6',
+            ]),
         },
     });
 
@@ -381,6 +412,10 @@ async function main() {
             reviewingAdminId: adminUser2.id,
             status: 'DENIED',
             reviewedAt: new Date(),
+            responses: snapshotResponses(adminUser2Fields, [
+                'Only basic soldering experience so far.',
+                'Evening',
+            ]),
         },
     });
 
@@ -391,6 +426,11 @@ async function main() {
             reviewingAdminId: adminUser.id,
             status: 'APPROVED',
             reviewedAt: new Date(),
+            responses: snapshotResponses(adminUserFields, [
+                'I want to help other makers get comfortable with the 3D printers.',
+                'Built and maintained a personal Prusa printer for two years.',
+                '10',
+            ]),
         },
     });
 
@@ -400,6 +440,10 @@ async function main() {
             labId: electronicsLab.id,
             reviewingAdminId: adminUser2.id,
             status: 'PENDING',
+            responses: snapshotResponses(adminUser2Fields, [
+                'Comfortable with multimeters, oscilloscopes, and PCB rework.',
+                'Morning',
+            ]),
         },
     });
 
@@ -409,6 +453,11 @@ async function main() {
             labId: woodshopLab.id,
             reviewingAdminId: adminUser.id,
             status: 'PENDING',
+            responses: snapshotResponses(adminUserFields, [
+                'I want to give back after all the help I got as a freshman.',
+                'None yet, but eager to learn.',
+                '4',
+            ]),
         },
     });
 

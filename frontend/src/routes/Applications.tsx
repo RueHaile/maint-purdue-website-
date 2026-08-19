@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import AppBanner from '../components/AppBanner';
 import BackNav from '../components/BackNav';
+import Modal from '../components/Modal';
 import apiClient from '../api/client';
-import { pageShell, pageBody, card, btnSecondarySm, btnDangerSm, badge, tableWrap, table, thead, thCls, tbodyDivide, tdCls } from '../styles/ui';
+import { pageShell, pageBody, card, btnSecondarySm, btnDangerSm, badge, tableWrap, table, thead, thCls, tbodyDivide, tdCls, muted } from '../styles/ui';
 
 interface Applicant {
     id: string;
@@ -22,6 +23,13 @@ interface Admin {
     email: string;
 }
 
+interface ApplicationResponse {
+    fieldId: string;
+    label: string;
+    fieldType: string;
+    value: string;
+}
+
 interface Application {
     id: string;
     status: 'PENDING' | 'APPROVED' | 'DENIED';
@@ -29,6 +37,7 @@ interface Application {
     applicant: Applicant;
     lab: Lab;
     reviewingAdmin: Admin;
+    responses: ApplicationResponse[] | null;
 }
 
 function Applications() {
@@ -36,6 +45,7 @@ function Applications() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [decidingId, setDecidingId] = useState<string | null>(null);
+    const [viewingApplication, setViewingApplication] = useState<Application | null>(null);
 
     const loadApplications = async () => {
         try {
@@ -111,6 +121,13 @@ function Applications() {
                                                     <button
                                                         type="button"
                                                         className={btnSecondarySm}
+                                                        onClick={() => setViewingApplication(app)}
+                                                    >
+                                                        View
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className={btnSecondarySm}
                                                         disabled={decidingId === app.id}
                                                         onClick={() => handleDecision(app.id, 'APPROVED')}
                                                     >
@@ -141,6 +158,7 @@ function Applications() {
                                         <th className={thCls}>Reviewed Applications</th>
                                         <th className={thCls}>Lab</th>
                                         <th className={thCls}>Status</th>
+                                        <th className={thCls}>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className={tbodyDivide}>
@@ -151,6 +169,11 @@ function Applications() {
                                             <td className={tdCls}>
                                                 <span className={badge(app.status === 'APPROVED' ? 'green' : 'red')}>{app.status}</span>
                                             </td>
+                                            <td className={tdCls}>
+                                                <button type="button" className={btnSecondarySm} onClick={() => setViewingApplication(app)}>
+                                                    View
+                                                </button>
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -159,6 +182,25 @@ function Applications() {
                     )}
                 </div>
             </div>
+
+            {viewingApplication && (
+                <Modal title={`${viewingApplication.applicant.fullName || viewingApplication.applicant.email}'s Application`} onClose={() => setViewingApplication(null)}>
+                    <div className="flex flex-col gap-3">
+                        <p className={muted}>Lab: {viewingApplication.lab.name}</p>
+                        {(!viewingApplication.responses || viewingApplication.responses.length === 0) ? (
+                            <p className={`${muted} italic`}>No application questions were answered.</p>
+                        ) : (
+                            viewingApplication.responses.map((r) => (
+                                <div key={r.fieldId}>
+                                    <div className="text-sm font-medium text-gray-700">{r.label}</div>
+                                    <div className="text-sm text-gray-600 whitespace-pre-wrap">{r.value}</div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </Modal>
+            )}
+
             <Toaster position="bottom-center" />
         </div>
     );

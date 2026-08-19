@@ -16,9 +16,7 @@ router.get('/:labId', authMiddleware, async (req, res) => {
                 id: true,
                 name: true,
                 labOwner: true,
-                labOwnerDiscordUserId: true,
-                discordPeerMentorWebhookUrl: true,
-                discordMaintenanceWebhookUrl: true,
+                discordWebhookUrl: true,
                 userDefinedDataFields: true,
             },
         });
@@ -37,19 +35,14 @@ router.get('/:labId', authMiddleware, async (req, res) => {
 router.patch('/:labId', authMiddleware, requireRole('ADMIN'), async (req, res) => {
     try {
         const { labId } = req.params;
-        const {
-            name, labOwner, labOwnerDiscordUserId,
-            discordPeerMentorWebhookUrl, discordMaintenanceWebhookUrl, userDefinedDataFields,
-        } = req.body;
+        const { name, labOwner, discordWebhookUrl, userDefinedDataFields } = req.body;
 
         const lab = await prisma.lab.update({
             where: { id: labId },
             data: {
                 ...(name !== undefined && { name }),
                 ...(labOwner !== undefined && { labOwner: labOwner || null }),
-                ...(labOwnerDiscordUserId !== undefined && { labOwnerDiscordUserId: labOwnerDiscordUserId || null }),
-                ...(discordPeerMentorWebhookUrl !== undefined && { discordPeerMentorWebhookUrl: discordPeerMentorWebhookUrl || null }),
-                ...(discordMaintenanceWebhookUrl !== undefined && { discordMaintenanceWebhookUrl: discordMaintenanceWebhookUrl || null }),
+                ...(discordWebhookUrl !== undefined && { discordWebhookUrl: discordWebhookUrl || null }),
                 ...(userDefinedDataFields !== undefined && { userDefinedDataFields }),
             },
         });

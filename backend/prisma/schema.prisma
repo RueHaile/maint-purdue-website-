@@ -84,6 +84,10 @@ model User {
 
   peerMentorApplications PeerMentorApplication[] @relation("Applicant")
   reviewedApplications   PeerMentorApplication[] @relation("ReviewingAdmin")
+
+  // The application form this admin has built for prospective peer mentors
+  // to fill out when they pick this admin as their reviewer.
+  peerMentorApplicationFields PeerMentorApplicationField[] @relation("PeerMentorFormOwner")
 }
 
 model Lab {
@@ -91,12 +95,9 @@ model Lab {
   name     String  @unique
   labOwner String?
 
-  // Two separate Discord channels per lab, each with a different audience.
-  // Every notification goes to both; the lab owner is mentioned in the
-  // maintenance channel, since that's the channel they're actually a member of.
-  labOwnerDiscordUserId        String? // mentioned in the maintenance channel
-  discordPeerMentorWebhookUrl  String? // channel: peer mentors + admins
-  discordMaintenanceWebhookUrl String? // channel: maintenance team + lab owner
+  // One Discord channel per lab — peer mentors, admins, and the lab owner
+  // all share it.
+  discordWebhookUrl String?
 
   userDefinedDataFields Json?         @default("{}")
   createdAt             DateTime      @default(now())
@@ -223,6 +224,11 @@ model PeerMentorApplication {
   createdAt  DateTime          @default(now())
   reviewedAt DateTime?
 
+  // Answers to the reviewing admin's PeerMentorApplicationField questions,
+  // keyed by field id, snapshotted at submission time so later edits to the
+  // admin's form don't rewrite past applications.
+  responses Json? @default("{}")
+
   applicantId String
   applicant   User   @relation("Applicant", fields: [applicantId], references: [id], onDelete: Cascade)
 
@@ -235,6 +241,24 @@ model PeerMentorApplication {
   @@index([applicantId])
   @@index([labId])
   @@index([reviewingAdminId])
+}
+
+// A question an admin has added to their own peer mentor application form.
+// An applicant picks an admin + lab, then fills out that admin's form —
+// same field shape as TemplateField, but scoped to the admin, not equipment.
+model PeerMentorApplicationField {
+  id        String            @id @default(uuid())
+  label     String
+  fieldType TemplateFieldType @default(TEXT)
+  required  Boolean           @default(false)
+  options   String? // comma-separated choices, only meaningful when fieldType = SELECT
+  order     Int               @default(0)
+  createdAt DateTime          @default(now())
+
+  adminId String
+  admin   User   @relation("PeerMentorFormOwner", fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
 }
 
 model IncidentReport {

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import AppBanner from '../components/AppBanner';
 import Sidebar from '../components/Sidebar';
+import PeerMentorFormEditor from '../components/PeerMentorFormEditor';
 import apiClient from '../api/client';
 import { pageShell, pageBody, card, input, label as lbl, btnPrimary, h1, muted } from '../styles/ui';
 
@@ -89,6 +90,8 @@ function Settings() {
                             {saving ? 'Saving...' : 'Save'}
                         </button>
                     </form>
+
+                    <PeerMentorFormEditor />
 
                     <Toaster position='bottom-center' />
                 </div>

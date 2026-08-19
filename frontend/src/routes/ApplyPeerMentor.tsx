@@ -24,6 +24,16 @@ interface Application {
     reviewingAdmin: Admin;
 }
 
+type FieldType = 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'DATE' | 'SELECT';
+
+interface FormField {
+    id: string;
+    label: string;
+    fieldType: FieldType;
+    required: boolean;
+    options: string | null;
+}
+
 function ApplyPeerMentor() {
     const [labs, setLabs] = useState<Lab[]>([]);
     const [admins, setAdmins] = useState<Admin[]>([]);
@@ -31,6 +41,9 @@ function ApplyPeerMentor() {
     const [loading, setLoading] = useState(true);
     const [selectedLabId, setSelectedLabId] = useState('');
     const [selectedAdminId, setSelectedAdminId] = useState('');
+    const [formFields, setFormFields] = useState<FormField[]>([]);
+    const [loadingForm, setLoadingForm] = useState(false);
+    const [responses, setResponses] = useState<Record<string, string>>({});
     const [submitting, setSubmitting] = useState(false);
 
     const loadData = async () => {
@@ -56,10 +69,40 @@ function ApplyPeerMentor() {
         loadData();
     }, []);
 
+    useEffect(() => {
+        if (!selectedAdminId) {
+            setFormFields([]);
+            setResponses({});
+            return;
+        }
+
+        setLoadingForm(true);
+        apiClient.get<FormField[]>(`/api/peer-mentor-applications/form/${selectedAdminId}`)
+            .then(res => {
+                setFormFields(res.data);
+                setResponses({});
+            })
+            .catch(err => {
+                console.error(err);
+                toast.error("Failed to load this admin's application form");
+            })
+            .finally(() => setLoadingForm(false));
+    }, [selectedAdminId]);
+
+    const handleResponseChange = (fieldId: string, value: string) =>
+        setResponses(prev => ({ ...prev, [fieldId]: value }));
+
     const handleSubmit = async () => {
         if (!selectedLabId || !selectedAdminId) {
             toast.error('Please select both a lab and an admin');
             return;
+        }
+
+        for (const field of formFields) {
+            if (field.required && !responses[field.id]?.trim()) {
+                toast.error(`"${field.label}" is required`);
+                return;
+            }
         }
 
         setSubmitting(true);
@@ -67,8 +110,11 @@ function ApplyPeerMentor() {
             await apiClient.post('/api/peer-mentor-applications', {
                 labId: selectedLabId,
                 reviewingAdminId: selectedAdminId,
+                responses,
             });
             toast.success('Application submitted');
+            setSelectedLabId('');
+            setSelectedAdminId('');
             await loadData();
         } catch (err) {
             const message = (err as { response?: { data?: { error?: string } } })?.response?.data?.error
@@ -131,6 +177,47 @@ function ApplyPeerMentor() {
                                     ))}
                                 </select>
                             </div>
+
+                            {loadingForm && <p className={muted}>Loading application form...</p>}
+
+                            {!loadingForm && selectedAdminId && formFields.length === 0 && (
+                                <p className={muted}>This admin hasn't added any application questions — you can submit right away.</p>
+                            )}
+
+                            {!loadingForm && formFields.map((field) => (
+                                <div key={field.id}>
+                                    <label className={lbl}>
+                                        {field.label} {field.required && <span className="text-red-600">*</span>}
+                                    </label>
+                                    {field.fieldType === 'TEXTAREA' ? (
+                                        <textarea
+                                            value={responses[field.id] || ''}
+                                            onChange={(e) => handleResponseChange(field.id, e.target.value)}
+                                            className={input}
+                                            rows={3}
+                                        />
+                                    ) : field.fieldType === 'SELECT' ? (
+                                        <select
+                                            value={responses[field.id] || ''}
+                                            onChange={(e) => handleResponseChange(field.id, e.target.value)}
+                                            className={input}
+                                        >
+                                            <option value="" disabled>Select an option</option>
+                                            {(field.options || '').split(',').map(opt => opt.trim()).filter(Boolean).map(opt => (
+                                                <option key={opt} value={opt}>{opt}</option>
+                                            ))}
+                                        </select>
+                                    ) : (
+                                        <input
+                                            type={field.fieldType === 'NUMBER' ? 'number' : field.fieldType === 'DATE' ? 'date' : 'text'}
+                                            value={responses[field.id] || ''}
+                                            onChange={(e) => handleResponseChange(field.id, e.target.value)}
+                                            className={input}
+                                        />
+                                    )}
+                                </div>
+                            ))}
+
                             <button type="button" className={`${btnPrimary} self-start`} onClick={handleSubmit} disabled={submitting}>
                                 {submitting ? 'Submitting...' : 'Submit Application'}
                             </button>
